@@ -1,5 +1,4 @@
 import { SplashScreen, Stack } from "expo-router";
-import "../global.css";
 import React from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
