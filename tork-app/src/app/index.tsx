@@ -1,69 +1,40 @@
-import React, { useState } from 'react';
-import { View, Text, Button, Alert } from 'react-native';
-import AsyncStorage from '@react-native-async-storage/async-storage'; // Importe o AsyncStorage aqui também para testar
+import React from 'react';
+import { View, Text, Button } from 'react-native';
 import { useAppTheme } from '../hooks/useTemaTom';
+import { SelectButton } from '../components/Configuracoes/SelectButton';
+import { Moon } from 'lucide-react-native';
 
 export default function TestScreen() {
   const { setTheme, theme } = useAppTheme();
-  const [lastSaved, setLastSaved] = useState<string | null>('...');
-
-  // Função para ler o banco de dados manualmente
-  const verificarMemoria = async () => {
-    try {
-      const valorSalvo = await AsyncStorage.getItem("user_theme_preference");
-      setLastSaved(valorSalvo);
-      Alert.alert("Memória do Celular", `Valor gravado: ${valorSalvo}`);
-    } catch (e) {
-      Alert.alert("Erro", "Não foi possível ler o storage");
-    }
-  };
-
-  // Função para limpar a memória (Reset)
-  const limparMemoria = async () => {
-    await AsyncStorage.removeItem("user_theme_preference");
-    verificarMemoria();
-  };
 
   return (
-    <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: theme === 'dark' ? '#111' : '#FFF' }}>
+    // "flex-1": Ocupa a tela toda (resolve o problema de ficar no canto)
+    // "justify-center items-center": Centraliza tudo
+    // "bg-white dark:bg-neutral-900": Muda o fundo automaticamente
+    <View className="flex-1 justify-center items-center bg-white dark:bg-zinc-900 px-5">
       
-      <Text style={{ fontSize: 24, fontWeight: 'bold', marginBottom: 20, color: theme === 'dark' ? '#FFF' : '#000' }}>
-        Tema Atual: {theme?.toUpperCase()}
+      {/* Texto muda de cor automaticamente */}
+      <Text className="text-3xl font-bold mb-2 text-black dark:text-white">
+        Tema: {theme?.toUpperCase()}
       </Text>
 
-      <Text style={{ marginBottom: 5, color: theme === 'dark' ? '#CCC' : '#666' }}>
-        O que está salvo no AsyncStorage:
-      </Text>
-      <Text style={{ fontSize: 18, fontWeight: 'bold', color: 'purple', marginBottom: 30 }}>
-        {lastSaved === null ? 'NULO (Padrão do Sistema)' : `"${lastSaved}"`}
+      <Text className="text-base mb-10 opacity-70 text-black dark:text-gray-300">
+        Agora usando classes do Tailwind!
       </Text>
 
-      <View style={{ gap: 10, width: 200 }}>
+      <View className="w-[50%] gap-4">
         <Button 
-          title="Mudar para LIGHT (Salvar)" 
+          title="Mudar para CLARO" 
           onPress={() => setTheme('light')} 
         />
-        
-        <Button 
-          title="Mudar para DARK (Salvar)" 
-          color="orange"
-          onPress={() => setTheme('dark')} 
-        />
-
-        <View style={{ height: 20 }} />
-
-        <Button 
-          title="🔍 Espiar Memória" 
-          color="#6200ea"
-          onPress={verificarMemoria} 
-        />
-
-        <Button 
-          title="🗑️ Limpar Memória" 
-          color="red"
-          onPress={limparMemoria} 
-        />
+      <SelectButton 
+      icon={Moon}
+      label="Escuro"
+      onPress={() => setTheme('dark')} 
+      className = 'w-[10%]'
+      />
       </View>
+
     </View>
   );
 }

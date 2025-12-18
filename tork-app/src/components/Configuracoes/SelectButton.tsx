@@ -6,18 +6,19 @@ import { ChevronDown } from "lucide-react-native";
 interface SelectButtonProps {
   icon: React.ElementType; // O ícone da esquerda (Sol, Lua, Globo, etc)
   label: string;           // O texto selecionado (ex: "Claro")
-  onPress: () => void;     // Ação ao clicar
+  onPress: () => void;  // Ação ao clicar
+  className?: string;
 }
 
-export function SelectButton({ icon: Icon, label, onPress }: SelectButtonProps) {
+export function SelectButton({ icon: Icon, className, label, onPress }: SelectButtonProps) {
   return (
     <TouchableOpacity
       activeOpacity={0.7}
       onPress={onPress}
       // - dark:bg-neutral-800: fundo escuro no dark mode
-      className="flex-row items-center justify-between w-full bg-gray-200 dark:bg-neutral-800 p-4 rounded-3xl mb-4"
+      className={`flex-row items-center justify-between w-full bg-zinc-200 hover:bg-zinc-100  dark:bg-neutral-700 dark:border dark:border-black  dark:hover:bg-neutral-500 p-4 rounded-3xl mb-4 ${className}`}
     >
-      <View className="flex-row items-center gap-3">
+      <View className="flex-row items-center gap-3 rounded-full">
         {/* Ícone da esquerda */}
         <Icon size={24} className="text-black dark:text-white" />
         
@@ -28,7 +29,7 @@ export function SelectButton({ icon: Icon, label, onPress }: SelectButtonProps) 
       </View>
 
       {/* Seta para baixo */}
-      <ChevronDown size={20} className="text-gray-500 dark:text-gray-400" />
+      <ChevronDown size={20} className="text-black dark:text-white" />
     </TouchableOpacity>
   );
 }
