@@ -3,30 +3,34 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useColorScheme } from "nativewind";
 
 export const useAppTheme = () => {
-  const { colorScheme, setColorScheme } = useColorScheme(); //Nesse hook, ele pré-define o tema baseado na configuração do sistema operacional
+  const { colorScheme, setColorScheme } = useColorScheme();
 
-  // 2. FUNÇÃO: Carregar o tema salvo quando o app abre (PERSISTÊNCIA)
+  // 1. CARREGAR TEMA (Igual ao seu, está ótimo!)
   useEffect(() => {
     const loadTheme = async () => {
-      // Vai no HD do celular buscar a chave 'user_theme_preference'
       const savedTheme = await AsyncStorage.getItem("user_theme_preference");
-      
-      // Se tiver algo salvo (não for nulo), avisa o NativeWind para usar esse tema
       if (savedTheme === "dark" || savedTheme === "light") {
         setColorScheme(savedTheme);
       }
     };
-    
     loadTheme();
   }, []);
 
-  // 3. FUNÇÃO: Trocar o tema (Ação do Usuário)
-  const toggleTheme = async (newTheme: "light" | "dark") => {
+  // 2. FUNÇÃO INTELIGENTE (TOGGLE)
+  const toggleTheme = async () => {
+    // Verifica qual é o estado atual para definir o oposto
+    const newTheme = colorScheme === "dark" ? "light" : "dark";
+    
+    // Atualiza o NativeWind
     setColorScheme(newTheme);
+    
+    // Salva a preferência
     await AsyncStorage.setItem("user_theme_preference", newTheme);
   };
+
   return {
-    theme: colorScheme, 
-    setTheme: toggleTheme, 
+    theme: colorScheme,      // 'light' ou 'dark'
+    toggleTheme,             // Função que alterna sozinha
+    setTheme: setColorScheme // Caso precise forçar um valor específico (opcional)
   };
 };

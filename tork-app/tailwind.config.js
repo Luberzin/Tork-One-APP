@@ -7,7 +7,11 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        'tork-red': '#991b1b',
+        'tork-red': '#dc2626', //red-600
+        'tork-bg-gray': '#27272a', //netrual-800
+        'tork-md-gray': '#525252', //neutral-600
+        'tork-light-gray': '#d1d5db', //gray-300fe 
+        'tork-dark-gray': ''
       },
     },
   },
