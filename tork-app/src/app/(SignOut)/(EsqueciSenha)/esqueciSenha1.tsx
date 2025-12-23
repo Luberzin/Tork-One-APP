@@ -18,7 +18,7 @@ const ValidationSchema = Yup.object().shape({
     .required('Email é obrigatório'),
 });
 
-export default function Cadastro1() {
+export default function EsqueciMinhaSenha1() {
   const { theme } = useAppTheme();
   const router = useRouter();
   const [PopUpVisible, setPopUpVisible] = useState(false)
@@ -43,14 +43,14 @@ export default function Cadastro1() {
         key={theme}
         className = 'flex-1 bg-white dark:bg-tork-bg-gray'>
             {/* --- HEADER --- */}
-            <View className="flex-row items-center justify-between mb-8 mt-4">
+            <View className="flex-row items-center justify-between mb-12 mt-3">
             <TouchableOpacity onPress={() => router.back()}>
                 {/* Ícone de voltar vermelho conforme a imagem */}
                 <ChevronLeft size = {32} className = 'text-tork-red dark:text-white'/>
             </TouchableOpacity>
             </View>
             {/* Espaço para a Logo TORK ONE */}
-            <View className="items-center justify-center h-[20%] mr-7"> 
+            <View className="items-center justify-center h-[20%] mr-5 "> 
                 {/* Substitua pela sua tag <Image /> real */}
                 <Text className="text-4xl font-black text-black dark:text-white italic tracking-tighter">
                 TORK<Text className="text-red-600">ONE</Text>
@@ -65,12 +65,12 @@ export default function Cadastro1() {
 
             {/* --- FORMULÁRIO (FORMIK) --- */}
             <Formik
-            initialValues={{ nome: '', email: '' }}
+            initialValues={{ email: '' }}
             validationSchema={ValidationSchema}
             onSubmit={handleContinuar}
             >
             {({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => (
-                <View className = 'm-2'>
+                <View className='flex-1 m-2 relative'>
 
                 {/* Campo Email */}
                 <InputBar
@@ -86,12 +86,14 @@ export default function Cadastro1() {
                     />
 
                 {/* Botão Continuar */}
-                <BotaoPadrao
-                    onPress={() => handleSubmit()}
-                    className="bg-black dark:bg-neutral-700 rounded-2xl py-4 mt-60 items-center shadow-lg"
-                    >
-                    Continuar
-                </BotaoPadrao>
+                <View className='absolute bottom-12 w-full self-center'>
+                    <BotaoPadrao
+                        onPress={() => handleSubmit()}
+                        className="bg-black dark:bg-neutral-700 rounded-2xl py-4 items-center shadow-lg"
+                        >
+                        Continuar
+                    </BotaoPadrao>
+                </View>
 
                 </View>
             )}

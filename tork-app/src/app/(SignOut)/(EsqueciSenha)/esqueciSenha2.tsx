@@ -1,0 +1,117 @@
+import React, { useState } from 'react';
+import { View, Text, TouchableOpacity, Alert, StatusBar, Pressable } from 'react-native';
+import {  useRouter } from 'expo-router';
+import { Formik } from 'formik';
+import * as Yup from 'yup';
+import { ChevronLeft} from 'lucide-react-native';
+import InputBar from '@/src/components/InputBar';
+import BotaoPadrao from '@/src/components/BotaoPadrao';
+import { useAppTheme } from '@/src/hooks/useTemaTom';
+import CodigoReenviadoPopUp from '@/src/components/EsqueciSenha/CodigoReenviadoPopUp';
+
+
+// Esquema de validação
+const ValidationSchema = Yup.object().shape({
+  email: Yup.string()
+    .email('Digite um email válido')
+    .required('Email é obrigatório'),
+});
+
+export default function EsqueciMinhaSenha2() {
+  const { theme } = useAppTheme();
+  const router = useRouter();
+  const [PopUpVisible, setPopUpVisible] = useState(false)
+  // Função chamada ao clicar em Continuar e se os dados estiverem válidos
+  const handleContinuar = (values: { codigo: string }) => {
+    console.log('Dados do formulário:', values)
+    try{
+        //requisição para validar token
+        Alert.alert("Sucesso", "Formulário enviado com sucesso!");
+    } catch(error){
+        console.error(error)
+    }
+  };
+  // Função para reenviar
+  const handleReenviarCodigo = async () => {
+    try {
+        // REQUISIÇÃO: await api.post('/auth/esqueci-senha', { email });
+        setPopUpVisible(true)
+        console.log("Sucesso", "Código reenviado!");
+    } catch (e) {
+        Alert.alert("Erro", "Não foi possível reenviar.");
+    }
+  };
+
+  return (
+    <>
+        <StatusBar barStyle = {theme === 'dark' ? 'light-content' : 'dark-content'}/>
+        <View 
+        key={theme}
+        className = 'flex-1 bg-white dark:bg-tork-bg-gray'>
+            {/* --- HEADER --- */}
+            <View className="flex-row items-center justify-between mb-8 mt-4">
+            <TouchableOpacity onPress={() => router.back()}>
+                {/* Ícone de voltar vermelho conforme a imagem */}
+                <ChevronLeft size = {32} className = 'text-tork-red dark:text-white'/>
+            </TouchableOpacity>
+            </View>
+            {/* Espaço para a Logo TORK ONE */}
+            <View className="items-center justify-center h-[20%] mr-7"> 
+                {/* Substitua pela sua tag <Image /> real */}
+                <Text className="text-4xl font-black text-black dark:text-white italic tracking-tighter">
+                TORK<Text className="text-red-600">ONE</Text>
+                </Text>
+                <View className="h-1 w-24 bg-red-600 mt-1" />
+            </View>
+
+            {/* --- TÍTULO --- */}
+            <Text className="text-red-600 text-3xl font-bold mb-2 ml-2">
+            Esqueci minha senha
+            </Text>
+
+            {/* --- FORMULÁRIO (FORMIK) --- */}
+            <Formik
+            initialValues={{ codigo: ''}}
+            validationSchema={ValidationSchema}
+            onSubmit={handleContinuar}
+            >
+            {({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => (
+                <View className = 'flex-1 relative m-2 '>
+
+                {/* Campo Email */}
+                <InputBar
+                    label="Código de verificação"
+                    placeholder="Digite o código de verificação"
+                    value={values.codigo}
+                    onChangeText={handleChange('codigo')}
+                    onBlur={handleBlur('codigo')}
+                    error={errors.codigo}
+                    touched={touched.codigo}
+                    keyboardType="email-address"
+                    autoCapitalize="none"
+                    />
+                <Pressable onPress={handleReenviarCodigo} className='self-center'>
+                    <Text className='text-tork-red'>Reenviar Código</Text>
+                </Pressable>
+                {/* Botão Continuar */}
+                <View className='absolute bottom-12 w-full self-center'>
+                    <BotaoPadrao
+                        onPress={() => handleSubmit()}
+                        className="bg-black dark:bg-neutral-700 rounded-2xl py-4 items-center shadow-lg"
+                        >
+                        Continuar
+                    </BotaoPadrao>
+                </View>
+
+                </View>
+            )}
+            </Formik>
+        </View>
+        {PopUpVisible && (
+            <CodigoReenviadoPopUp
+                onClose={() => setPopUpVisible(false)}
+            />
+        )}
+    </>
+  );
+}

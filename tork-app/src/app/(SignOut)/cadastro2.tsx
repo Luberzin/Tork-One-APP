@@ -73,7 +73,7 @@ export default function Cadastro2() {
             onSubmit={handleSignUp}
             >
             {({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => (
-                <View className='m-2'>
+                <View className='flex-1 relative m-2'>
                 
                 <InputBar
                     label="Senha"
@@ -99,12 +99,14 @@ export default function Cadastro2() {
                     autoCapitalize="none"
                     />
 
-                <BotaoPadrao
-                    onPress={() => handleSubmit()}
-                    className="bg-black dark:bg-neutral-700 rounded-2xl py-4 mt-60 items-center shadow-lg"
-                    >
-                    Cadastrar
-                </BotaoPadrao>
+                <View className='absolute bottom-12 w-full self-center'>
+                    <BotaoPadrao
+                        onPress={() => handleSubmit()}
+                        className="bg-black dark:bg-neutral-700 rounded-2xl py-4 items-center shadow-lg"
+                        >
+                        Continuar
+                    </BotaoPadrao>
+                </View>
 
                 </View>
             )}
