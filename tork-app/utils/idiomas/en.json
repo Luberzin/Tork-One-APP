@@ -1,0 +1,13 @@
+{
+    "translation": {
+        "Nome": "Name",
+        "Digite seu nome": "Type your name",
+        "Botão": "Button",
+        "Tema:": "Theme:",
+        "Agora usando classes do Tailwind!": "You're using tailwind classes here!",
+        "Cadastro": "Register",
+        "Digite seu email": "Type your email",
+        "Digite seu nome completo": "Type your full name",
+        "Continuar": "Continue" 
+    }
+}
