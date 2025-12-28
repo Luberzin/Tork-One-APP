@@ -3,9 +3,10 @@ import { View, Text, Button } from 'react-native';
 import { useAppTheme } from '../hooks/useTemaTom';
 import { useIdioma } from '../hooks/useIdioma';
 import { SelectButton } from '../components/Configuracoes/SelectButton';
-import { Moon, Languages } from 'lucide-react-native';
+import { Moon, Languages, Palette } from 'lucide-react-native';
 import InputBar from '../components/InputBar';
 import BotaoPadrao from '../components/BotaoPadrao';
+import PopUp from '../components/Popups/popup';
 import './../../utils/idiomas/i18n';
 import { useTranslation } from 'react-i18next'
 
@@ -13,6 +14,16 @@ export default function TestScreen() {
   const { toggleTheme, theme } = useAppTheme();
   const { toggleLanguage, currentLanguage } = useIdioma();
   const {t, i18n} = useTranslation();
+  const [isPopupVisible, setIsPopupVisible] = React.useState(false);
+  const [buttonColor, setButtonColor] = React.useState<'red' | 'black'>('red');
+
+  const togglePopup = () => {
+    setIsPopupVisible(!isPopupVisible);
+  };
+
+  const toggleButtonColor = () => {
+    setButtonColor(buttonColor === 'red' ? 'black' : 'red');
+  };
 
   return (
     // "flex-1": Ocupa a tela toda (resolve o problema de ficar no canto)
@@ -43,6 +54,13 @@ export default function TestScreen() {
         >
           {currentLanguage?.toUpperCase() || 'PT'}
         </SelectButton>
+
+        <SelectButton 
+          onPress={toggleButtonColor}
+          icon={Palette}
+        >
+          {buttonColor === 'red' ? 'Vermelho' : 'Preto'}
+        </SelectButton>
         
         <InputBar
           label={t('Nome')}
@@ -50,10 +68,28 @@ export default function TestScreen() {
           onChangeText={() => {}}
         />
         <BotaoPadrao 
-        className = 'bg-white border-2 border-tork-red dark:bg-tork-md-gray dark:border-tork-red'
-        textClassName = 'text-tork-red dark:text-tork-red'
-        >{t('Botão')}</BotaoPadrao>
+          className={`border-2 border-tork-red ${buttonColor === 'red' ? 'bg-tork-red' : 'bg-black'}`}
+          textClassName='text-white'
+        >
+          {t('Botão')}
+        </BotaoPadrao>
+
+        <BotaoPadrao 
+          onPress={togglePopup}
+          className='bg-tork-red dark:bg-tork-red'
+          textClassName='text-white dark:text-white'
+        >
+          {t('Abrir PopUp')}
+        </BotaoPadrao>
       </View>
+
+      <PopUp
+        isVisible={isPopupVisible}
+        toggleModal={togglePopup}
+        textoPrincipal={t('Este é um popup de teste!')}
+        botaoTexto={t('Fechar')}
+        onPress={togglePopup}
+      />
 
     </View>
   );

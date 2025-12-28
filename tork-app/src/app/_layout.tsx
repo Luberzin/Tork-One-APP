@@ -3,9 +3,35 @@ import React from "react";
 import "../../global.css";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { LanguageProvider } from "../hooks/useIdioma";
+import { useFonts } from "expo-font";
 
+// Impede que a splash screen desapareça automaticamente
+SplashScreen.preventAutoHideAsync();
 
 export default function RootLayout() {
+  const [loaded, error] = useFonts({
+    "SairaStencilOne": require("../../assets/fonts/SairaStencilOne-Regular.ttf"),
+    "SairaSemiCondensed-Thin": require("../../assets/fonts/SairaSemiCondensed-Thin.ttf"),
+    "SairaSemiCondensed-ExtraLight": require("../../assets/fonts/SairaSemiCondensed-ExtraLight.ttf"),
+    "SairaSemiCondensed-Light": require("../../assets/fonts/SairaSemiCondensed-Light.ttf"),
+    "SairaSemiCondensed-Regular": require("../../assets/fonts/SairaSemiCondensed-Regular.ttf"),
+    "SairaSemiCondensed-Medium": require("../../assets/fonts/SairaSemiCondensed-Medium.ttf"),
+    "SairaSemiCondensed-SemiBold": require("../../assets/fonts/SairaSemiCondensed-SemiBold.ttf"),
+    "SairaSemiCondensed-Bold": require("../../assets/fonts/SairaSemiCondensed-Bold.ttf"),
+    "SairaSemiCondensed-ExtraBold": require("../../assets/fonts/SairaSemiCondensed-ExtraBold.ttf"),
+    "SairaSemiCondensed-Black": require("../../assets/fonts/SairaSemiCondensed-Black.ttf"),
+  });
+
+  React.useEffect(() => {
+    if (loaded || error) {
+      SplashScreen.hideAsync();
+    }
+  }, [loaded, error]);
+
+  if (!loaded && !error) {
+    return null;
+  }
+
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
       <LanguageProvider>

@@ -13,6 +13,18 @@ module.exports = {
         'tork-light-gray': '#d1d5db', //gray-300fe 
         'tork-dark-gray': ''
       },
+      fontFamily: {
+        'saira-stencil': ['SairaStencilOne'],
+        'saira-thin': ['SairaSemiCondensed-Thin'],
+        'saira-extralight': ['SairaSemiCondensed-ExtraLight'],
+        'saira-light': ['SairaSemiCondensed-Light'],
+        'saira': ['SairaSemiCondensed-Regular'],
+        'saira-medium': ['SairaSemiCondensed-Medium'],
+        'saira-semibold': ['SairaSemiCondensed-SemiBold'],
+        'saira-bold': ['SairaSemiCondensed-Bold'],
+        'saira-extrabold': ['SairaSemiCondensed-ExtraBold'],
+        'saira-black': ['SairaSemiCondensed-Black'],
+      }
     },
   },
   plugins: [],
