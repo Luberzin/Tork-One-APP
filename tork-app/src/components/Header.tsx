@@ -1,93 +1,98 @@
-import { useState } from "react";
-import { TouchableOpacity, View, Text, Modal, Pressable } from "react-native";
+import { TouchableOpacity, View, Text } from "react-native";
 import Entypo from '@expo/vector-icons/Entypo';
-import { Ionicons, MaterialIcons } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
 import { router } from "expo-router";
-import { useAuth } from "../context/authContext";
-import findHome from "../utils/findHome";
-import { useRoleFlow } from "../context/roleFlowContext";
+import { useAuth } from "../../context/authContext";
+import { Info } from "lucide-react-native";
+import { useColorScheme } from "nativewind";
 
-interface props {
-    texto: string;
-    podeAlterarSenha?: boolean;
+type botaoEsquerdaType = "back" | "menu" | "logout" | "none";
+
+interface HeaderProps {
+    titulo?: string;
+    botaoEsquerda?: botaoEsquerdaType;
+    onMenuPress?: () => void;
+    showInfoButton?: boolean;
+    onInfoPress?: () => void;
 }
 
-export default function HeaderTitulo({ texto, podeAlterarSenha = false }: props){
-    const { user, signOut } = useAuth();
-    const [modalVisible, setModalVisible] = useState(false);
-    const { flow } = useRoleFlow();
+export default function Header({ 
+    titulo, 
+    botaoEsquerda = "back",
+    onMenuPress,
+    showInfoButton = false,
+    onInfoPress
+}: HeaderProps) {
+    const { signOut } = useAuth();
+    const { colorScheme } = useColorScheme();
+    const iconColor = colorScheme === "dark" ? "#FFFFFF" : "#dc2626";
+
+    const handlebotaoEsquerdaPress = async () => {
+        switch (botaoEsquerda) {
+            case "back":
+                router.back();
+                break;
+            case "menu":
+                onMenuPress?.();
+                break;
+            case "logout":
+                try {
+                    await signOut();
+                    router.replace("/");
+                } catch (error) {
+                    console.error("Erro ao fazer logout:", error);
+                }
+                break;
+            case "none":
+                break;
+        }
+    };
+
+    const renderbotaoEsquerda = () => {
+        if (botaoEsquerda === "none") {
+            return <View style={{ width: 28 }} />;
+        }
+
+        let icon;
+        switch (botaoEsquerda) {
+            case "back":
+                icon = <Entypo name="chevron-left" size={28} color={iconColor} />;
+                break;
+            case "menu":
+                icon = <Ionicons name="menu" size={28} color={iconColor} />;
+                break;
+            case "logout":
+                icon = <Ionicons name="log-out-outline" size={28} color={iconColor} />;
+                break;
+        }
+
+        return (
+            <TouchableOpacity onPress={handlebotaoEsquerdaPress}>
+                {icon}
+            </TouchableOpacity>
+        );
+    };
 
     return (
-        <View className="w-full bg-white flex-row items-center justify-between px-4 pb-2 py-2">
-            <TouchableOpacity>
-                <Entypo name="chevron-left" size={28} color="#F10420" />
-            </TouchableOpacity>
+        <View className="w-full bg-white dark:bg-tork-bg-gray flex-row items-start justify-between py-3 px-5">
+            {renderbotaoEsquerda()}
             
-            <Text className="text-brand-primary font-roboto-condensed font-bold text-2xl">
-                {texto}
-            </Text>
+            {titulo ? (
+                <Text className="font-saira-stencil text-2xl text-tork-red dark:text-white">
+                    {titulo}
+                </Text>
+            ) : (
+                <View style={{ flex: 1 }} />
+            )}
             
-            {/* Engrenagem e menu colado à direita */}
-            <View style={{ flexDirection: "row", alignItems: "center" }}>
-                <TouchableOpacity
-                    onPress={() => setModalVisible((v) => !v)}
-                    disabled={!podeAlterarSenha}
-                    style={{ width: 28, alignItems: "flex-end", opacity: podeAlterarSenha ? 1 : 0 }}
-                >
-                    <Ionicons name="settings-sharp" size={26} color="#F10420" />
+            {/* Botão de informação no canto direito */}
+            {showInfoButton ? (
+                <TouchableOpacity onPress={onInfoPress} className="mt-[1.1px]">
+                    <Info size={26} color={iconColor} />
                 </TouchableOpacity>
-                {/* Popover ao lado da engrenagem */}
-                <Modal
-                    visible={modalVisible}
-                    transparent
-                    animationType="fade"
-                    onRequestClose={() => setModalVisible(false)}
-                >
-                    <Pressable
-                        style={{
-                            flex: 1,
-                            backgroundColor: "rgba(0,0,0,0.2)",
-                        }}
-                        onPress={() => setModalVisible(false)}
-                    >
-                        <View
-                            style={{
-                                position: "absolute",
-                                top: 100,
-                                right: 28,
-                                backgroundColor: "white",
-                                borderRadius: 8,
-                                paddingVertical: 4,
-                                minWidth: 160,
-                                elevation: 4,
-                                shadowColor: "#000",
-                                shadowOffset: { width: 0, height: 2 },
-                                shadowOpacity: 0.15,
-                                shadowRadius: 4,
-                                flexDirection: "row",
-                                alignItems: "center",
-                            }}
-                        >
-                            <TouchableOpacity
-                                onPress={handleAlterarSenha}
-                                disabled={!podeAlterarSenha}
-                                style={{
-                                    flexDirection: "row",
-                                    alignItems: "center",
-                                    paddingVertical: 10,
-                                    paddingHorizontal: 16,
-                                    opacity: podeAlterarSenha ? 1 : 0.5,
-                                }}
-                            >
-                                <MaterialIcons name="lock-reset" size={20} color="#F10420" style={{ marginRight: 8 }} />
-                                <Text style={{ color: "#F10420", fontWeight: "bold", fontSize: 16 }}>
-                                    Alterar senha
-                                </Text>
-                            </TouchableOpacity>
-                        </View>
-                    </Pressable>
-                </Modal>
-            </View>
+            ) : (
+                <View style={{ width: 28 }} />
+            )}
         </View>
-    )
+    );
 }

@@ -4,9 +4,23 @@ import "../../global.css";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { LanguageProvider } from "../hooks/useIdioma";
 import { useFonts } from "expo-font";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import AuthContextProvider from "../../context/authContext";
 
 // Impede que a splash screen desapareça automaticamente
 SplashScreen.preventAutoHideAsync();
+
+// Cria o QueryClient fora do componente para evitar recriação em cada render
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 1000 * 60 * 5,     // 5 minutos
+      gcTime: 1000 * 60 * 10,       // 10 minutos (anteriormente cacheTime)
+      retry: 3,
+      refetchOnWindowFocus: false,
+    },
+  },
+});
 
 export default function RootLayout() {
   const [loaded, error] = useFonts({
@@ -33,10 +47,14 @@ export default function RootLayout() {
   }
 
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
-      <LanguageProvider>
-        <Stack screenOptions={{ headerShown: false }} />
-      </LanguageProvider>
-    </GestureHandlerRootView>
+    <QueryClientProvider client={queryClient}>
+      <AuthContextProvider>
+        <GestureHandlerRootView style={{ flex: 1 }}>
+          <LanguageProvider>
+            <Stack screenOptions={{ headerShown: false }} />
+          </LanguageProvider>
+        </GestureHandlerRootView>
+      </AuthContextProvider>
+    </QueryClientProvider>
   );
 }

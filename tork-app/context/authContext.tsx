@@ -2,7 +2,7 @@ import React, { createContext, useCallback, useEffect, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 interface AuthContextData {
-    signIn : (responseData : {access_token : string, user : User}) => Promise<void>;
+    signIn : (responseData : {access_token : string, payload : {id: number, email: string}}) => Promise<void>;
     signOut : any;
     token : string;
     user : any;
@@ -13,8 +13,7 @@ interface AuthContextData {
 interface User {
     id : number;
     email: string;
-    NM_cliente : string;  
-    hash_senha: string;  
+    NM_cliente? : string;  
 }
 
 const AuthContext = createContext<AuthContextData>({} as AuthContextData);
@@ -25,20 +24,25 @@ export default function AuthContextProvider({ children }: any) {
     const [loading, setLoading] = useState(true);
 
 
-    const signIn = useCallback(async (responseData: {access_token: string, user: User}) => {
+    const signIn = useCallback(async (responseData: {access_token: string, payload: {id: number, email: string}}) => {
         try {
-            if (!responseData.access_token || !responseData.user) {
+            if (!responseData.access_token || !responseData.payload) {
                 throw new Error("Dados de autenticação inválidos");
             }
             
             // Armazena o token no estado para a sessão atual
             setToken(responseData.access_token);
-            setUser(responseData.user);
+            // Converte payload para formato de user
+            const userData = {
+                id: responseData.payload.id,
+                email: responseData.payload.email
+            };
+            setUser(userData);
             
             // Salva no AsyncStorage
             await AsyncStorage.multiSet([
                 ["@Tork:token", responseData.access_token],
-                ["@Tork:user", JSON.stringify(responseData.user)],
+                ["@Tork:user", JSON.stringify(userData)],
             ]);
             console.log("Token armazenado com sucesso");
         }
