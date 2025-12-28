@@ -9,6 +9,12 @@
         "Digite seu email": "Type your email",
         "Digite seu nome completo": "Type your full name",
         "Continuar": "Continue",
-        "Painel de Controle": "Control Panel"
+        "Painel de Controle": "Control Panel",
+        "Home": "Home",
+        "Garagem": "Garage",
+        "Perfil": "Profile",
+        "Configurações": "Settings",
+        "Suporte": "Support",
+        "Sair": "Log Out"
     }
 }

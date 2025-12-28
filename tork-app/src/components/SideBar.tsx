@@ -4,6 +4,11 @@ import Modal from 'react-native-modal';
 import { router } from 'expo-router';
 import { Home, Car, User, Settings, Headset } from 'lucide-react-native';
 import { useColorScheme } from 'nativewind';
+import { useAuth } from '../../context/authContext';
+import * as WebBrowser from 'expo-web-browser';
+import { useTranslation } from 'react-i18next';
+
+
 
 interface SideBarProps {
     isVisible: boolean;
@@ -18,7 +23,14 @@ interface MenuItem {
 
 export default function SideBar({ isVisible, onClose }: SideBarProps) {
     const { colorScheme } = useColorScheme();
+    const { signOut } = useAuth();
+    const { t } = useTranslation();
     const iconColor = colorScheme === 'dark' ? '#FFFFFF' : '#dc2626';
+
+    // URLs das redes sociais
+    const facebookUrl = "https://www.facebook.com/Torkoneoficial";
+    const instagramUrl = "https://www.instagram.com/tork_one_oficial/";
+    const tiktokUrl = "https://www.tiktok.com/@tork_one";
 
     const menuItems: MenuItem[] = [
         { icon: Home, label: 'Home', route: '/home' },
@@ -33,6 +45,26 @@ export default function SideBar({ isVisible, onClose }: SideBarProps) {
         router.push(route as any);
     };
 
+    const handleLogOut = async () => {
+        try {
+            onClose(); // Fecha a sidebar primeiro
+            await signOut(); // Faz o logout
+            router.replace('/'); // Redireciona para a tela inicial
+        } catch (error) {
+            console.error('Erro ao fazer logout:', error);
+        }
+    };
+
+    const handleSocialMedia = async (url?: string) => {
+        if (url) {
+            try {
+                await WebBrowser.openBrowserAsync(url);
+            } catch (error) {
+                console.error('Erro ao abrir link:', error);
+            }
+        }
+    };
+
     return (
         <Modal
             isVisible={isVisible}
@@ -42,13 +74,22 @@ export default function SideBar({ isVisible, onClose }: SideBarProps) {
             backdropOpacity={0.5}
             style={{ margin: 0, justifyContent: 'flex-start' }}
         >
-            <View className="bg-white dark:bg-tork-bg-gray w-[60%] h-full py-8 px-6">
+            <View className="bg-tork-gray-tertiary dark:bg-tork-bg-gray w-[60%] h-full py-8 px-6">
                 {/* Logo */}
                 <View className="items-center mb-8 mt-4">
-                    <Text className="font-saira-stencil text-4xl text-tork-red dark:text-white">
-                        TORK ONE
-                    </Text>
-                    <View className="w-16 h-1 bg-tork-red dark:bg-white mt-2" />
+                    {colorScheme === 'dark' ? (
+                        <Image
+                            source={require('./../../assets/images/TorkLogoBlack.png')}
+                            style={{ width: 150, height: 60 }}
+                            
+                        />
+                    ) : (
+                        <Image
+                            source={require('./../../assets/images/TorkLogo.png')}
+                            style={{ width: 150, height: 60 }}
+                            resizeMode="contain"
+                        />
+                    )}
                 </View>
 
                 {/* Menu Items */}
@@ -59,11 +100,11 @@ export default function SideBar({ isVisible, onClose }: SideBarProps) {
                             <TouchableOpacity
                                 key={index}
                                 onPress={() => handleNavigation(item.route)}
-                                className="flex-row items-center py-4 px-4 mb-2 rounded-lg active:bg-gray-100 dark:active:bg-tork-md-gray"
+                                className="flex-row items-center py-4 px-4 rounded-lg bg-tork-gray-tertiary dark:bg-tork-bg-gray"
                             >
                                 <Icon size={24} color={iconColor} />
                                 <Text className="font-saira-semibold text-lg text-black dark:text-white ml-4">
-                                    {item.label}
+                                    {t(item.label)}
                                 </Text>
                             </TouchableOpacity>
                         );
@@ -71,7 +112,58 @@ export default function SideBar({ isVisible, onClose }: SideBarProps) {
                 </View>
 
                 {/* Footer */}
-                <View className="border-t border-gray-300 dark:border-tork-md-gray pt-4">
+                <View>
+                    {/* Redes sociais */}
+                    <View className="flex-row justify-center items-center gap-6 mb-4">
+                        {facebookUrl && (
+                            <TouchableOpacity 
+                                onPress={() => handleSocialMedia(facebookUrl)}
+                                className="active:opacity-60"
+                            >
+                                <Image
+                                    source={require('./../../assets/images/facebook.png')}
+                                    style={{ width: 32, height: 32 }}
+                                    resizeMode="contain"
+                                />
+                            </TouchableOpacity>
+                        )}
+                        
+                        {instagramUrl && (
+                            <TouchableOpacity 
+                                onPress={() => handleSocialMedia(instagramUrl)}
+                                className="active:opacity-60"
+                            >
+                                <Image
+                                    source={require('./../../assets/images/insta.png')}
+                                    style={{ width: 32, height: 32 }}
+                                    resizeMode="contain"
+                                />
+                            </TouchableOpacity>
+                        )}
+                        
+                        {tiktokUrl && (
+                            <TouchableOpacity 
+                                onPress={() => handleSocialMedia(tiktokUrl)}
+                                className="active:opacity-60"
+                            >
+                                <Image
+                                    source={require('./../../assets/images/tiktok.png')}
+                                    style={{ width: 32, height: 32 }}
+                                    
+                                />
+                            </TouchableOpacity>
+                        )}
+                    </View>
+
+                    <TouchableOpacity
+                        onPress={handleLogOut}
+                        className="flex-row items-center justify-center py-3 px-4 mb-3 rounded-lg bg-black dark:bg-tork-md-gray active:opacity-80"
+                    >
+                        <Text className="font-saira-semibold text-base text-white ml-3">
+                            {t('Sair')}
+                        </Text>
+                    </TouchableOpacity>
+
                     <Text className="font-saira text-xs text-gray-500 dark:text-gray-400 text-center">
                         Versão 1.0.0
                     </Text>

@@ -9,6 +9,12 @@
         "Digite seu email": "Escribe tu correo electrónico",
         "Digite seu nome completo": "Escribe tu nombre completo",
         "Continuar": "Continuar",
-        "Painel de Controle": "Panel de control"
+        "Painel de Controle": "Panel de control",
+        "Home": "Inicio",
+        "Garagem": "Garaje",
+        "Perfil": "Perfil",
+        "Configurações": "Configuración",
+        "Suporte": "Soporte",
+        "Sair": "Salir"
     }
 }
