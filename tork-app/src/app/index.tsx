@@ -5,6 +5,7 @@ import { SelectButton } from '../components/Configuracoes/SelectButton';
 import { Moon } from 'lucide-react-native';
 import InputBar from '../components/InputBar';
 import BotaoPadrao from '../components/BotaoPadrao';
+import { router } from 'expo-router';
 
 export default function TestScreen() {
   const { toggleTheme, theme } = useAppTheme();
@@ -39,7 +40,13 @@ export default function TestScreen() {
         <BotaoPadrao 
         className = 'bg-white border-2 border-tork-red dark:bg-tork-md-gray dark:border-tork-red'
         textClassName = 'text-tork-red dark:text-tork-red'
-        >Botao</BotaoPadrao>
+        onPress={ () => router.push('/(SignOut)/(EsqueciSenha)/esqueciSenha3')}
+        >esquecisenha1</BotaoPadrao>
+        <BotaoPadrao 
+        className = 'bg-white border-2 border-tork-red dark:bg-tork-md-gray dark:border-tork-red'
+        textClassName = 'text-tork-red dark:text-tork-red'
+        onPress={ () => router.push('/(SignOut)/login')}
+        >login</BotaoPadrao>
       </View>
 
     </View>

@@ -1,15 +1,16 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, Image, ScrollView, Alert, Platform, StatusBar } from 'react-native';
+import { View, Text, TouchableOpacity, Image, Alert, StatusBar } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Formik } from 'formik';
 import * as Yup from 'yup';
-import { ChevronLeft, Moon } from 'lucide-react-native';
+import { ChevronLeft } from 'lucide-react-native';
 import InputBar from '@/src/components/InputBar';
 import BotaoPadrao from '@/src/components/BotaoPadrao';
 import { useAppTheme } from '@/src/hooks/useTemaTom';
-import EmailEnviadoPopUp from '@/src/components/Cadastro/EmailEnviadoPopUp';
 import CodigoEnviadoPopUp from '@/src/components/EsqueciSenha/CodigoEnviadoPopUp';
-
+import api from '@/services/axios';
+import logoEscuro from '@/assets/images/logo-tela-escura.png';
+import logoClaro from '@/assets/images/logo-tela-clara.png';
 
 // Esquema de validação
 const ValidationSchema = Yup.object().shape({
@@ -24,12 +25,13 @@ export default function EsqueciMinhaSenha1() {
   const [PopUpVisible, setPopUpVisible] = useState(false)
   const [data, setData] = useState({email:''})
   // Função chamada ao clicar em Continuar e se os dados estiverem válidos
-  const handleContinuar = (values: { email: string }) => {
+  const handleContinuar = async (values: { email: string }) => {
     console.log('Dados do formulário:', values)
     try{
-        //requisição
-
+        
         setData({email:values.email})
+        await api.post('/auth/enviar-token',  values )
+
         setPopUpVisible(true)
         Alert.alert("Sucesso", "Formulário enviado com sucesso!");
     } catch(error){
@@ -41,25 +43,23 @@ export default function EsqueciMinhaSenha1() {
         <StatusBar barStyle = {theme === 'dark' ? 'light-content' : 'dark-content'}/>
         <View 
         key={theme}
-        className = 'flex-1 bg-white dark:bg-tork-bg-gray'>
+        className = 'flex-1 bg-white dark:bg-black px-6 pt-12'>
             {/* --- HEADER --- */}
-            <View className="flex-row items-center justify-between mb-12 mt-3">
-            <TouchableOpacity onPress={() => router.back()}>
-                {/* Ícone de voltar vermelho conforme a imagem */}
-                <ChevronLeft size = {32} className = 'text-tork-red dark:text-white'/>
-            </TouchableOpacity>
+            <View className="flex-row items-center justify-start mb-8 mt-4">
+                <TouchableOpacity onPress={() => router.back()}>
+                    <ChevronLeft size = {32} color={theme === 'dark' ? '#f8fafc' : '#dc2626'} />
+                </TouchableOpacity>
             </View>
             {/* Espaço para a Logo TORK ONE */}
-            <View className="items-center justify-center h-[20%] mr-5 "> 
-                {/* Substitua pela sua tag <Image /> real */}
-                <Text className="text-4xl font-black text-black dark:text-white italic tracking-tighter">
-                TORK<Text className="text-red-600">ONE</Text>
-                </Text>
-                <View className="h-1 w-24 bg-red-600 mt-1" />
+            <View className="items-center justify-center mb-8 w-full">
+                <Image 
+                    source={theme === 'dark' ? logoEscuro : logoClaro} 
+                    style={{ width: '100%', height: 90, resizeMode: 'contain' }}
+                />
             </View>
 
             {/* --- TÍTULO --- */}
-            <Text className="text-red-600 text-3xl font-bold mb-2 ml-2">
+            <Text className="text-tork-red text-3xl font-bold mb-6 px-4">
             Esqueci minha senha
             </Text>
 
@@ -70,26 +70,28 @@ export default function EsqueciMinhaSenha1() {
             onSubmit={handleContinuar}
             >
             {({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => (
-                <View className='flex-1 m-2 relative'>
+                <View className='flex-1 px-4'>
 
                 {/* Campo Email */}
-                <InputBar
-                    label="Email"
-                    placeholder="Digite seu email"
-                    value={values.email}
-                    onChangeText={handleChange('email')}
-                    onBlur={handleBlur('email')}
-                    error={errors.email}
-                    touched={touched.email}
-                    keyboardType="email-address"
-                    autoCapitalize="none"
-                    />
+                <View className='mb-4'>
+                    <InputBar
+                        label="Email"
+                        placeholder="Digite seu email"
+                        value={values.email}
+                        onChangeText={handleChange('email')}
+                        onBlur={handleBlur('email')}
+                        error={errors.email}
+                        touched={touched.email}
+                        keyboardType="email-address"
+                        autoCapitalize="none"
+                        />
+                </View>
 
                 {/* Botão Continuar */}
-                <View className='absolute bottom-12 w-full self-center'>
+                <View className='flex-1 justify-end mb-14'>
                     <BotaoPadrao
                         onPress={() => handleSubmit()}
-                        className="bg-black dark:bg-neutral-700 rounded-2xl py-4 items-center shadow-lg"
+                        className="bg-black dark:bg-tork-dark-gray rounded-2xl py-4 items-center shadow-lg w-full"
                         >
                         Continuar
                     </BotaoPadrao>

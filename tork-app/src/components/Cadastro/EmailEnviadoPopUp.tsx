@@ -6,19 +6,15 @@ import { useRouter } from 'expo-router';
 
 interface PopupProps {
   onClose: () => void;
-  email:string
-  nome:string
 }
 
-export default function PopUpEmailEnviado({ onClose, email, nome }: PopupProps) {
+export default function PopUpEmailEnviado({ onClose }: PopupProps) {
     const router = useRouter()
     const {theme} = useAppTheme();
     const handleContinuar = () => {
         onClose()
         router.push({
-            pathname: "/(SignOut)/cadastro2",
-            params:{email:email, nome:nome}
-        })
+            pathname: "/(SignOut)/cadastro2",})
     }
   return (
     <View 
@@ -32,10 +28,7 @@ export default function PopUpEmailEnviado({ onClose, email, nome }: PopupProps) 
           Email de confirmação
         </Text>
         <Text className="text-xl font-extrabold text-black dark:text-white ">
-          foi enviado para:
-        </Text>
-        <Text className='text-xl font-extrabold text-black dark:text-white mb-8'>
-            {email}
+          foi enviado!
         </Text>
 
         <BotaoPadrao 

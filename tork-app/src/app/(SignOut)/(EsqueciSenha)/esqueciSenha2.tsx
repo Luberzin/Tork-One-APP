@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, Alert, StatusBar, Pressable } from 'react-native';
-import {  useRouter } from 'expo-router';
+import { View, Text, TouchableOpacity, Alert, StatusBar, Pressable, Image } from 'react-native';
+import {  useLocalSearchParams, useRouter } from 'expo-router';
 import { Formik } from 'formik';
 import * as Yup from 'yup';
 import { ChevronLeft} from 'lucide-react-native';
@@ -8,33 +8,45 @@ import InputBar from '@/src/components/InputBar';
 import BotaoPadrao from '@/src/components/BotaoPadrao';
 import { useAppTheme } from '@/src/hooks/useTemaTom';
 import CodigoReenviadoPopUp from '@/src/components/EsqueciSenha/CodigoReenviadoPopUp';
-
+import api from '@/services/axios';
+import logoEscuro from '@/assets/images/logo-tela-escura.png';
+import logoClaro from '@/assets/images/logo-tela-clara.png';
 
 // Esquema de validação
 const ValidationSchema = Yup.object().shape({
-  email: Yup.string()
-    .email('Digite um email válido')
-    .required('Email é obrigatório'),
+  codigo: Yup.string()
+    .required('Código é obrigatório')
+    .max(6, 'O código deve ter no máximo 6 caracteres')
 });
 
 export default function EsqueciMinhaSenha2() {
   const { theme } = useAppTheme();
   const router = useRouter();
+  const params = useLocalSearchParams();
+  const {email} = params
   const [PopUpVisible, setPopUpVisible] = useState(false)
   // Função chamada ao clicar em Continuar e se os dados estiverem válidos
-  const handleContinuar = (values: { codigo: string }) => {
+  const handleContinuar = async (values: { codigo: string }) => {
     console.log('Dados do formulário:', values)
     try{
-        //requisição para validar token
+        await api.post('/auth/recuperar-senha/validar-token',{
+            email:email,
+            token:values.codigo
+        })
+        router.push({
+            pathname:'/(SignOut)/(EsqueciSenha)/esqueciSenha3',
+            params:{token:values.codigo}
+        })
         Alert.alert("Sucesso", "Formulário enviado com sucesso!");
     } catch(error){
         console.error(error)
+        console.log(error)
     }
   };
   // Função para reenviar
   const handleReenviarCodigo = async () => {
     try {
-        // REQUISIÇÃO: await api.post('/auth/esqueci-senha', { email });
+        await api.post('/auth/enviar-token', {email})
         setPopUpVisible(true)
         console.log("Sucesso", "Código reenviado!");
     } catch (e) {
@@ -47,25 +59,24 @@ export default function EsqueciMinhaSenha2() {
         <StatusBar barStyle = {theme === 'dark' ? 'light-content' : 'dark-content'}/>
         <View 
         key={theme}
-        className = 'flex-1 bg-white dark:bg-tork-bg-gray'>
+        className = 'flex-1 bg-white dark:bg-black px-6 pt-12'>
             {/* --- HEADER --- */}
             <View className="flex-row items-center justify-between mb-8 mt-4">
             <TouchableOpacity onPress={() => router.back()}>
-                {/* Ícone de voltar vermelho conforme a imagem */}
-                <ChevronLeft size = {32} className = 'text-tork-red dark:text-white'/>
+                <ChevronLeft size = {32}color={theme === 'dark' ? '#f8fafc' : '#dc2626'}/>
             </TouchableOpacity>
             </View>
             {/* Espaço para a Logo TORK ONE */}
-            <View className="items-center justify-center h-[20%] mr-7"> 
-                {/* Substitua pela sua tag <Image /> real */}
-                <Text className="text-4xl font-black text-black dark:text-white italic tracking-tighter">
-                TORK<Text className="text-red-600">ONE</Text>
-                </Text>
-                <View className="h-1 w-24 bg-red-600 mt-1" />
+
+            <View className="items-center justify-center mb-8 w-full">
+                <Image 
+                    source={theme === 'dark' ? logoEscuro : logoClaro} 
+                    style={{ width: '100%', height: 90, resizeMode: 'contain' }}
+                />
             </View>
 
             {/* --- TÍTULO --- */}
-            <Text className="text-red-600 text-3xl font-bold mb-2 ml-2">
+            <Text className="text-tork-red text-3xl font-bold mb-6 px-4">
             Esqueci minha senha
             </Text>
 
@@ -76,28 +87,29 @@ export default function EsqueciMinhaSenha2() {
             onSubmit={handleContinuar}
             >
             {({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => (
-                <View className = 'flex-1 relative m-2 '>
+                <View className = 'flex-1 px-4'>
 
                 {/* Campo Email */}
-                <InputBar
-                    label="Código de verificação"
-                    placeholder="Digite o código de verificação"
-                    value={values.codigo}
-                    onChangeText={handleChange('codigo')}
-                    onBlur={handleBlur('codigo')}
-                    error={errors.codigo}
-                    touched={touched.codigo}
-                    keyboardType="email-address"
-                    autoCapitalize="none"
-                    />
+                <View className='mb-2'>
+                    <InputBar
+                        label="Código de verificação"
+                        placeholder="Digite o código de verificação"
+                        value={values.codigo}
+                        onChangeText={handleChange('codigo')}
+                        onBlur={handleBlur('codigo')}
+                        error={errors.codigo}
+                        touched={touched.codigo}
+                        autoCapitalize="none"
+                        />
+                </View>
                 <Pressable onPress={handleReenviarCodigo} className='self-center'>
                     <Text className='text-tork-red'>Reenviar Código</Text>
                 </Pressable>
                 {/* Botão Continuar */}
-                <View className='absolute bottom-12 w-full self-center'>
+                <View className='flex-1 justify-end mb-14'>
                     <BotaoPadrao
                         onPress={() => handleSubmit()}
-                        className="bg-black dark:bg-neutral-700 rounded-2xl py-4 items-center shadow-lg"
+                        className="bg-black dark:bg-neutral-700 rounded-2xl py-4 items-center shadow-lg w-full"
                         >
                         Continuar
                     </BotaoPadrao>

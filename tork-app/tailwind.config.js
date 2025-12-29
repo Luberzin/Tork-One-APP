@@ -11,7 +11,7 @@ module.exports = {
         'tork-bg-gray': '#27272a', //netrual-800
         'tork-md-gray': '#525252', //neutral-600
         'tork-light-gray': '#d1d5db', //gray-300fe 
-        'tork-dark-gray': ''
+        'tork-dark-gray': '#404040'
       },
     },
   },

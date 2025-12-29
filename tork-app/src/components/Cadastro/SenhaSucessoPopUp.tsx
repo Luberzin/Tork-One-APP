@@ -13,7 +13,7 @@ export default function PopUpSenhaCadastrada({ onClose }: PopupProps) {
     const router = useRouter();
     const handleCadastrar = () => {
       onClose()
-      router.push({
+      router.replace({
         pathname: '/(SignOut)/login'
       })
     }
