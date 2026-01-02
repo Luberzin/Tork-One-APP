@@ -7,7 +7,7 @@ import { ChevronLeft, Moon } from 'lucide-react-native';
 import InputBar from '@/src/components/InputBar';
 import BotaoPadrao from '@/src/components/BotaoPadrao';
 import { SelectButton } from '@/src/components/Configuracoes/SelectButton';
-import { useAppTheme } from '@/src/hooks/useTemaTom';
+import { useAppTheme } from '@/hooks/useTemaTom';
 
 
 // Esquema de validação

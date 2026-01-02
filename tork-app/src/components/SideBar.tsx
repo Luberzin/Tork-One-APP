@@ -7,6 +7,7 @@ import { useColorScheme } from 'nativewind';
 import { useAuth } from '../../context/authContext';
 import * as WebBrowser from 'expo-web-browser';
 import { useTranslation } from 'react-i18next';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 
 
@@ -66,109 +67,111 @@ export default function SideBar({ isVisible, onClose }: SideBarProps) {
     };
 
     return (
-        <Modal
-            isVisible={isVisible}
-            onBackdropPress={onClose}
-            animationIn="slideInLeft"
-            animationOut="slideOutLeft"
-            backdropOpacity={0.5}
-            style={{ margin: 0, justifyContent: 'flex-start' }}
-        >
-            <View className="bg-tork-gray-tertiary dark:bg-tork-bg-gray w-[60%] h-full py-8 px-6">
-                {/* Logo */}
-                <View className="items-center mb-8 mt-4">
-                    {colorScheme === 'dark' ? (
-                        <Image
-                            source={require('./../../assets/images/TorkLogoBlack.png')}
-                            style={{ width: 150, height: 60 }}
-                            
-                        />
-                    ) : (
-                        <Image
-                            source={require('./../../assets/images/TorkLogo.png')}
-                            style={{ width: 150, height: 60 }}
-                            resizeMode="contain"
-                        />
-                    )}
-                </View>
-
-                {/* Menu Items */}
-                <View className="flex-1">
-                    {menuItems.map((item, index) => {
-                        const Icon = item.icon;
-                        return (
-                            <TouchableOpacity
-                                key={index}
-                                onPress={() => handleNavigation(item.route)}
-                                className="flex-row items-center py-4 px-4 rounded-lg bg-tork-gray-tertiary dark:bg-tork-bg-gray"
-                            >
-                                <Icon size={24} color={iconColor} />
-                                <Text className="font-saira-semibold text-lg text-black dark:text-white ml-4">
-                                    {t(item.label)}
-                                </Text>
-                            </TouchableOpacity>
-                        );
-                    })}
-                </View>
-
-                {/* Footer */}
-                <View>
-                    {/* Redes sociais */}
-                    <View className="flex-row justify-center items-center gap-6 mb-4">
-                        {facebookUrl && (
-                            <TouchableOpacity 
-                                onPress={() => handleSocialMedia(facebookUrl)}
-                                className="active:opacity-60"
-                            >
-                                <Image
-                                    source={require('./../../assets/images/facebook.png')}
-                                    style={{ width: 32, height: 32 }}
-                                    resizeMode="contain"
-                                />
-                            </TouchableOpacity>
-                        )}
-                        
-                        {instagramUrl && (
-                            <TouchableOpacity 
-                                onPress={() => handleSocialMedia(instagramUrl)}
-                                className="active:opacity-60"
-                            >
-                                <Image
-                                    source={require('./../../assets/images/insta.png')}
-                                    style={{ width: 32, height: 32 }}
-                                    resizeMode="contain"
-                                />
-                            </TouchableOpacity>
-                        )}
-                        
-                        {tiktokUrl && (
-                            <TouchableOpacity 
-                                onPress={() => handleSocialMedia(tiktokUrl)}
-                                className="active:opacity-60"
-                            >
-                                <Image
-                                    source={require('./../../assets/images/tiktok.png')}
-                                    style={{ width: 32, height: 32 }}
-                                    
-                                />
-                            </TouchableOpacity>
+        <SafeAreaView>    
+            <Modal
+                isVisible={isVisible}
+                onBackdropPress={onClose}
+                animationIn="slideInLeft"
+                animationOut="slideOutLeft"
+                backdropOpacity={0.5}
+                style={{ margin: 0, justifyContent: 'flex-start' }}
+            >
+                <View className="bg-tork-gray-tertiary dark:bg-tork-bg-gray w-[60%] h-full py-8 px-6">
+                    {/* Logo */}
+                    <View className="items-center mb-8 mt-4">
+                        {colorScheme === 'dark' ? (
+                            <Image
+                                source={require('./../../assets/images/TorkLogoBlack.png')}
+                                style={{ width: 150, height: 60 }}
+                                
+                            />
+                        ) : (
+                            <Image
+                                source={require('./../../assets/images/TorkLogo.png')}
+                                style={{ width: 150, height: 60 }}
+                                resizeMode="contain"
+                            />
                         )}
                     </View>
 
-                    <TouchableOpacity
-                        onPress={handleLogOut}
-                        className="flex-row items-center justify-center py-3 px-4 mb-3 rounded-lg bg-black dark:bg-tork-md-gray active:opacity-80"
-                    >
-                        <Text className="font-saira-semibold text-base text-white ml-3">
-                            {t('Sair')}
-                        </Text>
-                    </TouchableOpacity>
+                    {/* Menu Items */}
+                    <View className="flex-1">
+                        {menuItems.map((item, index) => {
+                            const Icon = item.icon;
+                            return (
+                                <TouchableOpacity
+                                    key={index}
+                                    onPress={() => handleNavigation(item.route)}
+                                    className="flex-row items-center py-4 px-4 rounded-lg bg-tork-gray-tertiary dark:bg-tork-bg-gray"
+                                >
+                                    <Icon size={24} color={iconColor} />
+                                    <Text className="font-saira-semibold text-lg text-black dark:text-white ml-4">
+                                        {t(item.label)}
+                                    </Text>
+                                </TouchableOpacity>
+                            );
+                        })}
+                    </View>
 
-                    <Text className="font-saira text-xs text-gray-500 dark:text-gray-400 text-center">
-                        Versão 1.0.0
-                    </Text>
+                    {/* Footer */}
+                    <View>
+                        {/* Redes sociais */}
+                        <View className="flex-row justify-center items-center gap-6 mb-4">
+                            {facebookUrl && (
+                                <TouchableOpacity 
+                                    onPress={() => handleSocialMedia(facebookUrl)}
+                                    className="active:opacity-60"
+                                >
+                                    <Image
+                                        source={require('./../../assets/images/facebook.png')}
+                                        style={{ width: 32, height: 32 }}
+                                        resizeMode="contain"
+                                    />
+                                </TouchableOpacity>
+                            )}
+                            
+                            {instagramUrl && (
+                                <TouchableOpacity 
+                                    onPress={() => handleSocialMedia(instagramUrl)}
+                                    className="active:opacity-60"
+                                >
+                                    <Image
+                                        source={require('./../../assets/images/insta.png')}
+                                        style={{ width: 32, height: 32 }}
+                                        resizeMode="contain"
+                                    />
+                                </TouchableOpacity>
+                            )}
+                            
+                            {tiktokUrl && (
+                                <TouchableOpacity 
+                                    onPress={() => handleSocialMedia(tiktokUrl)}
+                                    className="active:opacity-60"
+                                >
+                                    <Image
+                                        source={require('./../../assets/images/tiktok.png')}
+                                        style={{ width: 32, height: 32 }}
+                                        
+                                    />
+                                </TouchableOpacity>
+                            )}
+                        </View>
+
+                        <TouchableOpacity
+                            onPress={handleLogOut}
+                            className="flex-row items-center justify-center py-3 px-4 mb-3 rounded-lg bg-black dark:bg-tork-md-gray active:opacity-80"
+                        >
+                            <Text className="font-saira-semibold text-base text-white ml-3">
+                                {t('Sair')}
+                            </Text>
+                        </TouchableOpacity>
+
+                        <Text className="font-saira text-xs text-gray-500 dark:text-gray-400 text-center">
+                            Versão 1.0.0
+                        </Text>
+                    </View>
                 </View>
-            </View>
-        </Modal>
+            </Modal>
+        </SafeAreaView>
     );
 }

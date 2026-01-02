@@ -1,0 +1,90 @@
+import React from 'react';
+import { View, Text, Button, ScrollView, ActivityIndicator } from 'react-native';
+import { useAppTheme } from '../../../../hooks/useTemaTom';
+import { useIdioma } from '../../../../hooks/useIdioma';
+import { SelectButton } from '../../../components/Configuracoes/SelectButton';
+import { Moon, Languages, Palette } from 'lucide-react-native';
+import InputBar from '../../../components/InputBar';
+import BotaoPadrao from '../../../components/BotaoPadrao';
+import PopUp from '../../../components/Popups/popup';
+import '../../../../utils/idiomas/i18n';
+import { useTranslation } from 'react-i18next'
+import Header from '../../../components/Header';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import { useAuth } from '@/context/authContext';
+import CardSetup from '@/src/components/CardSetup';
+import { router } from 'expo-router';
+import { useSetups } from '@/hooks/useSetups';
+
+export default function MeuSetup() {
+    const { user } = useAuth()
+    const { toggleTheme, theme } = useAppTheme();
+    const { toggleLanguage, currentLanguage } = useIdioma();
+    const {t, i18n} = useTranslation();
+
+    const [isPopupVisible, setIsPopupVisible] = React.useState(false);
+    const togglePopup = () => {
+        setIsPopupVisible(!isPopupVisible);
+    };
+
+    const showLimitPopup = () => {
+        setIsPopupVisible(true);
+    };
+
+    // Buscar setups do usuário logado
+    const { setups, isLoading, isError } = useSetups();
+
+    return(
+        <SafeAreaView className='flex-1 bg-[#FAFAFA] dark:bg-tork-bg-gray '>
+            <Header titulo={t("Meu Setup")} botaoEsquerda='back'/>
+            
+            <ScrollView 
+                className='flex flex-1 px-5 py-8'
+                contentContainerStyle={{ gap: 16 }}
+                showsVerticalScrollIndicator={false}
+            >
+                {isLoading ? (
+                    <View className='flex-1 items-center justify-center py-20'>
+                        <ActivityIndicator size="large" color="#FF0000" />
+                    </View>
+                ) : isError || !setups || setups.length === 0 ? (
+                    <View className='flex-1 items-center justify-center py-20'>
+                        <Text className='text-gray-600 dark:text-gray-400 text-lg text-center'>
+                            Nenhum setup cadastrado
+                        </Text>
+                    </View>
+                ) : (
+                    setups.map((setup: any) => (
+                        <CardSetup
+                            key={setup.id}
+                            id={setup.id}
+                            titulo={setup.NM_setup}
+                            pedalChip={setup.map_pedalchip}
+                            piggyBack={setup.map_piggyback}
+                            onShowPopup={showLimitPopup}
+                        />
+                    ))
+                )}
+            </ScrollView>
+            <View className='w-full px-7 h-[125px]'>
+                <BotaoPadrao 
+                    onPress={() => router.push('/(SignIn)/(Configuracoes)/criar-setup')}
+                    variante="black"
+                    contorno='black'
+                >
+                    Criar Setup
+                </BotaoPadrao>
+            </View>
+
+            <PopUp
+                isVisible={isPopupVisible}
+                toggleModal={togglePopup}
+                textoPrincipal="Limite atingido! Você já possui 4 setups favoritados."
+                botaoTexto="OK"
+                onPress={togglePopup}
+                botaoVariante="red"
+            />
+        </SafeAreaView>
+    );
+}
+
