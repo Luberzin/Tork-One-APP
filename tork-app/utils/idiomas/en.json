@@ -15,6 +15,10 @@
         "Perfil": "Profile",
         "Configurações": "Settings",
         "Suporte": "Support",
-        "Sair": "Log Out"
+        "Sair": "Log Out",
+        "Meu Setup": "My Setup",
+        "Nenhum setup cadastrado": "No setup registered",
+        "Criar setup": "Create setup",
+        "Limite atingido! Você já possui 4 setups favoritados.": "Limit reached! You already have 4 favorite setups."
     }
 }

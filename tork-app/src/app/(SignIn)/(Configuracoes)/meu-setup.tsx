@@ -17,7 +17,6 @@ import { router } from 'expo-router';
 import { useSetups } from '@/hooks/useSetups';
 
 export default function MeuSetup() {
-    const { user } = useAuth()
     const { toggleTheme, theme } = useAppTheme();
     const { toggleLanguage, currentLanguage } = useIdioma();
     const {t, i18n} = useTranslation();
@@ -50,7 +49,7 @@ export default function MeuSetup() {
                 ) : isError || !setups || setups.length === 0 ? (
                     <View className='flex-1 items-center justify-center py-20'>
                         <Text className='text-gray-600 dark:text-gray-400 text-lg text-center'>
-                            Nenhum setup cadastrado
+                            {t('Nenhum setup cadastrado')}
                         </Text>
                     </View>
                 ) : (
@@ -72,14 +71,14 @@ export default function MeuSetup() {
                     variante="black"
                     contorno='black'
                 >
-                    Criar Setup
+                    {t('Criar Setup')}
                 </BotaoPadrao>
             </View>
 
             <PopUp
                 isVisible={isPopupVisible}
                 toggleModal={togglePopup}
-                textoPrincipal="Limite atingido! Você já possui 4 setups favoritados."
+                textoPrincipal={t('Limite atingido! Você já possui 4 setups favoritados.')}
                 botaoTexto="OK"
                 onPress={togglePopup}
                 botaoVariante="red"

@@ -15,6 +15,10 @@
         "Perfil": "Perfil",
         "Configurações": "Configurações",
         "Suporte": "Suporte",
-        "Sair": "Sair"
+        "Sair": "Sair",
+        "Meu Setup": "Meu Setup",
+        "Nenhum setup cadastrado": "Nenhum setup cadastrado",
+        "Criar setup": "Criar setup",
+        "Limite atingido! Você já possui 4 setups favoritados.": "Limite atingido! Você já possui 4 setups favoritados."
     }
 }

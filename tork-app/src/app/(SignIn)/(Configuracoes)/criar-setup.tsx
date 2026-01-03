@@ -1,4 +1,16 @@
-import { View } from "lucide-react-native";
+import { useIdioma } from "@/hooks/useIdioma";
+import { useAppTheme } from "@/hooks/useTemaTom";
+import Header from "@/src/components/Header";
+import { View, Text, Alert } from "react-native";
+import { useTranslation } from "react-i18next";
+import { SafeAreaView } from "react-native-safe-area-context";
+import InputUnderline from "@/src/components/InputUnderline";
+import NumberSelect from "@/src/components/NumberSelect";
+import { useState } from "react";
+import BotaoPadrao from "@/src/components/BotaoPadrao";
+import { router } from "expo-router";
+import { useSetups } from "@/hooks/useSetups";
+import { useAuth } from "@/context/authContext";
 
 
 
@@ -6,10 +18,80 @@ import { View } from "lucide-react-native";
 
 
 export default function CriarSetup() {
+    const { toggleTheme, theme } = useAppTheme();
+    const { toggleLanguage, currentLanguage } = useIdioma();
+    const {t, i18n} = useTranslation();
+    const { user } = useAuth();
+    const { createSetupAsync, isCreating } = useSetups();
+    
+    const [nome, setNome] = useState("");
+    const [pedalChip, setPedalChip] = useState(0);
+    const [piggyback, setPiggyback] = useState(0);
+
+    const handleCriarSetup = async () => {
+        // Validação
+        if (!nome.trim()) {
+            Alert.alert(t('Erro'), t('Por favor, insira um nome para o setup'));
+            return;
+        }
+
+        if (!user?.id) {
+            Alert.alert(t('Erro'), t('Usuário não autenticado'));
+            return;
+        }
+
+        try {
+            await createSetupAsync({
+                NM_setup: nome,
+                map_pedalchip: pedalChip,
+                map_piggyback: piggyback,
+                id_usuario: user.id
+            });
+            
+            Alert.alert(t('Sucesso'), t('Setup criado com sucesso!'));
+            router.back();
+        } catch (error: any) {
+            Alert.alert(
+                t('Erro'), 
+                error?.response?.data?.message || t('Erro ao criar setup')
+            );
+        }
+    };
 
     return(
-        <View>
-
-        </View>
+        <SafeAreaView className='flex-1 bg-[#FAFAFA] dark:bg-tork-bg-gray '>
+            <Header titulo={t("Criar Setup")} botaoEsquerda='back'/>
+            <View className="flex flex-1 bg-[#FAFAFA] dark:tork-bg-gray flex-col items-center justify-start">
+                <View className='flex flex-col justify-start bg-white dark:tork-md-gray m-5 px-[25px] py-[32px] rounded-2xl'>
+                    <InputUnderline 
+                        placeholder="Nome"
+                        value={nome}
+                        onChangeText={setNome}
+                    />
+                    <View className='flex flex-row justify-between w-full gap-20 mt-6'>
+                        <NumberSelect 
+                            label="Pedal Chip"
+                            value={pedalChip}
+                            onValueChange={setPedalChip}
+                        />
+                        <NumberSelect 
+                            label="Piggyback"
+                            value={piggyback}
+                            onValueChange={setPiggyback}
+                        />
+                    </View>
+                </View>
+            </View>
+            <View className='w-full px-7 h-[125px]'>
+                <BotaoPadrao 
+                    onPress={handleCriarSetup}
+                    variante="black"
+                    contorno="black"
+                    disabled={isCreating || !nome.trim()}
+                >
+                    {isCreating ? t('Criando...') : t('Criar Setup')}
+                </BotaoPadrao>
+            </View>
+        </SafeAreaView>
     )
 }

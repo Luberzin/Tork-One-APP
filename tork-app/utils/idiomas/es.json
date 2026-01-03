@@ -15,6 +15,10 @@
         "Perfil": "Perfil",
         "Configurações": "Configuración",
         "Suporte": "Soporte",
-        "Sair": "Salir"
+        "Sair": "Salir",
+        "Meu Setup": "Mi Setup",
+        "Nenhum setup cadastrado": "Ningún setup registrado",
+        "Criar setup": "Crear setup",
+        "Limite atingido! Você já possui 4 setups favoritados.": "¡Límite alcanzado! Ya tienes 4 setups favoritos."
     }
 }
