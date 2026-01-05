@@ -90,6 +90,12 @@ export default function TestScreen() {
                     {t('Cadastro')}
                   </BotaoPadrao>
                 </Link>
+
+                <Link href="./(SignOut)/login" asChild>
+                  <BotaoPadrao variante="black">
+                    {t('Login')}
+                  </BotaoPadrao>
+                </Link>
               </ScrollView>
             </View>
 

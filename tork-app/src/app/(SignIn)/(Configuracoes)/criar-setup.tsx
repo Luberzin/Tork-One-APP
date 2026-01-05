@@ -29,6 +29,9 @@ export default function CriarSetup() {
     const [piggyback, setPiggyback] = useState(0);
 
     const handleCriarSetup = async () => {
+        console.log('🔵 Botão clicado!');
+        console.log('📝 Dados:', { nome, pedalChip, piggyback, userId: user?.id });
+        
         // Validação
         if (!nome.trim()) {
             Alert.alert(t('Erro'), t('Por favor, insira um nome para o setup'));
@@ -36,24 +39,29 @@ export default function CriarSetup() {
         }
 
         if (!user?.id) {
+            console.log('❌ Usuário não autenticado');
             Alert.alert(t('Erro'), t('Usuário não autenticado'));
             return;
         }
 
         try {
-            await createSetupAsync({
+            console.log('🚀 Enviando requisição...');
+            const resultado = await createSetupAsync({
                 NM_setup: nome,
                 map_pedalchip: pedalChip,
                 map_piggyback: piggyback,
                 id_usuario: user.id
             });
             
+            console.log('✅ Setup criado:', resultado);
             Alert.alert(t('Sucesso'), t('Setup criado com sucesso!'));
             router.back();
         } catch (error: any) {
+            console.log('❌ Erro ao criar setup:', error);
+            console.log('📦 Response:', error?.response);
             Alert.alert(
                 t('Erro'), 
-                error?.response?.data?.message || t('Erro ao criar setup')
+                error?.response?.data?.message || error?.message || t('Erro ao criar setup')
             );
         }
     };
@@ -87,7 +95,7 @@ export default function CriarSetup() {
                     onPress={handleCriarSetup}
                     variante="black"
                     contorno="black"
-                    disabled={isCreating || !nome.trim()}
+                    disabled={isCreating}
                 >
                     {isCreating ? t('Criando...') : t('Criar Setup')}
                 </BotaoPadrao>

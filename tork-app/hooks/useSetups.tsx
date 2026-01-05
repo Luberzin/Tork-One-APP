@@ -17,6 +17,12 @@ interface CreateSetupDto {
     id_usuario: number;
 }
 
+interface UpdateSetupDto {
+    NM_setup?: string;
+    map_pedalchip?: number;
+    map_piggyback?: number;
+}
+
 export function useSetups() {
     const { user } = useAuth();
     const queryClient = useQueryClient();
@@ -44,6 +50,33 @@ export function useSetups() {
         },
     });
 
+    // Atualizar setup existente
+    const updateSetupMutation = useMutation({
+        mutationFn: async ({ id, data }: { id: number; data: UpdateSetupDto }) => {
+            const response = await api.patch(`/setup/${id}`, data);
+            return response.data;
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['setups', user?.id] });
+        },
+    });
+
+    // Deletar setup
+    const deleteSetupMutation = useMutation({
+        mutationFn: async (id: number) => {
+            const response = await api.delete(`/setup/${id}`);
+            return response.data;
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['setups', user?.id] });
+        },
+    });
+
+    // Buscar setup por ID
+    const getSetupById = (id: number): Setup | undefined => {
+        return setups?.find(setup => setup.id === id);
+    };
+
     return {
         setups: setups || [],
         isLoading,
@@ -54,5 +87,14 @@ export function useSetups() {
         createSetupAsync: createSetupMutation.mutateAsync,
         isCreating: createSetupMutation.isPending,
         createError: createSetupMutation.error,
+        updateSetup: updateSetupMutation.mutate,
+        updateSetupAsync: updateSetupMutation.mutateAsync,
+        isUpdating: updateSetupMutation.isPending,
+        updateError: updateSetupMutation.error,
+        deleteSetup: deleteSetupMutation.mutate,
+        deleteSetupAsync: deleteSetupMutation.mutateAsync,
+        isDeleting: deleteSetupMutation.isPending,
+        deleteError: deleteSetupMutation.error,
+        getSetupById,
     };
 }

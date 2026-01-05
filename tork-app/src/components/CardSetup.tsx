@@ -35,7 +35,7 @@ export default function CardSetup({ id, titulo, pedalChip, piggyBack, onShowPopu
     };
 
     const handleCardPress = () => {
-        router.push(`/(SignIn)/(Configuracoes)/editar-setup?id=${id}`);
+        router.push(`/(SignIn)/(Configuracoes)/editar-setup/${id}`);
     };
     
     return(
