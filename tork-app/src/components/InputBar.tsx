@@ -1,5 +1,6 @@
 import React from 'react';
 import { View, Text, TextInput, TextInputProps } from 'react-native';
+import { useAppTheme } from '../hooks/useTemaTom';
 
 interface InputProps extends TextInputProps {
   label: string;
@@ -8,20 +9,20 @@ interface InputProps extends TextInputProps {
 }
 
 export default function Input({ label, error, touched, className, ...rest }: InputProps) {
-  
+  const {theme} = useAppTheme();
   const hasError = touched && error;
-  let inputClasses = "rounded-2xl border px-4 py-3 text-base bg-white border-tork-red dark:border-tork-md-gray text-black dark:text-tork-light-gray dark:bg-tork-md-gray dark:text-light-gray"
+  let inputClasses = "rounded-xl border px-4 py-3 text-base bg-white border-tork-red dark:border-tork-md-gray text-black dark:text-tork-light-gray dark:bg-tork-md-gray"
 
   return (
-    <View className="mb-4">
-      <Text className="text-black dark:text-white font-semibold text-base mb-2">
+    <View className="mb-4" key={theme}>
+      <Text className="text-black dark:text-white font-saira-semibold text-base mb-2">
         {label}
       </Text>
       
       <TextInput
-        className={`${inputClasses} ${className}`}
+        className={`${inputClasses} ${className} `}
         // Placeholder condicional: cinza escuro no light, cinza claro no dark
-        placeholderTextColor= '#d1d5db' 
+        placeholderTextColor= '#CCCCCC' 
         {...rest} 
       />
 

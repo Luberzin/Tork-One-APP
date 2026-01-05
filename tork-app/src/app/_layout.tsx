@@ -5,7 +5,7 @@ import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { LanguageProvider } from "../hooks/useIdioma";
 import { useFonts } from "expo-font";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import AuthContextProvider from "../../context/authContext";
+import AuthContextProvider from "../context/authContext";
 
 // Impede que a splash screen desapareça automaticamente
 SplashScreen.preventAutoHideAsync();
@@ -34,6 +34,8 @@ export default function RootLayout() {
     "SairaSemiCondensed-Bold": require("../../assets/fonts/SairaSemiCondensed-Bold.ttf"),
     "SairaSemiCondensed-ExtraBold": require("../../assets/fonts/SairaSemiCondensed-ExtraBold.ttf"),
     "SairaSemiCondensed-Black": require("../../assets/fonts/SairaSemiCondensed-Black.ttf"),
+    "RobotoCondensed-Bold": require('../../assets/fonts/RobotoCondensed-Bold.ttf'),
+    "RobotoCondensed-Medium": require('../../assets/fonts/RobotoCondensed-Medium.ttf')
   });
 
   React.useEffect(() => {

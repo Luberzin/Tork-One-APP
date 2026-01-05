@@ -88,6 +88,14 @@ export default function TestScreen() {
             >
               {t('Abrir PopUp')}
             </BotaoPadrao>
+
+            <BotaoPadrao 
+              onPress={() => router.push('/(SignOut)/login')}
+              className='bg-tork-red dark:bg-tork-red mb-5'
+              textClassName='text-white dark:text-white'
+            >
+              {t('Abrir Login')}
+            </BotaoPadrao>
           </View>
 
           <PopUp

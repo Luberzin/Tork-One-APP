@@ -11,6 +11,10 @@ import EmailEnviadoPopUp from '@/src/components/Cadastro/EmailEnviadoPopUp';
 import api from '@/services/axios';
 import logoEscuro from '@/assets/images/logo-tela-escura.png';
 import logoClaro from '@/assets/images/logo-tela-clara.png';
+import { useTranslation } from 'react-i18next';
+import { useIdioma } from '@/src/hooks/useIdioma';
+import PopUp from '@/src/components/Popups/popup'
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 // Esquema de validação
 const ValidationSchema = Yup.object().shape({
@@ -24,15 +28,20 @@ const ValidationSchema = Yup.object().shape({
 
 export default function Cadastro1() {
   const router = useRouter();
-  const [PopUpVisible, setPopUpVisible] = useState(false);
+  const {t, i18n} = useTranslation();
+  const { currentLanguage } = useIdioma();
   const { theme } = useAppTheme();
+  const [isPopUpVisible, setIsPopUpVisible] = useState(false);
+  const [emailCadastrado, setEmailCadastrado] = useState('');
 
   const handleContinuar = async (values: { nome: string; email: string }) => {
     try {
         console.log('Dados do formulário:', values);
+        setEmailCadastrado(values.email);
+
         await api.post('/auth/pre-cadastro', values); 
-        
-        setPopUpVisible(true);
+
+        setIsPopUpVisible(true);
          Alert.alert("Sucesso", "Verifique seu e-mail para confirmar o cadastro.");
 
     } catch (error: any) {
@@ -42,12 +51,16 @@ export default function Cadastro1() {
     }
   };
 
+  const togglePopup = () => {
+    setIsPopUpVisible(!isPopUpVisible);
+  };
+
   return (
     <>
         <StatusBar barStyle={theme === 'dark' ? 'light-content' : 'dark-content'} />
         
         {/* Adicionado px-6 para espaçamento lateral e pt-12 para o topo */}
-        <View 
+        <SafeAreaView 
             key={theme}
             className='flex-1 bg-white dark:bg-black px-6 pt-12'
         >
@@ -67,8 +80,8 @@ export default function Cadastro1() {
             </View>
 
             {/* --- TÍTULO --- */}
-            <Text className="text-tork-red text-3xl font-bold mb-6 px-4">
-                Cadastro
+            <Text className="text-tork-red text-3xl font-saira-bold mb-6 px-4">
+                {t('Cadastro')}
             </Text>
 
             {/* --- FORMULÁRIO --- */}
@@ -84,8 +97,8 @@ export default function Cadastro1() {
                         {/* Campo Nome */}
                         <View className="mb-4">
                             <InputBar
-                                label="Nome completo"
-                                placeholder="Digite seu nome completo"
+                                label={t("Nome completo")}
+                                placeholder={t("Digite seu nome completo")}
                                 value={values.nome}
                                 onChangeText={handleChange('nome')}
                                 onBlur={handleBlur('nome')}
@@ -98,8 +111,8 @@ export default function Cadastro1() {
                         {/* Campo Email */}
                         <View className="mb-4">
                             <InputBar
-                                label="Email"
-                                placeholder="Digite seu email"
+                                label={t("Email")}
+                                placeholder={t("Digite seu email")}
                                 value={values.email}
                                 onChangeText={handleChange('email')}
                                 onBlur={handleBlur('email')}
@@ -112,22 +125,32 @@ export default function Cadastro1() {
 
                         {/* Botão Continuar */}
                         {/* justify-end empurra este conteúdo para o final da View flex-1 */}
+                        
                         <View className='flex-1 justify-end mb-14'>
-                            <BotaoPadrao
-                                onPress={() => handleSubmit()}
-                                className="bg-black dark:bg-tork-dark-gray rounded-2xl py-4 items-center shadow-lg w-full"
-                            >
-                                Continuar
-                            </BotaoPadrao>
+                            <View className='h-12'>
+                                <BotaoPadrao
+                                    onPress={() => handleSubmit()}
+                                    varianteBackgroundDark='dark-gray'
+                                    varianteBackgroundLight='black'
+                                    varianteFonte='roboto'
+                                    varianteTextColor='white'
+                                >
+                                    {t('Continuar')}
+                                </BotaoPadrao>
+                            </View>
                         </View>
                     </View>
                 )}
             </Formik>
-        </View>
+        </SafeAreaView>
 
-        {PopUpVisible && (
-          <EmailEnviadoPopUp 
-            onClose={() => setPopUpVisible(false)}
+        {isPopUpVisible && (
+          <PopUp 
+            isVisible={isPopUpVisible}
+            toggleModal={togglePopup}
+            textoPrincipal={`${t('Email de confirmação enviado para')} ${emailCadastrado.substring(0, 3)}...`}
+            botaoTexto={t('Ok!')}
+            onPress={togglePopup}
           />
         )}
     </>

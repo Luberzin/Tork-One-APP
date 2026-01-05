@@ -7,10 +7,13 @@ import { ChevronLeft} from 'lucide-react-native';
 import InputBar from '@/src/components/InputBar';
 import BotaoPadrao from '@/src/components/BotaoPadrao';
 import { useAppTheme } from '@/src/hooks/useTemaTom';
-import CodigoReenviadoPopUp from '@/src/components/EsqueciSenha/CodigoReenviadoPopUp';
 import api from '@/services/axios';
 import logoEscuro from '@/assets/images/logo-tela-escura.png';
 import logoClaro from '@/assets/images/logo-tela-clara.png';
+import { useTranslation } from 'react-i18next';
+import { useIdioma } from '@/src/hooks/useIdioma';
+import PopUp from '@/src/components/Popups/popup';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 // Esquema de validação
 const ValidationSchema = Yup.object().shape({
@@ -21,17 +24,24 @@ const ValidationSchema = Yup.object().shape({
 
 export default function EsqueciMinhaSenha2() {
   const { theme } = useAppTheme();
+  const {t, i18n} = useTranslation();
+  const { currentLanguage } = useIdioma();
   const router = useRouter();
   const params = useLocalSearchParams();
   const {email} = params
-  const [PopUpVisible, setPopUpVisible] = useState(false)
+  const [isPopUpVisible, setIsPopUpVisible] = useState(false)
+
+  const togglePopup = () => {
+    setIsPopUpVisible(!isPopUpVisible);
+  };
+
   // Função chamada ao clicar em Continuar e se os dados estiverem válidos
   const handleContinuar = async (values: { codigo: string }) => {
     console.log('Dados do formulário:', values)
     try{
         await api.post('/auth/recuperar-senha/validar-token',{
-            email:email,
-            token:values.codigo
+            email: email,
+            token: values.codigo
         })
         router.push({
             pathname:'/(SignOut)/(EsqueciSenha)/esqueciSenha3',
@@ -46,8 +56,9 @@ export default function EsqueciMinhaSenha2() {
   // Função para reenviar
   const handleReenviarCodigo = async () => {
     try {
-        await api.post('/auth/enviar-token', {email})
-        setPopUpVisible(true)
+        await api.post('/auth/enviar-token', { email: email })
+        setIsPopUpVisible(true)
+
         console.log("Sucesso", "Código reenviado!");
     } catch (e) {
         Alert.alert("Erro", "Não foi possível reenviar.");
@@ -57,7 +68,7 @@ export default function EsqueciMinhaSenha2() {
   return (
     <>
         <StatusBar barStyle = {theme === 'dark' ? 'light-content' : 'dark-content'}/>
-        <View 
+        <SafeAreaView 
         key={theme}
         className = 'flex-1 bg-white dark:bg-black px-6 pt-12'>
             {/* --- HEADER --- */}
@@ -77,7 +88,7 @@ export default function EsqueciMinhaSenha2() {
 
             {/* --- TÍTULO --- */}
             <Text className="text-tork-red text-3xl font-bold mb-6 px-4">
-            Esqueci minha senha
+            {t('Esqueci a Senha')}
             </Text>
 
             {/* --- FORMULÁRIO (FORMIK) --- */}
@@ -89,39 +100,48 @@ export default function EsqueciMinhaSenha2() {
             {({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => (
                 <View className = 'flex-1 px-4'>
 
-                {/* Campo Email */}
-                <View className='mb-2'>
+                    {/* Campo Email */}
                     <InputBar
-                        label="Código de verificação"
-                        placeholder="Digite o código de verificação"
-                        value={values.codigo}
-                        onChangeText={handleChange('codigo')}
-                        onBlur={handleBlur('codigo')}
-                        error={errors.codigo}
-                        touched={touched.codigo}
-                        autoCapitalize="none"
-                        />
-                </View>
-                <Pressable onPress={handleReenviarCodigo} className='self-center'>
-                    <Text className='text-tork-red'>Reenviar Código</Text>
-                </Pressable>
-                {/* Botão Continuar */}
-                <View className='flex-1 justify-end mb-14'>
-                    <BotaoPadrao
-                        onPress={() => handleSubmit()}
-                        className="bg-black dark:bg-neutral-700 rounded-2xl py-4 items-center shadow-lg w-full"
-                        >
-                        Continuar
-                    </BotaoPadrao>
-                </View>
+                    label={t("Código de verificação")}
+                    placeholder={t("Digite o código de verificação")}
+                    value={values.codigo}
+                    onChangeText={handleChange('codigo')}
+                    onBlur={handleBlur('codigo')}
+                    error={errors.codigo}
+                    touched={touched.codigo}
+                    autoCapitalize="none"
+                    />
+                    {/* Link Reenviar Código */}
+                    <Pressable onPress={handleReenviarCodigo} className='self-center'>
+                        <Text className='text-tork-red'>{t('Reenviar Código')}</Text>
+                    </Pressable>
 
+                    {/* Botão Continuar */}
+                    <View className='flex-1 justify-end mb-14'>
+                        <View className='h-12'>
+                            <BotaoPadrao
+                                onPress={() => handleSubmit()}
+                                varianteBackgroundDark='dark-gray'
+                                varianteBackgroundLight='black'
+                                varianteFonte='roboto'
+                                varianteTextColor='white'
+                            >
+                                {t('Continuar')}
+                            </BotaoPadrao>
+                        </View>
+                    </View>
                 </View>
             )}
             </Formik>
-        </View>
-        {PopUpVisible && (
-            <CodigoReenviadoPopUp
-                onClose={() => setPopUpVisible(false)}
+        </SafeAreaView>
+        {isPopUpVisible && (
+            <PopUp 
+            isVisible={isPopUpVisible}
+            toggleModal={togglePopup}
+            textoPrincipal={t('Código reenviado com sucesso!')}
+            botaoTexto={t('Ok!')}
+            botaoVariante='black'
+            onPress={togglePopup}
             />
         )}
     </>

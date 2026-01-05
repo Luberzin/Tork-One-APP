@@ -7,10 +7,13 @@ import { ChevronLeft } from 'lucide-react-native';
 import InputBar from '@/src/components/InputBar';
 import BotaoPadrao from '@/src/components/BotaoPadrao';
 import { useAppTheme } from '@/src/hooks/useTemaTom';
-import CodigoEnviadoPopUp from '@/src/components/EsqueciSenha/CodigoEnviadoPopUp';
 import api from '@/services/axios';
 import logoEscuro from '@/assets/images/logo-tela-escura.png';
 import logoClaro from '@/assets/images/logo-tela-clara.png';
+import { useTranslation } from 'react-i18next';
+import { useIdioma } from '@/src/hooks/useIdioma';
+import PopUp from '@/src/components/Popups/popup';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 // Esquema de validação
 const ValidationSchema = Yup.object().shape({
@@ -20,11 +23,28 @@ const ValidationSchema = Yup.object().shape({
 });
 
 export default function EsqueciMinhaSenha1() {
+  const {t, i18n} = useTranslation();
+  const { currentLanguage } = useIdioma();
   const { theme } = useAppTheme();
   const router = useRouter();
-  const [PopUpVisible, setPopUpVisible] = useState(false)
+  const [isPopUpVisible, setIsPopUpVisible] = useState(false)
   const [data, setData] = useState({email:''})
   // Função chamada ao clicar em Continuar e se os dados estiverem válidos
+
+  const togglePopup = () => {
+    setIsPopUpVisible(!isPopUpVisible);
+  };
+
+  const handleContinuarDoPopup = () => {
+    setIsPopUpVisible(false);
+    setTimeout(() => {
+      router.push({
+        pathname: '/(SignOut)/(EsqueciSenha)/esqueciSenha2',
+        params: { email: data.email }
+      });
+    }, 300); // Pequeno delay para animação de fechamento
+  };
+
   const handleContinuar = async (values: { email: string }) => {
     console.log('Dados do formulário:', values)
     try{
@@ -32,7 +52,7 @@ export default function EsqueciMinhaSenha1() {
         setData({email:values.email})
         await api.post('/auth/enviar-token',  values )
 
-        setPopUpVisible(true)
+        setIsPopUpVisible(true)
         Alert.alert("Sucesso", "Formulário enviado com sucesso!");
     } catch(error){
         console.error(error)
@@ -41,7 +61,7 @@ export default function EsqueciMinhaSenha1() {
   return (
     <>
         <StatusBar barStyle = {theme === 'dark' ? 'light-content' : 'dark-content'}/>
-        <View 
+        <SafeAreaView 
         key={theme}
         className = 'flex-1 bg-white dark:bg-black px-6 pt-12'>
             {/* --- HEADER --- */}
@@ -60,7 +80,7 @@ export default function EsqueciMinhaSenha1() {
 
             {/* --- TÍTULO --- */}
             <Text className="text-tork-red text-3xl font-bold mb-6 px-4">
-            Esqueci minha senha
+            {t('Esqueci a Senha')}
             </Text>
 
             {/* --- FORMULÁRIO (FORMIK) --- */}
@@ -75,8 +95,8 @@ export default function EsqueciMinhaSenha1() {
                 {/* Campo Email */}
                 <View className='mb-4'>
                     <InputBar
-                        label="Email"
-                        placeholder="Digite seu email"
+                        label={t("Email")}
+                        placeholder={t("Digite seu email cadastrado")}
                         value={values.email}
                         onChangeText={handleChange('email')}
                         onBlur={handleBlur('email')}
@@ -89,22 +109,31 @@ export default function EsqueciMinhaSenha1() {
 
                 {/* Botão Continuar */}
                 <View className='flex-1 justify-end mb-14'>
-                    <BotaoPadrao
-                        onPress={() => handleSubmit()}
-                        className="bg-black dark:bg-tork-dark-gray rounded-2xl py-4 items-center shadow-lg w-full"
+                    <View className='h-12'>
+                        <BotaoPadrao
+                            onPress={() => handleSubmit()}
+                            varianteBackgroundDark='dark-gray'
+                            varianteBackgroundLight='black'
+                            varianteFonte='roboto'
+                            varianteTextColor='white'
                         >
-                        Continuar
-                    </BotaoPadrao>
+                            {t('Continuar')}
+                        </BotaoPadrao>
+                    </View>
                 </View>
 
                 </View>
             )}
             </Formik>
-        </View>
-        {PopUpVisible && (
-            <CodigoEnviadoPopUp
-                onClose={() => setPopUpVisible(false)}
-                email={data.email}
+        </SafeAreaView>
+        {isPopUpVisible && (
+            <PopUp 
+            isVisible={isPopUpVisible}
+            toggleModal={togglePopup}
+            textoPrincipal={t('Código enviado para seu email')}
+            botaoTexto={t('Continuar')}
+            botaoVariante='black'
+             onPress={handleContinuarDoPopup}
             />
         )}
     </>

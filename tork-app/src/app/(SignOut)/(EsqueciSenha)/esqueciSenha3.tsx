@@ -12,6 +12,10 @@ import api from '@/services/axios';
 import * as Linking from 'expo-linking'
 import logoEscuro from '@/assets/images/logo-tela-escura.png';
 import logoClaro from '@/assets/images/logo-tela-clara.png';
+import { useTranslation } from 'react-i18next';
+import { useIdioma } from '@/src/hooks/useIdioma';
+import PopUp from '@/src/components/Popups/popup';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 // Esquema de validação
 const ValidationSchema = Yup.object().shape({
@@ -25,20 +29,25 @@ const ValidationSchema = Yup.object().shape({
 
 export default function EsqueciMinhaSenha3() {
   const { theme } = useAppTheme();
+  const {t, i18n} = useTranslation();
+  const { currentLanguage } = useIdioma();
   const router = useRouter();
   const params = useLocalSearchParams();
   const { token } = params 
-  const [PopUpVisible, setPopUpVisible] = useState(false)
+  const [isPopUpVisible, setIsPopUpVisible] = useState(false)
   const url = Linking.createURL('cadastro2')
   console.log('URL:', url)
 
+  const togglePopup = () => {
+    setIsPopUpVisible(!isPopUpVisible);
+  };
   // Função chamada ao clicar em Continuar e se os dados estiverem válidos
   const handleContinuar = async (values: { senha: string, confirmarSenha: string }) => {
     console.log('Dados do formulário:', values)
     try{
 
         await api.patch(`/auth/recuperar-senha/${token}`, values)
-        setPopUpVisible(true)
+        setIsPopUpVisible(true)
         Alert.alert("Sucesso", "Formulário enviado com sucesso!");
     } catch(error){
         console.error(error)
@@ -47,7 +56,7 @@ export default function EsqueciMinhaSenha3() {
   return (
     <>
         <StatusBar barStyle = {theme === 'dark' ? 'light-content' : 'dark-content'}/>
-        <View 
+        <SafeAreaView 
         key={theme}
         className = 'flex-1 bg-white dark:bg-black px-6 pt-12'>
 
@@ -68,7 +77,7 @@ export default function EsqueciMinhaSenha3() {
 
             {/* --- TÍTULO --- */}
             <Text className="text-red-600 text-3xl font-bold mb-6 px-4">
-            Esqueci minha senha
+            {t('Esqueci a Senha')}
             </Text>
 
             {/* --- FORMULÁRIO (FORMIK) --- */}
@@ -79,11 +88,9 @@ export default function EsqueciMinhaSenha3() {
             >
             {({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => (
                 <View className = 'flex-1 px-4'>
-
-                <View className='mb-4'>
                     <InputBar
-                        label="Senha nova"
-                        placeholder="Digite sua senha nova"
+                        label={t("Senha nova")}
+                        placeholder={t("Digite sua senha nova")}
                         value={values.senha}
                         onChangeText={handleChange('senha')}
                         onBlur={handleBlur('senha')} // Corrigido de 'nome' para 'senha'
@@ -91,39 +98,48 @@ export default function EsqueciMinhaSenha3() {
                         touched={touched.senha}
                         secureTextEntry // Esconde a senha
                         autoCapitalize="none"
-                        />
-                </View>
-
-                <View className='mb-4'>
-                    <InputBar
-                        label="Confirme sua nova senha"
-                        placeholder="Digite sua senha novamente"
-                        value={values.confirmarSenha}
-                        onChangeText={handleChange('confirmarSenha')}
-                        onBlur={handleBlur('confirmarSenha')} // Corrigido de 'email' para 'confirmarSenha'
-                        error={errors.confirmarSenha}
-                        touched={touched.confirmarSenha}
-                        secureTextEntry // Esconde a senha
-                        autoCapitalize="none"
-                        />
-                </View>
+                    />
+               
+                    <View className='mb-4'>
+                        <InputBar
+                            label={t("Confirme sua nova senha")}
+                            placeholder={t("Digite sua senha novamente")}
+                            value={values.confirmarSenha}
+                            onChangeText={handleChange('confirmarSenha')}
+                            onBlur={handleBlur('confirmarSenha')} // Corrigido de 'email' para 'confirmarSenha'
+                            error={errors.confirmarSenha}
+                            touched={touched.confirmarSenha}
+                            secureTextEntry // Esconde a senha
+                            autoCapitalize="none"
+                            />
+                    </View>
 
                 <View className='flex-1 justify-end mb-14'>
-                    <BotaoPadrao
-                        onPress={() => handleSubmit()}
-                        className="bg-black dark:bg-tork-dark-gray rounded-2xl py-4 items-center shadow-lg w-full"
+                    <View className='h-12'>
+                        <BotaoPadrao
+                            onPress={() => handleSubmit()}
+                            varianteBackgroundDark='dark-gray'
+                            varianteBackgroundLight='black'
+                            varianteFonte='roboto'
+                            varianteTextColor='white'
                         >
-                        Continuar
-                    </BotaoPadrao>
+                            {t('Continuar')}
+                        </BotaoPadrao>
+                    </View>
                 </View>
 
                 </View>
             )}
             </Formik>
-        </View>
-        {PopUpVisible && (
-            <SenhaAlteradaPopUp
-                onClose={() => setPopUpVisible(false)}
+        </SafeAreaView>
+        {isPopUpVisible && (
+            <PopUp 
+            isVisible={isPopUpVisible}
+            toggleModal={togglePopup}
+            textoPrincipal={t('Senha alterada com sucesso!')}
+            botaoTexto={t('Ok!')}
+            botaoVariante='black'
+            onPress={() => router.replace('/(SignOut)/login')}
             />
         )}
     </>

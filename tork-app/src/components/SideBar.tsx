@@ -4,7 +4,7 @@ import Modal from 'react-native-modal';
 import { router } from 'expo-router';
 import { Home, Car, User, Settings, Headset } from 'lucide-react-native';
 import { useColorScheme } from 'nativewind';
-import { useAuth } from '../../context/authContext';
+import { useAuth } from '../context/authContext';
 import * as WebBrowser from 'expo-web-browser';
 import { useTranslation } from 'react-i18next';
 

@@ -11,6 +11,10 @@ import SenhaSucessoPopUp from '@/src/components/Cadastro/SenhaSucessoPopUp';
 import api from '@/services/axios';
 import logoEscuro from '@/assets/images/logo-tela-escura.png';
 import logoClaro from '@/assets/images/logo-tela-clara.png';
+import { useTranslation } from 'react-i18next';
+import { useIdioma } from '@/src/hooks/useIdioma';
+import PopUp from '@/src/components/Popups/popup';
+import { SafeAreaView } from 'react-native-safe-area-context';
 
 // Esquema de validação melhorado
 const ValidationSchema = Yup.object().shape({
@@ -24,9 +28,11 @@ const ValidationSchema = Yup.object().shape({
 
 export default function Cadastro2() {
   const router = useRouter();
-  const { token } = useLocalSearchParams<{token:string}>();;
-  const [PopUp, setPopUp] = useState(false);
+  const {t, i18n} = useTranslation();
+  const { currentLanguage } = useIdioma();
   const { theme } = useAppTheme();
+  const { token } = useLocalSearchParams<{token:string}>();;
+  const [isPopUpVisible, setIsPopUpVisible] = useState(false);
 
 
   useEffect(() => {
@@ -36,6 +42,9 @@ export default function Cadastro2() {
     }
   }, [token]);
 
+  const togglePopup = () => {
+    setIsPopUpVisible(!isPopUpVisible);
+  };
 
   // Função chamada ao clicar em Cadastrar
   const handleSignUp = async (values: { senha: string; confirmarSenha: string }) => {
@@ -51,7 +60,8 @@ export default function Cadastro2() {
 
         console.log('Enviando payload:', payload);
         await api.post('/auth/concluir-cadastro', payload); 
-        setPopUp(true);
+
+        setIsPopUpVisible(true);
     } catch (error: any) {
         console.error("Erro ao completar cadastro:", error);
         const msg = error.response?.data?.message || "Erro ao salvar senha.";
@@ -62,7 +72,7 @@ export default function Cadastro2() {
   return (
     <>
         <StatusBar barStyle={theme === 'dark' ? 'light-content' : 'dark-content'}/>
-        <View 
+        <SafeAreaView 
         key={theme}
         className='flex-1 bg-white dark:bg-tork-bg-gray px-6 pt-12'>
             {/* --- HEADER --- */}
@@ -80,7 +90,7 @@ export default function Cadastro2() {
             </View>
 
             <Text className="text-red-600 text-3xl font-bold mb-2 ml-2">
-            Cadastro
+            {t('Cadastro')}
             </Text>
             
 
@@ -92,27 +102,25 @@ export default function Cadastro2() {
             >
             {({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => (
                 <View className='flex-1 px-4'>
-                    <View className='mb-4'>
-                        <InputBar
-                            label="Senha"
-                            placeholder="Crie sua senha"
-                            value={values.senha}
-                            onChangeText={handleChange('senha')}
-                            onBlur={handleBlur('senha')} // Corrigido de 'nome' para 'senha'
-                            error={errors.senha}
-                            touched={touched.senha}
-                            secureTextEntry // Esconde a senha
-                            autoCapitalize="none"
-                        />
-                    </View>
+                    <InputBar
+                        label={t("Senha")}
+                        placeholder={t('Digite sua senha')}
+                        value={values.senha}
+                        onChangeText={handleChange('senha')}
+                        onBlur={handleBlur('senha')} 
+                        error={errors.senha}
+                        touched={touched.senha}
+                        secureTextEntry // Esconde a senha
+                        autoCapitalize="none"
+                    />
 
                     <View className='mb-4'>
                         <InputBar
-                            label="Confirme sua Senha"
-                            placeholder="Digite sua senha novamente"
+                            label={t("Confirme sua senha")}
+                            placeholder={t("Digite sua senha novamente")}
                             value={values.confirmarSenha}
                             onChangeText={handleChange('confirmarSenha')}
-                            onBlur={handleBlur('confirmarSenha')} // Corrigido de 'email' para 'confirmarSenha'
+                            onBlur={handleBlur('confirmarSenha')} 
                             error={errors.confirmarSenha}
                             touched={touched.confirmarSenha}
                             secureTextEntry // Esconde a senha
@@ -121,18 +129,32 @@ export default function Cadastro2() {
                     </View>
 
                 <View className='flex-1 justify-end mb-14'>
-                    <BotaoPadrao
-                        onPress={() => handleSubmit()}
-                        className="bg-black dark:bg-tork-dark-gray rounded-2xl py-4 items-center shadow-lg w-full"
+                    <View className='h-12'>
+                        <BotaoPadrao
+                            onPress={() => handleSubmit()}
+                            varianteBackgroundDark='dark-gray'
+                            varianteBackgroundLight='black'
+                            varianteFonte='roboto'
+                            varianteTextColor='white'
                         >
-                        Continuar
-                    </BotaoPadrao>
+                            {t('Continuar')}
+                        </BotaoPadrao>
+                    </View>
                 </View>
                 </View>
             )}
             </Formik>
-        </View>
-        {PopUp && <SenhaSucessoPopUp onClose={() => setPopUp(false)}/>}
+        </SafeAreaView>
+        {isPopUpVisible && (
+            <PopUp 
+            isVisible={isPopUpVisible}
+            toggleModal={togglePopup}
+            textoPrincipal={t('Senha cadastrada com sucesso!')}
+            botaoTexto={t('Ok!')}
+            botaoVariante='black'
+            onPress={() => router.replace('/(SignOut)/login')}
+            />
+        )}
     </>
   );
 }

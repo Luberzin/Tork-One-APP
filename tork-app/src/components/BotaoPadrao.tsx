@@ -1,34 +1,70 @@
 import React from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Text, TouchableOpacity } from 'react-native';
+import { useAppTheme } from '../hooks/useTemaTom';
 
 interface ButtonProps {
-  children: React.ReactNode; 
-  className?: string;     // Para estilos de fundo/layout
-  textClassName?: string; // Para estilos de cor/fonte (ex: 'text-white')
+  children: React.ReactNode;  
   onPress?: () => void;
-  variante?: 'red' | 'black'; // Nova prop para definir a cor (vermelho ou preto com borda vermelha)
+  varianteBackgroundDark?: 'dark-gray' | 'black' | 'red';
+  varianteBackgroundLight?: 'red' | 'black' | 'white' // prop referindo à tela clara
+  varianteFonte?: 'roboto' | 'saira-stencil' | 'saira-medium';
+  varianteTextColor?:'red' | 'white';
+  border?: 'red';
 }
 
-export default function BotaoPadrao({ children, className, textClassName, onPress, variante }: ButtonProps) {
+export default function BotaoPadrao({
+   children,
+   onPress,
+   varianteBackgroundDark,
+   varianteBackgroundLight,
+   varianteFonte,
+   varianteTextColor, 
+   border,
+  }: ButtonProps) {
   // Define estilos baseados no variant
-  const variantStyles = variante === 'red' 
-    ? 'bg-tork-red border-2 border-tork-red' 
-    : variante === 'black'
-    ? 'bg-black border-2 border-tork-red'
+  const { theme } = useAppTheme();
+
+  const variantBgLight = varianteBackgroundLight === 'red'
+    ? 'bg-tork-red'
+    : varianteBackgroundLight === 'black'
+    ? 'bg-black'
+    : varianteBackgroundLight === 'white'
+    ? 'bg-white'
     : '';
 
-  const variantTextStyles = (variante === 'red' || variante === 'black') ? 'text-white' : '';
+  const variantBgDark = varianteBackgroundDark === 'dark-gray'
+    ? 'dark:bg-tork-dark-gray' 
+    : varianteBackgroundDark === 'black'
+    ? 'dark:bg-black'
+    : varianteBackgroundDark === 'red'
+    ? 'dark:bg-tork-red'
+    : ''
 
+  const variantFont = varianteFonte === 'roboto'
+    ? 'font-roboto-bold' 
+    : varianteFonte === 'saira-medium'
+    ? 'font-saira-medium'
+    : varianteFonte === 'saira-stencil'
+    ? 'font-saira-stencil'
+    : '';
+
+  const variantTextColor = varianteTextColor === 'red'
+    ? 'text-tork-red' 
+    : 'text-white';
+  const variantBorder = border === 'red'
+    ? 'border-2 border-tork-red'
+    : '';
   return (
-    <Pressable 
+    <TouchableOpacity 
       onPress={onPress}
-      className={`flex items-center justify-center gap-2 px-4 py-2 rounded-r-lg rounded-l-lg ${variantStyles} ${className}`}
+      key={theme}
+      className={`flex items-center justify-center gap-2 rounded-lg w-full h-full ${variantBorder}  ${variantBgLight} ${variantBgDark} `}
     >
       <Text 
-        className={`font-semibold ${variantTextStyles} ${textClassName || 'text-white'}`}
+        className={` text-xl ${variantFont} ${variantTextColor}`}
       >
         {children}
       </Text>
-    </Pressable>
+    </TouchableOpacity>
   );
 }
