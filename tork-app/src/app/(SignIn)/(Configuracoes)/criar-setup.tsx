@@ -13,10 +13,6 @@ import { useSetups } from "@/hooks/useSetups";
 import { useAuth } from "@/context/authContext";
 
 
-
-
-
-
 export default function CriarSetup() {
     const { toggleTheme, theme } = useAppTheme();
     const { toggleLanguage, currentLanguage } = useIdioma();
@@ -29,7 +25,7 @@ export default function CriarSetup() {
     const [piggyback, setPiggyback] = useState(0);
 
     const handleCriarSetup = async () => {
-        console.log('🔵 Botão clicado!');
+    
         console.log('📝 Dados:', { nome, pedalChip, piggyback, userId: user?.id });
         
         // Validação

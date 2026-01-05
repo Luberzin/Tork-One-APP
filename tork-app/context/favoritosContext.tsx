@@ -13,6 +13,8 @@ interface FavoritosContextType {
     toggleFavorito: (setup: Setup) => boolean;
     isFavorito: (id: number) => boolean;
     canAddMoreFavoritos: () => boolean;
+    removeFavoritoById: (id: number) => void;
+    clearAllFavoritos: () => Promise<void>;
 }
 
 const FavoritosContext = createContext<FavoritosContextType | undefined>(undefined);
@@ -88,8 +90,23 @@ export function FavoritosProvider({ children }: { children: ReactNode }) {
         return favoritos.length < MAX_FAVORITOS;
     };
 
+    const removeFavoritoById = (id: number): void => {
+        const newFavoritos = favoritos.filter(f => f.id !== id);
+        saveFavoritos(newFavoritos);
+    };
+
+    const clearAllFavoritos = async (): Promise<void> => {
+        try {
+            await AsyncStorage.removeItem(STORAGE_KEY);
+            setFavoritos([]);
+            console.log('✅ Cache de favoritos limpo com sucesso');
+        } catch (error) {
+            console.error('❌ Erro ao limpar cache de favoritos:', error);
+        }
+    };
+
     return (
-        <FavoritosContext.Provider value={{ favoritos, toggleFavorito, isFavorito, canAddMoreFavoritos }}>
+        <FavoritosContext.Provider value={{ favoritos, toggleFavorito, isFavorito, canAddMoreFavoritos, removeFavoritoById, clearAllFavoritos }}>
             {children}
         </FavoritosContext.Provider>
     );

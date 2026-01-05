@@ -1,7 +1,7 @@
 import { useIdioma } from "@/hooks/useIdioma";
 import { useAppTheme } from "@/hooks/useTemaTom";
 import Header from "@/src/components/Header";
-import { View, Text, Alert, ActivityIndicator } from "react-native";
+import { View, Text, Alert, ActivityIndicator, TouchableOpacity } from "react-native";
 import { useTranslation } from "react-i18next";
 import { SafeAreaView } from "react-native-safe-area-context";
 import InputUnderline from "@/src/components/InputUnderline";
@@ -11,13 +11,17 @@ import BotaoPadrao from "@/src/components/BotaoPadrao";
 import { router, useLocalSearchParams } from "expo-router";
 import { useSetups } from "@/hooks/useSetups";
 import { useAuth } from "@/context/authContext";
+import { Trash2 } from "lucide-react-native";
+import PopUp from "@/src/components/Popups/popup";
+import { useFavoritos } from "@/context/favoritosContext";
 
 export default function EditarSetup() {
     const { toggleTheme, theme } = useAppTheme();
     const { toggleLanguage, currentLanguage } = useIdioma();
     const {t, i18n} = useTranslation();
     const { user } = useAuth();
-    const { updateSetupAsync, isUpdating, getSetupById, setups, isLoading } = useSetups();
+    const { updateSetupAsync, isUpdating, deleteSetupAsync, isDeleting, getSetupById, setups, isLoading } = useSetups();
+    const { removeFavoritoById } = useFavoritos();
     
     // Pegar o ID do setup dos parâmetros da rota
     const params = useLocalSearchParams();
@@ -27,9 +31,17 @@ export default function EditarSetup() {
     const [pedalChip, setPedalChip] = useState(0);
     const [piggyback, setPiggyback] = useState(0);
     const [loading, setLoading] = useState(true);
+    const [isPopupVisible, setIsPopupVisible] = useState(false);
+    const [isSuccessPopupVisible, setIsSuccessPopupVisible] = useState(false);
+    
+    // NOVO: Estado para controlar se o item foi deletado intencionalmente
+    const [isDeleted, setIsDeleted] = useState(false);
 
     // Carregar os dados do setup quando o componente montar
     useEffect(() => {
+        // Se o usuário acabou de deletar, interrompe a verificação para não expulsá-lo da tela
+        if (isDeleted) return;
+
         if (setupId && setups) {
             const setup = getSetupById(setupId);
             if (setup) {
@@ -38,11 +50,12 @@ export default function EditarSetup() {
                 setPiggyback(setup.map_piggyback);
                 setLoading(false);
             } else {
+                // Só executa o back automático se NÃO for um processo de deleção
                 Alert.alert(t('Erro'), t('Setup não encontrado'));
                 router.back();
             }
         }
-    }, [setupId, setups]);
+    }, [setupId, setups, isDeleted]); // Adicionado isDeleted nas dependências
 
     const handleEditarSetup = async () => {
         console.log('🔵 Botão de editar clicado!');
@@ -83,6 +96,42 @@ export default function EditarSetup() {
         }
     };
 
+    const handleDeletarSetup = async () => {
+        setIsPopupVisible(true);
+    };
+
+    const confirmarDelecao = async () => {
+        if (!setupId) return;
+        
+        setIsPopupVisible(false); // Fecha popup de confirmação imediatamente
+        
+        try {
+            // Marca como deletado para travar o useEffect
+            setIsDeleted(true);
+
+            await deleteSetupAsync(setupId);
+            console.log('✅ Setup deletado com sucesso');
+            
+            // Remover dos favoritos se estiver favoritado
+            removeFavoritoById(setupId);
+            
+            // Mostra popup de sucesso e aguarda interação do usuário
+            setIsSuccessPopupVisible(true);
+        } catch (error: any) {
+            setIsDeleted(false); // Reseta caso dê erro
+            console.log('❌ Erro ao deletar setup:', error);
+            Alert.alert(
+                t('Erro'),
+                error?.response?.data?.message || error?.message || t('Erro ao deletar setup')
+            );
+        }
+    };
+
+    const handleSuccessPopupClose = () => {
+        setIsSuccessPopupVisible(false);
+        router.back(); // Só volta para a home agora
+    };
+
     // Mostrar loading enquanto carrega os dados
     if (loading || isLoading) {
         return (
@@ -97,13 +146,13 @@ export default function EditarSetup() {
         <SafeAreaView className='flex-1 bg-[#FAFAFA] dark:bg-tork-bg-gray '>
             <Header titulo={t("Editar Setup")} botaoEsquerda='back'/>
             <View className="flex flex-1 bg-[#FAFAFA] dark:tork-bg-gray flex-col items-center justify-start">
-                <View className='flex flex-col justify-start bg-white dark:tork-md-gray m-5 px-[25px] py-[32px] rounded-2xl'>
+                <View className='flex flex-col justify-start bg-white dark:tork-md-gray m-7 px-[25px] py-[32px] rounded-2xl w-[80%]'>
                     <InputUnderline 
                         placeholder="Nome"
                         value={nome}
                         onChangeText={setNome}
                     />
-                    <View className='flex flex-row justify-between w-full gap-20 mt-6'>
+                    <View className='flex flex-row justify-between w-full gap-18 mt-6'>
                         <NumberSelect 
                             label="Pedal Chip"
                             value={pedalChip}
@@ -116,6 +165,18 @@ export default function EditarSetup() {
                         />
                     </View>
                 </View>
+                
+                {/* Botão de deletar */}
+                <TouchableOpacity 
+                    onPress={handleDeletarSetup}
+                    disabled={isDeleting}
+                    className="flex-row items-center justify-center"
+                >
+                    <Trash2 size={20} color="#dc2626" />
+                    <Text className="text-red-600 ml-2 text-base font-saira">
+                        {isDeleting ? t('Deletando...') : t('Deletar Setup')}
+                    </Text>
+                </TouchableOpacity>
             </View>
             <View className='w-full px-7 h-[125px]'>
                 <BotaoPadrao 
@@ -127,6 +188,28 @@ export default function EditarSetup() {
                     {isUpdating ? t('Salvando...') : t('Salvar Alterações')}
                 </BotaoPadrao>
             </View>
+
+            <PopUp
+                isVisible={isPopupVisible}
+                toggleModal={() => setIsPopupVisible(false)}
+                textoPrincipal={t('Tem certeza que deseja deletar?')}
+                botaoTexto={t('Cancelar')}
+                botaoDoisTexto={t('Deletar')}
+                onPress={() => setIsPopupVisible(false)}
+                onPressDois={confirmarDelecao}
+                botaoVariante="black"
+                botaoDoisVariante="red"
+            />
+
+            <PopUp
+                isVisible={isSuccessPopupVisible}
+                // Garante que voltar/clicar fora também redirecione para home
+                toggleModal={handleSuccessPopupClose} 
+                textoPrincipal={t('Setup deletado com sucesso!')}
+                botaoTexto="OK"
+                onPress={handleSuccessPopupClose}
+                botaoVariante="red"
+            />
         </SafeAreaView>
     )
 }

@@ -40,7 +40,7 @@ export default function PopUp({
         animationOut="pulse"
         backdropOpacity={0.5}
       >
-        <View className="bg-white dark:bg-tork-bg-gray rounded-[10px] p-8 items-center justify-center w-[80%] max-w-[450px] self-center">
+        <View className="bg-white dark:bg-tork-bg-gray rounded-[10px] p-8 items-center justify-center w-[90%] max-w-[500px] self-center">
           <View className="flex flex-col justify-center items-center w-full">
             <Text className="font-saira-bold text-2xl text-black dark:text-white font-semibold text-center mt-[10px]">
               {textoPrincipal}
@@ -60,7 +60,7 @@ export default function PopUp({
               <BotaoPadrao 
               onPress={onPressDois}
               variante={botaoDoisVariante}
-              className='mt-4 w-full'
+              className='mt-2 w-full'
               textClassName='font-saira-stencil'
             >
               {botaoDoisTexto}
