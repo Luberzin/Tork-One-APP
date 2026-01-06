@@ -2,10 +2,11 @@ import { SplashScreen, Stack } from "expo-router";
 import React from "react";
 import "../../global.css";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import { LanguageProvider } from "../hooks/useIdioma";
+import { LanguageProvider } from "../../hooks/useIdioma";
 import { useFonts } from "expo-font";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import AuthContextProvider from "../context/authContext";
+import AuthContextProvider from "../../context/authContext";
+import { FavoritosProvider } from "../../context/favoritosContext";
 
 // Impede que a splash screen desapareça automaticamente
 SplashScreen.preventAutoHideAsync();
@@ -51,11 +52,13 @@ export default function RootLayout() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthContextProvider>
-        <GestureHandlerRootView style={{ flex: 1 }}>
-          <LanguageProvider>
-            <Stack screenOptions={{ headerShown: false }} />
-          </LanguageProvider>
-        </GestureHandlerRootView>
+        <FavoritosProvider>
+          <GestureHandlerRootView style={{ flex: 1 }}>
+            <LanguageProvider>
+              <Stack screenOptions={{ headerShown: false }} />
+            </LanguageProvider>
+          </GestureHandlerRootView>
+        </FavoritosProvider>
       </AuthContextProvider>
     </QueryClientProvider>
   );

@@ -1,0 +1,80 @@
+import React, { useState } from 'react';
+import { View, Text, TextInput, TextInputProps, TouchableOpacity } from 'react-native';
+import { Pencil, Check } from 'lucide-react-native';
+
+interface InputUnderlineProps extends TextInputProps {
+  error?: string;
+  touched?: boolean;
+}
+
+export default function InputUnderline({ error, touched, className, onChangeText, value, ...rest }: InputUnderlineProps) {
+  const hasError = touched && error;
+  const [isEditing, setIsEditing] = useState(false);
+  const [internalText, setInternalText] = useState('');
+
+  // Lógica para saber qual texto usar para calcular a largura (Controlado vs Não Controlado)
+  const textValue = value !== undefined ? value : internalText;
+  // O texto fantasma deve ser o valor atual OU o placeholder (se estiver vazio)
+  const ghostText = textValue || rest.placeholder || '';
+
+  const handleEditPress = () => setIsEditing(true);
+  const handleDonePress = () => setIsEditing(false);
+
+  const handleTextChange = (text: string) => {
+    setInternalText(text);
+    onChangeText?.(text);
+  };
+
+  return (
+    <View className="mb-6 items-center w-full">
+      {/* Container da linha vermelha: Flex Row + Self Center + Border Bottom */}
+      <View className="flex-row items-center justify-center border-b-2 border-tork-red pb-1 self-center">
+        
+        {/* Container Relativo para o Input e o Texto Fantasma */}
+        <View className="relative justify-center items-center px-4">
+          
+          {/* 1. TEXTO FANTASMA (Invisível) 
+              Ele define a largura do container. Deve ter a MESMA fonte e tamanho do Input. 
+              opacity-0 o torna invisível, mas ele ocupa espaço.
+          */}
+          <Text 
+            className={`font-saira-bold text-3xl text-center px-1 opacity-0 ${className}`}
+          >
+            {ghostText}
+          </Text>
+
+          {/* 2. INPUT REAL (Absoluto)
+              Ele flutua por cima do texto fantasma e ocupa 100% da largura dele.
+          */}
+          <TextInput
+            value={textValue}
+            className={`absolute top-0 bottom-0 left-0 right-0 font-saira-bold text-black text-3xl dark:text-white text-center p-0 ${className}`}
+            placeholderTextColor={isEditing ? '#d1d5db' : '#000000'}
+            editable={isEditing}
+            onChangeText={handleTextChange}
+            {...rest}
+          />
+        </View>
+
+        {/* Ícone dentro da mesma View da borda, logo após o input */}
+        <TouchableOpacity 
+          onPress={isEditing ? handleDonePress : handleEditPress} 
+          className="ml-2"
+        >
+          {isEditing ? (
+            <Check size={22} color="#000000" strokeWidth={2.5} />
+          ) : (
+            <Pencil size={20} color="#000000" strokeWidth={2} />
+          )}
+        </TouchableOpacity>
+
+      </View>
+
+      {hasError && (
+        <Text className="text-tork-red text-xs mt-1 font-medium">
+          {error}
+        </Text>
+      )}
+    </View>
+  );
+}

@@ -41,6 +41,10 @@
         "Senha cadastrada com sucesso": "Password registered successfully",
         "Código enviado para seu email": "Code sent to your email",
         "Código reenviado com sucesso!": "Code resent successfully!",
-        "Senha alterada com sucesso!": "Password changed successfully!"
+        "Senha alterada com sucesso!": "Password changed successfully!",
+        "Meu Setup": "My Setup",
+        "Nenhum setup cadastrado": "No setup registered",
+        "Criar setup": "Create setup",
+        "Limite atingido! Você já possui 4 setups favoritados.": "Limit reached! You already have 4 favorite setups."
     }
 }

@@ -1,7 +1,7 @@
 import React from 'react';
-import { View, Text, Button } from 'react-native';
-import { useAppTheme } from '../hooks/useTemaTom';
-import { useIdioma } from '../hooks/useIdioma';
+import { View, Text, Button, Alert } from 'react-native';
+import { useAppTheme } from '../../hooks/useTemaTom';
+import { useIdioma } from '../../hooks/useIdioma';
 import { SelectButton } from '../components/Configuracoes/SelectButton';
 import { Moon, Languages, Palette } from 'lucide-react-native';
 import InputBar from '../components/InputBar';
@@ -12,7 +12,9 @@ import { useTranslation } from 'react-i18next'
 import Header from '../components/Header';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import SideBar from '../components/SideBar';
-import { router } from 'expo-router';
+import { Link } from 'expo-router';
+import { ScrollView } from 'react-native-gesture-handler';
+import { useFavoritos } from '../../context/favoritosContext';
 
 export default function TestScreen() {
   const { toggleTheme, theme } = useAppTheme();
@@ -21,6 +23,12 @@ export default function TestScreen() {
   const {t, i18n} = useTranslation();
   const [isPopupVisible, setIsPopupVisible] = React.useState(false);
   const [buttonColor, setButtonColor] = React.useState<'red' | 'black'>('red');
+  const { clearAllFavoritos, favoritos } = useFavoritos();
+
+  const handleClearCache = async () => {
+    await clearAllFavoritos();
+    Alert.alert('Sucesso', 'Cache de favoritos limpo!');
+  };
 
   const togglePopup = () => {
     setIsPopupVisible(!isPopupVisible);
@@ -39,7 +47,7 @@ export default function TestScreen() {
         <Header titulo={t("Painel de Controle")} botaoEsquerda='menu' showInfoButton onMenuPress={() => setSidebarVisible(true)}/>
         {/* Texto muda de cor automaticamente */}
         <View className='flex-1 flex-col justify-center items-center'>  
-          <Text className="text-3xl font-bold mb-2 text-red-700 dark:text-red-600">
+          <Text className="text-3xl font-bold mb-2 text-red-700 dark:text-red-600 py-5">
             {t('Tema:')} {theme?.toUpperCase()}
           </Text>
 
@@ -68,30 +76,46 @@ export default function TestScreen() {
             >
               {buttonColor === 'red' ? 'Vermelho' : 'Preto'}
             </SelectButton>
+
+            <Text className="text-center font-saira-bold text-black dark:text-white">Tela de navegação</Text>
             
-            <InputBar
-              label={t('Nome')}
-              placeholder={t('Digite seu nome')}
-              onChangeText={() => {}}
-            />
-            <BotaoPadrao 
-              className={`border-2 border-tork-red ${buttonColor === 'red' ? 'bg-tork-red' : 'bg-black'}`}
-              textClassName='text-white'
-            >
-              {t('Botão')}
-            </BotaoPadrao>
+            {/*Tela de navegação */}
+            <View className='w-full h-[250px] border border-gray-300 dark:border-gray-600 rounded-lg'>
+              <ScrollView 
+                className='flex-1 w-full'
+                contentContainerStyle={{ gap: 16, paddingVertical: 8, paddingHorizontal: 8 }}
+                showsVerticalScrollIndicator={true}
+              >
+                <Link href="/(SignIn)/(Configuracoes)/meu-setup" asChild>
+                  <BotaoPadrao variante="red">
+                    {t('Meu Setup')}
+                  </BotaoPadrao>
+                </Link>
+
+                <Link href="./(SignOut)/cadastro1" asChild>
+                  <BotaoPadrao variante="black">
+                    {t('Cadastro')}
+                  </BotaoPadrao>
+                </Link>
+
+                <Link href="./(SignOut)/login" asChild>
+                  <BotaoPadrao variante="black">
+                    {t('Login')}
+                  </BotaoPadrao>
+                </Link>
+
+                <BotaoPadrao 
+                  onPress={handleClearCache}
+                  variante="red"
+                >
+                  Limpar Cache Favoritos ({favoritos.length})
+                </BotaoPadrao>
+              </ScrollView>
+            </View>
 
             <BotaoPadrao 
               onPress={togglePopup}
-              className='bg-tork-red dark:bg-tork-red mb-5'
-              textClassName='text-white dark:text-white'
-            >
-              {t('Abrir PopUp')}
-            </BotaoPadrao>
-
-            <BotaoPadrao 
-              onPress={() => router.push('/(SignOut)/login')}
-              className='bg-tork-red dark:bg-tork-red mb-5'
+              className='bg-tork-red dark:bg-tork-red mb-5 mt-4'
               textClassName='text-white dark:text-white'
             >
               {t('Abrir Login')}

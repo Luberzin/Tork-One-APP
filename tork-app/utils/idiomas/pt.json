@@ -41,7 +41,10 @@
         "Senha cadastrada com sucesso":"Senha cadastrada com sucesso",
         "Código enviado para seu email":"Código enviado para seu email",
         "Código reenviado com sucesso!":"Código reenviado com sucesso!",
-        "Senha alterada com sucesso!":"Senha alterada com sucesso!"
-
+        "Senha alterada com sucesso!":"Senha alterada com sucesso!",
+        "Meu Setup": "Meu Setup",
+        "Nenhum setup cadastrado": "Nenhum setup cadastrado",
+        "Criar setup": "Criar setup",
+        "Limite atingido! Você já possui 4 setups favoritados.": "Limite atingido! Você já possui 4 setups favoritados."
     }
 }
