@@ -38,14 +38,14 @@ export default function PopUp({
         animationOut="pulse"
         backdropOpacity={0.5}
       >
-        <View className="bg-white dark:bg-tork-dark-gray rounded-[10px] py-6 px-4 items-center gap-y-4 justify-center w-[80%] max-w-[450px] self-center">
+        <View className="bg-white dark:bg-tork-dark-gray rounded-[10px] py-6 px-4 items-center gap-y-4 justify-center w-[80%] max-w-[450px] self-center min-h-[20%]">
           <View className="flex flex-col justify-center items-center w-full">
             <Text className="font-saira-semibold text-2xl text-black dark:text-white font-semibold text-center ">
               {textoPrincipal}
             </Text>
           </View>
-          <View className="w-[75%] gap-y-4 flex-col">
-            <View className="h-10 w-full">
+          <View className={botaoDoisTexto ? "w-[75%] h-[50%] gap-y-4 flex-col mb-3" : "w-[75%] h-[35%] flex-col"}>
+            <View className={botaoDoisTexto ? "h-[50%] w-full" : "h-[100%] w-full"}>
               <BotaoPadrao 
                 onPress={onPress}
                 varianteBackgroundLight='black'
@@ -58,7 +58,7 @@ export default function PopUp({
             </View>
 
             {botaoDoisTexto && (
-              <View className="h-10 w-full">
+              <View className="h-[50%] w-full">
                 <BotaoPadrao 
                   onPress={onPressDois}
                   varianteBackgroundDark='red'

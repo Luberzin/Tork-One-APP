@@ -16,7 +16,7 @@
   import { useAuth } from '@/src/context/authContext';
   import { useTranslation } from 'react-i18next';
   import { useIdioma } from '@/src/hooks/useIdioma';
-
+  import * as WebBrowser from 'expo-web-browser';
 
   // Esquema de validação para Login
   const LoginSchema = Yup.object().shape({
@@ -33,6 +33,20 @@
     const { currentLanguage } = useIdioma();
     const { theme } = useAppTheme();
     const { signIn } = useAuth();
+
+    const facebookUrl = "https://www.facebook.com/Torkoneoficial";
+    const instagramUrl = "https://www.instagram.com/tork_one_oficial/";
+    const tiktokUrl = "https://www.tiktok.com/@tork_one";
+
+    const handleSocialMedia = async (url?: string) => {
+        if (url) {
+            try {
+                await WebBrowser.openBrowserAsync(url);
+            } catch (error) {
+                console.error('Erro ao abrir link:', error);
+            }
+        }
+    };
 
     const handleLogin = async (values: { email: string; senha: string }) => {
       try {
@@ -135,7 +149,7 @@
                     <View className="flex-1 justify-end pb-6 gap-y-4">
                         
                         {/* Botão ENTRAR */}
-                        <View className='h-12'>
+                        <View className='h-[14%]'>
                           <BotaoPadrao
                               onPress={() => handleSubmit()}
                               varianteBackgroundDark='black'
@@ -149,7 +163,7 @@
                         </View>
 
                         {/* Botão CRIAR CONTA */}
-                        <View className='h-12'>
+                        <View className='h-[14%]'>
                           <BotaoPadrao
                               onPress={() => router.push('/(SignOut)/cadastro1')}
                               varianteBackgroundDark='dark-gray'
@@ -171,21 +185,30 @@
 
                             {/* Ícones das Redes */}
                             <View className="flex-row justify-around">
-                                <TouchableOpacity className="flex justify-center items-center rounded-full">
+                                <TouchableOpacity 
+                                  className="flex justify-center items-center rounded-full"
+                                  onPress={() => handleSocialMedia(facebookUrl)}
+                                >
                                   <Image
                                       source={facebook}
                                       style={{resizeMode:"contain",width:40, height:40}}
                                   /> 
                                 </TouchableOpacity>
                                 
-                                <TouchableOpacity className="flex justify-center items-center rounded-full">
+                                <TouchableOpacity 
+                                  className="flex justify-center items-center rounded-full"
+                                  onPress={() => handleSocialMedia(instagramUrl)}
+                                >
                                   <Image
                                       source={insta}
                                       style={{resizeMode:"contain", width:40, height:40}}
                                   /> 
                                 </TouchableOpacity>
 
-                                <TouchableOpacity className="flex justify-center items-center rounded-full">
+                                <TouchableOpacity 
+                                  className="flex justify-center items-center rounded-full"
+                                  onPress={() => handleSocialMedia(tiktokUrl)}
+                                >
                                   <Image
                                       source={tiktok}
                                       style={{resizeMode:"contain", width:40, height:40}}

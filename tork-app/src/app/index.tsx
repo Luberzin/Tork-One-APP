@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, Button, Alert } from 'react-native';
-import { useAppTheme } from '../../hooks/useTemaTom';
-import { useIdioma } from '../../hooks/useIdioma';
+import { useAppTheme } from '../hooks/useTemaTom';
+import { useIdioma } from '../hooks/useIdioma';
 import { SelectButton } from '../components/Configuracoes/SelectButton';
 import { Moon, Languages, Palette } from 'lucide-react-native';
 import InputBar from '../components/InputBar';
@@ -12,9 +12,9 @@ import { useTranslation } from 'react-i18next'
 import Header from '../components/Header';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import SideBar from '../components/SideBar';
-import { Link } from 'expo-router';
+import { Link, router } from 'expo-router';
 import { ScrollView } from 'react-native-gesture-handler';
-import { useFavoritos } from '../../context/favoritosContext';
+import { useFavoritos } from '../context/favoritosContext';
 
 export default function TestScreen() {
   const { toggleTheme, theme } = useAppTheme();
@@ -86,27 +86,42 @@ export default function TestScreen() {
                 contentContainerStyle={{ gap: 16, paddingVertical: 8, paddingHorizontal: 8 }}
                 showsVerticalScrollIndicator={true}
               >
-                <Link href="/(SignIn)/(Configuracoes)/meu-setup" asChild>
-                  <BotaoPadrao variante="red">
+               
+                  <BotaoPadrao 
+                  onPress={() => router.push('/(SignIn)/(Configuracoes)/meu-setup')}
+                  varianteBackgroundDark='dark-gray'
+                  varianteBackgroundLight='black'
+                  varianteFonte='roboto'
+                  varianteTextColor='white'>
                     {t('Meu Setup')}
                   </BotaoPadrao>
-                </Link>
 
-                <Link href="./(SignOut)/cadastro1" asChild>
-                  <BotaoPadrao variante="black">
+                  <BotaoPadrao 
+                    onPress={() => router.push('/(SignOut)/cadastro1')}
+                    varianteBackgroundDark='dark-gray'
+                    varianteBackgroundLight='black'
+                    varianteFonte='roboto'
+                    varianteTextColor='white'
+                    >
                     {t('Cadastro')}
                   </BotaoPadrao>
-                </Link>
 
-                <Link href="./(SignOut)/login" asChild>
-                  <BotaoPadrao variante="black">
+                  <BotaoPadrao  
+                    onPress={() => router.push('/(SignOut)/login')}
+                    varianteBackgroundDark='dark-gray'
+                    varianteBackgroundLight='black'
+                    varianteFonte='roboto'
+                    varianteTextColor='white'
+                    >
                     {t('Login')}
                   </BotaoPadrao>
-                </Link>
 
                 <BotaoPadrao 
                   onPress={handleClearCache}
-                  variante="red"
+                  varianteBackgroundDark='dark-gray'
+                  varianteBackgroundLight='black'
+                  varianteFonte='roboto'
+                  varianteTextColor='white'
                 >
                   Limpar Cache Favoritos ({favoritos.length})
                 </BotaoPadrao>
@@ -115,8 +130,10 @@ export default function TestScreen() {
 
             <BotaoPadrao 
               onPress={togglePopup}
-              className='bg-tork-red dark:bg-tork-red mb-5 mt-4'
-              textClassName='text-white dark:text-white'
+              varianteBackgroundDark='dark-gray'
+              varianteBackgroundLight='black'
+              varianteFonte='saira-medium'
+              varianteTextColor='white'
             >
               {t('Abrir Login')}
             </BotaoPadrao>

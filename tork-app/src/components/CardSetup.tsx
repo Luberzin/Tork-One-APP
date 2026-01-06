@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, TouchableOpacity, Pressable } from 'react-native';
 import { Star } from 'lucide-react-native';
-import { useFavoritos } from '../../context/favoritosContext';
+import { useFavoritos } from '../context/favoritosContext';
 import { router } from 'expo-router';
 
 interface CardSetupProps {

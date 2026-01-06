@@ -1,6 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import api from '../services/axios';
-import { useAuth } from '@/context/authContext';
+import api from '../../services/axios';
+import { useAuth } from '@/src/context/authContext';
 
 interface Setup {
     id: number;

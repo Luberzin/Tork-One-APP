@@ -136,7 +136,7 @@ export default function SideBar({ isVisible, onClose }: SideBarProps) {
                                     className="active:opacity-60"
                                 >
                                     <Image
-                                        source={require('./../../assets/images/insta.png')}
+                                        source={require('./../../assets/images/instagram.png')}
                                         style={{ width: 32, height: 32 }}
                                         resizeMode="contain"
                                     />

@@ -1,5 +1,5 @@
-import { useIdioma } from "@/hooks/useIdioma";
-import { useAppTheme } from "@/hooks/useTemaTom";
+import { useIdioma } from "@/src/hooks/useIdioma";
+import { useAppTheme } from "@/src/hooks/useTemaTom";
 import Header from "@/src/components/Header";
 import { View, Text, Alert, ActivityIndicator, TouchableOpacity } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -9,11 +9,11 @@ import NumberSelect from "@/src/components/NumberSelect";
 import { useState, useEffect } from "react";
 import BotaoPadrao from "@/src/components/BotaoPadrao";
 import { router, useLocalSearchParams } from "expo-router";
-import { useSetups } from "@/hooks/useSetups";
-import { useAuth } from "@/context/authContext";
+import { useSetups } from "@/src/hooks/useSetups";
+import { useAuth } from "@/src/context/authContext";
 import { Trash2 } from "lucide-react-native";
 import PopUp from "@/src/components/Popups/popup";
-import { useFavoritos } from "@/context/favoritosContext";
+import { useFavoritos } from "@/src/context/favoritosContext";
 
 export default function EditarSetup() {
     const { toggleTheme, theme } = useAppTheme();
@@ -181,8 +181,10 @@ export default function EditarSetup() {
             <View className='w-full px-7 h-[125px]'>
                 <BotaoPadrao 
                     onPress={handleEditarSetup}
-                    variante="black"
-                    contorno="black"
+                    varianteBackgroundDark='dark-gray'
+                    varianteBackgroundLight='black'
+                    varianteFonte='saira-medium'
+                    varianteTextColor='white'
                     disabled={isUpdating}
                 >
                     {isUpdating ? t('Salvando...') : t('Salvar Alterações')}

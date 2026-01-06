@@ -1,7 +1,7 @@
 import React from 'react';
 import { View, Text, Button, ScrollView, ActivityIndicator } from 'react-native';
-import { useAppTheme } from '../../../../hooks/useTemaTom';
-import { useIdioma } from '../../../../hooks/useIdioma';
+import { useAppTheme } from '../../../hooks/useTemaTom';
+import { useIdioma } from '../../../hooks/useIdioma';
 import { SelectButton } from '../../../components/Configuracoes/SelectButton';
 import { Moon, Languages, Palette } from 'lucide-react-native';
 import InputBar from '../../../components/InputBar';
@@ -11,10 +11,10 @@ import '../../../../utils/idiomas/i18n';
 import { useTranslation } from 'react-i18next'
 import Header from '../../../components/Header';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import { useAuth } from '@/context/authContext';
+import { useAuth } from '@/src/context/authContext';
 import CardSetup from '@/src/components/CardSetup';
 import { router } from 'expo-router';
-import { useSetups } from '@/hooks/useSetups';
+import { useSetups } from '@/src/hooks/useSetups';
 
 export default function MeuSetup() {
     const { toggleTheme, theme } = useAppTheme();
@@ -68,8 +68,10 @@ export default function MeuSetup() {
             <View className='w-full px-7 h-[125px]'>
                 <BotaoPadrao 
                     onPress={() => router.push('/(SignIn)/(Configuracoes)/criar-setup')}
-                    variante="black"
-                    contorno='black'
+                    varianteBackgroundDark='dark-gray'
+                    varianteBackgroundLight='black'
+                    varianteFonte='saira-medium'
+                    varianteTextColor='white'
                 >
                     {t('Criar Setup')}
                 </BotaoPadrao>

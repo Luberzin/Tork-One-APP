@@ -7,7 +7,6 @@ import { ChevronLeft} from 'lucide-react-native';
 import InputBar from '@/src/components/InputBar';
 import BotaoPadrao from '@/src/components/BotaoPadrao';
 import { useAppTheme } from '@/src/hooks/useTemaTom';
-import SenhaAlteradaPopUp from '@/src/components/EsqueciSenha/SenhaAlteradaPopUp';
 import api from '@/services/axios';
 import * as Linking from 'expo-linking'
 import logoEscuro from '@/assets/images/logo-tela-escura.png';
@@ -115,7 +114,7 @@ export default function EsqueciMinhaSenha3() {
                     </View>
 
                 <View className='flex-1 justify-end mb-14'>
-                    <View className='h-12'>
+                    <View className='h-[16%]'>
                         <BotaoPadrao
                             onPress={() => handleSubmit()}
                             varianteBackgroundDark='dark-gray'

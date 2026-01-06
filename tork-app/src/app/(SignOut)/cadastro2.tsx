@@ -1,13 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, Alert, StatusBar, Image } from 'react-native';
-import { useRouter, useLocalSearchParams } from 'expo-router'; // <--- IMPORTANTE: Importar useLocalSearchParams
+import { useRouter, useLocalSearchParams } from 'expo-router'; 
 import { Formik } from 'formik';
 import * as Yup from 'yup';
 import { ChevronLeft } from 'lucide-react-native';
 import InputBar from '@/src/components/InputBar';
 import BotaoPadrao from '@/src/components/BotaoPadrao';
 import { useAppTheme } from '@/src/hooks/useTemaTom';
-import SenhaSucessoPopUp from '@/src/components/Cadastro/SenhaSucessoPopUp';
 import api from '@/services/axios';
 import logoEscuro from '@/assets/images/logo-tela-escura.png';
 import logoClaro from '@/assets/images/logo-tela-clara.png';
@@ -76,10 +75,8 @@ export default function Cadastro2() {
         key={theme}
         className='flex-1 bg-white dark:bg-tork-bg-gray px-6 pt-12'>
             {/* --- HEADER --- */}
-            <View className="flex-row items-center justify-between mb-8 mt-4">
-                <TouchableOpacity onPress={() => router.back()}>
-                    <ChevronLeft size={32} className='text-tork-red dark:text-white'/>
-                </TouchableOpacity>
+            <View className="flex-row items-center justify-between mb-8 mt-4 h-[5%]">
+                
             </View>
             
             <View className="items-center justify-center mb-8 w-full">
@@ -129,7 +126,7 @@ export default function Cadastro2() {
                     </View>
 
                 <View className='flex-1 justify-end mb-14'>
-                    <View className='h-12'>
+                    <View className='h-[14%]'>
                         <BotaoPadrao
                             onPress={() => handleSubmit()}
                             varianteBackgroundDark='dark-gray'

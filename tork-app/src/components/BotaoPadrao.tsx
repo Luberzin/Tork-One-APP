@@ -10,6 +10,7 @@ interface ButtonProps {
   varianteFonte?: 'roboto' | 'saira-stencil' | 'saira-medium';
   varianteTextColor?:'red' | 'white';
   border?: 'red';
+  disabled?: boolean;
 }
 
 export default function BotaoPadrao({
@@ -20,6 +21,7 @@ export default function BotaoPadrao({
    varianteFonte,
    varianteTextColor, 
    border,
+   disabled = false,
   }: ButtonProps) {
   // Define estilos baseados no variant
   const { theme } = useAppTheme();
@@ -51,14 +53,17 @@ export default function BotaoPadrao({
   const variantTextColor = varianteTextColor === 'red'
     ? 'text-tork-red' 
     : 'text-white';
+    
   const variantBorder = border === 'red'
     ? 'border-2 border-tork-red'
     : '';
+
+  const disabledStyles = disabled ? 'opacity-50' : '';
   return (
     <TouchableOpacity 
       onPress={onPress}
       key={theme}
-      className={`flex items-center justify-center gap-2 rounded-lg w-full h-full ${variantBorder}  ${variantBgLight} ${variantBgDark} `}
+      className={`flex items-center justify-center gap-2 rounded-lg w-full h-full ${variantBorder} ${disabledStyles} ${variantBgLight} ${variantBgDark} `}
     >
       <Text 
         className={` text-xl ${variantFont} ${variantTextColor}`}

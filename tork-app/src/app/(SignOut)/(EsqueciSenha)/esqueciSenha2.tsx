@@ -118,7 +118,7 @@ export default function EsqueciMinhaSenha2() {
 
                     {/* Botão Continuar */}
                     <View className='flex-1 justify-end mb-14'>
-                        <View className='h-12'>
+                        <View className='h-[12%]'>
                             <BotaoPadrao
                                 onPress={() => handleSubmit()}
                                 varianteBackgroundDark='dark-gray'

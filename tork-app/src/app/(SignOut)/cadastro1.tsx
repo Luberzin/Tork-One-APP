@@ -7,7 +7,6 @@ import { ChevronLeft } from 'lucide-react-native';
 import InputBar from '@/src/components/InputBar';
 import BotaoPadrao from '@/src/components/BotaoPadrao';
 import { useAppTheme } from '@/src/hooks/useTemaTom';
-import EmailEnviadoPopUp from '@/src/components/Cadastro/EmailEnviadoPopUp';
 import api from '@/services/axios';
 import logoEscuro from '@/assets/images/logo-tela-escura.png';
 import logoClaro from '@/assets/images/logo-tela-clara.png';
@@ -127,7 +126,7 @@ export default function Cadastro1() {
                         {/* justify-end empurra este conteúdo para o final da View flex-1 */}
                         
                         <View className='flex-1 justify-end mb-14'>
-                            <View className='h-12'>
+                            <View className='h-[16%]'>
                                 <BotaoPadrao
                                     onPress={() => handleSubmit()}
                                     varianteBackgroundDark='dark-gray'

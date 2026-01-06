@@ -109,7 +109,7 @@ export default function EsqueciMinhaSenha1() {
 
                 {/* Botão Continuar */}
                 <View className='flex-1 justify-end mb-14'>
-                    <View className='h-12'>
+                    <View className='h-[12%]'>
                         <BotaoPadrao
                             onPress={() => handleSubmit()}
                             varianteBackgroundDark='dark-gray'
@@ -133,7 +133,8 @@ export default function EsqueciMinhaSenha1() {
             textoPrincipal={t('Código enviado para seu email')}
             botaoTexto={t('Continuar')}
             botaoVariante='black'
-             onPress={handleContinuarDoPopup}
+            onPress={handleContinuarDoPopup}
+            botaoDoisTexto='Ok'
             />
         )}
     </>
