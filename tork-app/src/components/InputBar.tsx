@@ -11,7 +11,7 @@ interface InputProps extends TextInputProps {
 export default function Input({ label, error, touched, className, ...rest }: InputProps) {
   const {theme} = useAppTheme();
   const hasError = touched && error;
-  let inputClasses = "rounded-xl border px-4 py-3 text-base bg-white border-tork-red dark:border-tork-md-gray text-black dark:text-tork-light-gray dark:bg-tork-md-gray"
+  let inputClasses = "rounded-xl border font-medium px-4 py-3 text-base bg-white border-tork-red dark:border-tork-md-gray text-black dark:text-tork-light-gray dark:bg-tork-md-gray"
 
   return (
     <View className="mb-4" key={theme}>

@@ -79,7 +79,7 @@ export default function EsqueciMinhaSenha1() {
             </View>
 
             {/* --- TÍTULO --- */}
-            <Text className="text-tork-red text-3xl font-bold mb-6 px-4">
+            <Text className="text-tork-red text-3xl font-saira-bold mb-6 px-4">
             {t('Esqueci a Senha')}
             </Text>
 

@@ -56,12 +56,6 @@ export default function TestScreen() {
           </Text>
 
           <View className="w-[50%] gap-4">
-            <SelectButton 
-              onPress={toggleTheme}
-              icon={Moon}
-            >
-              {theme === 'dark' ? 'Claro' : 'Escuro'}
-            </SelectButton>  
             
             <SelectButton 
               onPress={toggleLanguage}
@@ -77,6 +71,12 @@ export default function TestScreen() {
               {buttonColor === 'red' ? 'Vermelho' : 'Preto'}
             </SelectButton>
 
+            <SelectButton 
+              onPress={toggleTheme}
+              icon={Moon}
+            >
+              {theme === 'dark' ? 'Claro' : 'Escuro'}
+            </SelectButton>  
             <Text className="text-center font-saira-bold text-black dark:text-white">Tela de navegação</Text>
             
             {/*Tela de navegação */}
@@ -88,12 +88,13 @@ export default function TestScreen() {
               >
                
                   <BotaoPadrao 
-                  onPress={() => router.push('/(SignIn)/(Configuracoes)/meu-setup')}
-                  varianteBackgroundDark='dark-gray'
-                  varianteBackgroundLight='black'
-                  varianteFonte='roboto'
-                  varianteTextColor='white'>
-                    {t('Meu Setup')}
+                    onPress={() => router.push({pathname: '/(SignOut)/cadastro2', params: { token: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjI5LCJlbWFpbCI6ImNocnlzb3N0b21vbWF0ZXVzQGdtYWlsLmNvbSIsImlhdCI6MTc2NzcyNDg4NSwiZXhwIjoxNzY3NzI2Njg1fQ.JT-vgzSsEk5SobbvB7CMeQaqGw40jVbYvxuw_Gk4i74' }})}
+                    varianteBackgroundDark='dark-gray'
+                    varianteBackgroundLight='black'
+                    varianteFonte='roboto'
+                    varianteTextColor='white'
+                    >
+                      Cadastro2
                   </BotaoPadrao>
 
                   <BotaoPadrao 
@@ -105,6 +106,15 @@ export default function TestScreen() {
                     >
                     {t('Cadastro')}
                   </BotaoPadrao>
+                  <BotaoPadrao 
+                  onPress={() => router.push('/(SignIn)/(Configuracoes)/meu-setup')}
+                  varianteBackgroundDark='dark-gray'
+                  varianteBackgroundLight='black'
+                  varianteFonte='roboto'
+                  varianteTextColor='white'>
+                    {t('Meu Setup')}
+                  </BotaoPadrao>
+
 
                   <BotaoPadrao  
                     onPress={() => router.push('/(SignOut)/login')}
@@ -115,6 +125,7 @@ export default function TestScreen() {
                     >
                     {t('Login')}
                   </BotaoPadrao>
+
 
                 <BotaoPadrao 
                   onPress={handleClearCache}

@@ -75,8 +75,10 @@ export default function Cadastro2() {
         key={theme}
         className='flex-1 bg-white dark:bg-tork-bg-gray px-6 pt-12'>
             {/* --- HEADER --- */}
-            <View className="flex-row items-center justify-between mb-8 mt-4 h-[5%]">
-                
+            <View className="flex-row items-center justify-between mb-8 mt-4">
+                <TouchableOpacity onPress={() => router.back()}>
+                    <ChevronLeft size={32} color={theme === 'dark' ? '#f8fafc' : '#dc2626'} />
+                </TouchableOpacity>
             </View>
             
             <View className="items-center justify-center mb-8 w-full">
@@ -86,7 +88,7 @@ export default function Cadastro2() {
                 />
             </View>
 
-            <Text className="text-red-600 text-3xl font-bold mb-2 ml-2">
+            <Text className="text-tork-red text-3xl font-saira-bold mb-2 ml-2">
             {t('Cadastro')}
             </Text>
             

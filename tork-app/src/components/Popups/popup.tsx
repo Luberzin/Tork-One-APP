@@ -3,6 +3,7 @@ import { View, Text } from 'react-native';
 import Modal from 'react-native-modal';
 import BotaoPadrao from '../BotaoPadrao';
 import { useColorScheme } from 'nativewind';
+import { useAppTheme } from '@/src/hooks/useTemaTom';
 
 
 interface PopUpProps {
@@ -28,8 +29,7 @@ export default function PopUp({
     onPress,
     onPressDois,
 }: PopUpProps) {
-    const { colorScheme } = useColorScheme();
-
+    const { theme } = useAppTheme();
     return (
       <Modal
         isVisible={isVisible}
@@ -37,6 +37,7 @@ export default function PopUp({
         animationIn="pulse"
         animationOut="pulse"
         backdropOpacity={0.5}
+        key={theme}
       >
         <View className="bg-white dark:bg-tork-dark-gray rounded-[10px] py-6 px-4 items-center gap-y-4 justify-center w-[80%] max-w-[450px] self-center min-h-[20%]">
           <View className="flex flex-col justify-center items-center w-full">
@@ -44,7 +45,7 @@ export default function PopUp({
               {textoPrincipal}
             </Text>
           </View>
-          <View className={botaoDoisTexto ? "w-[75%] h-[50%] gap-y-4 flex-col mb-3" : "w-[75%] h-[35%] flex-col"}>
+          <View className={botaoDoisTexto ? "w-[75%] h-[30%] gap-y-4 flex-col mb-3" : "w-[75%] h-[20%] flex-col"}>
             <View className={botaoDoisTexto ? "h-[50%] w-full" : "h-[100%] w-full"}>
               <BotaoPadrao 
                 onPress={onPress}
