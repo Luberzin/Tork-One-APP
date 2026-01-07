@@ -8,8 +8,6 @@ import InputBar from '@/src/components/InputBar';
 import BotaoPadrao from '@/src/components/BotaoPadrao';
 import { useAppTheme } from '@/src/hooks/useTemaTom';
 import api from '@/services/axios';
-import logoEscuro from '@/assets/images/logo-tela-escura.png';
-import logoClaro from '@/assets/images/logo-tela-clara.png';
 import { useTranslation } from 'react-i18next';
 import { useIdioma } from '@/src/hooks/useIdioma';
 import PopUp from '@/src/components/Popups/popup'
@@ -32,6 +30,9 @@ export default function Cadastro1() {
   const { theme } = useAppTheme();
   const [isPopUpVisible, setIsPopUpVisible] = useState(false);
   const [emailCadastrado, setEmailCadastrado] = useState('');
+  // Referências para os campos de entrada no Formik
+  const nomeRef = React.useRef<any>(null);
+  const emailRef = React.useRef<any>(null);
 
   const handleContinuar = async (values: { nome: string; email: string }) => {
     try {
@@ -72,10 +73,18 @@ export default function Cadastro1() {
 
             {/* --- LOGO --- */}
             <View className="items-center justify-center mb-8 w-full">
-                <Image 
-                    source={theme === 'dark' ? logoEscuro : logoClaro} 
-                    style={{ width: '100%', height: 90, resizeMode: 'contain' }}
-                />
+                {theme === 'dark' ? (
+                    <Image
+                        source={require('../../../assets/images/logo-tela-escura.png')}
+                        style={{ width: '100%', height: 90, resizeMode: 'contain' }}
+                        
+                    />
+                ) : (
+                    <Image
+                        source={require('../../../assets/images/logo-tela-clara.png')}
+                        style={{ width: '100%', height: 90, resizeMode: 'contain' }}
+                    />
+                )}
             </View>
 
             {/* --- TÍTULO --- */}
@@ -104,6 +113,11 @@ export default function Cadastro1() {
                                 error={errors.nome}
                                 touched={touched.nome}
                                 autoCapitalize="words"
+                                //função de passar para o proximo componente
+                                ref={nomeRef}
+                                returnKeyType='next'
+                                onSubmitEditing={() => emailRef.current?.focus()}
+                                submitBehavior='blurAndSubmit'
                             />
                         </View>
 
@@ -119,6 +133,11 @@ export default function Cadastro1() {
                                 touched={touched.email}
                                 keyboardType="email-address"
                                 autoCapitalize="none"
+                                //função de passar para o proximo componente
+                                ref={emailRef}
+                                returnKeyType='done'
+                                onSubmitEditing={() => handleSubmit()}
+                                submitBehavior='submit'
                             />
                         </View>
 

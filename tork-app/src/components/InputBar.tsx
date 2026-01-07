@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { forwardRef } from 'react';
 import { View, Text, TextInput, TextInputProps } from 'react-native';
 import { useAppTheme } from '../hooks/useTemaTom';
 
@@ -8,7 +8,7 @@ interface InputProps extends TextInputProps {
   touched?: boolean;
 }
 
-export default function Input({ label, error, touched, className, ...rest }: InputProps) {
+const Input = forwardRef<TextInput, InputProps>(({ label, error, touched, className, ...rest }, ref) => {
   const {theme} = useAppTheme();
   const hasError = touched && error;
   let inputClasses = "rounded-xl border font-medium px-4 py-3 text-base bg-white border-tork-red dark:border-tork-md-gray text-black dark:text-tork-light-gray dark:bg-tork-md-gray"
@@ -20,6 +20,7 @@ export default function Input({ label, error, touched, className, ...rest }: Inp
       </Text>
       
       <TextInput
+        ref={ref}
         className={`${inputClasses} ${className} `}
         // Placeholder condicional: cinza escuro no light, cinza claro no dark
         placeholderTextColor= '#CCCCCC' 
@@ -33,4 +34,8 @@ export default function Input({ label, error, touched, className, ...rest }: Inp
       )}
     </View>
   );
-}
+});
+
+Input.displayName = 'InputBar';
+
+export default Input;

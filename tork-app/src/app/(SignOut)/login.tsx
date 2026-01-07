@@ -8,8 +8,6 @@
   import BotaoPadrao from '@/src/components/BotaoPadrao';
   import { useAppTheme } from '@/src/hooks/useTemaTom';
   import api from '@/services/axios';
-  import logoEscuro from '@/assets/images/logo-tela-escura.png';
-  import logoClaro from '@/assets/images/logo-tela-clara.png';
   import facebook from '@/assets/images/facebook.png';
   import insta from '@/assets/images/instagram.png';
   import tiktok from '@/assets/images/tiktok.png';
@@ -33,7 +31,10 @@
     const { currentLanguage } = useIdioma();
     const { theme } = useAppTheme();
     const { signIn } = useAuth();
-
+    // Referências para os campos de entrada no Formik
+    const emailRef = React.useRef<any>(null);
+    const senhaRef = React.useRef<any>(null);
+    
     const facebookUrl = "https://www.facebook.com/Torkoneoficial";
     const instagramUrl = "https://www.instagram.com/tork_one_oficial/";
     const tiktokUrl = "https://www.tiktok.com/@tork_one";
@@ -93,10 +94,18 @@
               <View className='h-[10%]'/>
               {/* Logo */}
               <View className="items-center justify-center mb-8 w-full">
-                <Image 
-                    source={theme === 'dark' ? logoEscuro : logoClaro} 
-                    style={{ width: '100%', height: 90, resizeMode: 'contain' }}
-                />
+                {theme === 'dark' ? (
+                    <Image
+                        source={require('../../../assets/images/logo-tela-escura.png')}
+                        style={{ width: '100%', height: 90, resizeMode: 'contain' }}
+                        
+                    />
+                ) : (
+                    <Image
+                        source={require('../../../assets/images/logo-tela-clara.png')}
+                        style={{ width: '100%', height: 90, resizeMode: 'contain' }}
+                    />
+                )}
               </View>
 
               {/* --- TÍTULO --- */}
@@ -124,6 +133,11 @@
                         touched={touched.email}
                         keyboardType="email-address"
                         autoCapitalize="none"
+                        //função de referência para o proximo componente
+                        ref={emailRef}
+                        returnKeyType='next'
+                        onSubmitEditing={() => senhaRef.current?.focus()}
+                        submitBehavior='blurAndSubmit'
                     />
 
                     {/* Campo Senha */}
@@ -138,6 +152,12 @@
                           touched={touched.senha}
                           secureTextEntry 
                           autoCapitalize="none"
+                          //função de referência para o proximo componente
+                          ref={senhaRef}
+                          returnKeyType='done'
+                          onSubmitEditing={() => handleSubmit()}
+                          submitBehavior='submit'
+
                       />
                       {/* Link Esqueci a senha */}
                       <TouchableOpacity className="self-end" onPress={() => router.push('/(SignOut)/(EsqueciSenha)/esqueciSenha1')}>

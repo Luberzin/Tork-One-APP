@@ -8,9 +8,6 @@ import InputBar from '@/src/components/InputBar';
 import BotaoPadrao from '@/src/components/BotaoPadrao';
 import { useAppTheme } from '@/src/hooks/useTemaTom';
 import api from '@/services/axios';
-import * as Linking from 'expo-linking'
-import logoEscuro from '@/assets/images/logo-tela-escura.png';
-import logoClaro from '@/assets/images/logo-tela-clara.png';
 import { useTranslation } from 'react-i18next';
 import { useIdioma } from '@/src/hooks/useIdioma';
 import PopUp from '@/src/components/Popups/popup';
@@ -34,8 +31,10 @@ export default function EsqueciMinhaSenha3() {
   const params = useLocalSearchParams();
   const { token } = params 
   const [isPopUpVisible, setIsPopUpVisible] = useState(false)
-  const url = Linking.createURL('cadastro2')
-  console.log('URL:', url)
+  //referencias para os campos de entrada no Formik
+  const senhaRef = React.useRef<any>(null);
+  const confirmarSenhaRef = React.useRef<any>(null);
+
 
   const togglePopup = () => {
     setIsPopUpVisible(!isPopUpVisible);
@@ -44,7 +43,6 @@ export default function EsqueciMinhaSenha3() {
   const handleContinuar = async (values: { senha: string, confirmarSenha: string }) => {
     console.log('Dados do formulário:', values)
     try{
-
         await api.patch(`/auth/recuperar-senha/${token}`, values)
         setIsPopUpVisible(true)
         Alert.alert("Sucesso", "Formulário enviado com sucesso!");
@@ -68,10 +66,18 @@ export default function EsqueciMinhaSenha3() {
 
             {/* Espaço para a Logo TORK ONE */}
              <View className="items-center justify-center mb-8 w-full">
-                <Image 
-                    source={theme === 'dark' ? logoEscuro : logoClaro} 
-                    style={{ width: '100%', height: 90, resizeMode: 'contain' }}
-                />
+                {theme === 'dark' ? (
+                    <Image
+                        source={require('../../../assets/images/logo-tela-escura.png')}
+                        style={{ width: '100%', height: 90, resizeMode: 'contain' }}
+                        
+                    />
+                ) : (
+                    <Image
+                        source={require('../../../assets/images/logo-tela-clara.png')}
+                        style={{ width: '100%', height: 90, resizeMode: 'contain' }}
+                    />
+                )}
             </View>
 
             {/* --- TÍTULO --- */}
@@ -97,6 +103,11 @@ export default function EsqueciMinhaSenha3() {
                         touched={touched.senha}
                         secureTextEntry // Esconde a senha
                         autoCapitalize="none"
+                        //função de referência para o proximo componente
+                        ref={senhaRef}
+                        returnKeyType='next'
+                        onSubmitEditing={() => confirmarSenhaRef.current?.focus()}
+                        submitBehavior='blurAndSubmit'
                     />
                
                     <View className='mb-4'>
@@ -110,6 +121,11 @@ export default function EsqueciMinhaSenha3() {
                             touched={touched.confirmarSenha}
                             secureTextEntry // Esconde a senha
                             autoCapitalize="none"
+                            //função de referência para o proximo componente
+                            ref={confirmarSenhaRef}
+                            returnKeyType='done'
+                            onSubmitEditing={() => handleSubmit()}
+                            submitBehavior='submit'
                             />
                     </View>
 

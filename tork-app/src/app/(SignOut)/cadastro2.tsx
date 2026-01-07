@@ -8,8 +8,6 @@ import InputBar from '@/src/components/InputBar';
 import BotaoPadrao from '@/src/components/BotaoPadrao';
 import { useAppTheme } from '@/src/hooks/useTemaTom';
 import api from '@/services/axios';
-import logoEscuro from '@/assets/images/logo-tela-escura.png';
-import logoClaro from '@/assets/images/logo-tela-clara.png';
 import { useTranslation } from 'react-i18next';
 import { useIdioma } from '@/src/hooks/useIdioma';
 import PopUp from '@/src/components/Popups/popup';
@@ -32,7 +30,9 @@ export default function Cadastro2() {
   const { theme } = useAppTheme();
   const { token } = useLocalSearchParams<{token:string}>();;
   const [isPopUpVisible, setIsPopUpVisible] = useState(false);
-
+    // Referências para os campos de entrada no Formik
+  const senhaRef = React.useRef<any>(null);
+  const confirmarSenhaRef = React.useRef<any>(null);
 
   useEffect(() => {
     if (!token){
@@ -82,10 +82,18 @@ export default function Cadastro2() {
             </View>
             
             <View className="items-center justify-center mb-8 w-full">
-                <Image 
-                    source={theme === 'dark' ? logoEscuro : logoClaro} 
-                    style={{ width: '100%', height: 90, resizeMode: 'contain' }}
-                />
+                {theme === 'dark' ? (
+                    <Image
+                        source={require('../../../assets/images/logo-tela-escura.png')}
+                        style={{ width: '100%', height: 90, resizeMode: 'contain' }}
+                        
+                    />
+                ) : (
+                    <Image
+                        source={require('../../../assets/images/logo-tela-clara.png')}
+                        style={{ width: '100%', height: 90, resizeMode: 'contain' }}
+                    />
+                )}
             </View>
 
             <Text className="text-tork-red text-3xl font-saira-bold mb-2 ml-2">
@@ -111,6 +119,11 @@ export default function Cadastro2() {
                         touched={touched.senha}
                         secureTextEntry // Esconde a senha
                         autoCapitalize="none"
+                        //função de referência para o proximo componente
+                        ref={senhaRef}
+                        returnKeyType='next'
+                        onSubmitEditing={() => confirmarSenhaRef.current?.focus()}
+                        submitBehavior='blurAndSubmit'
                     />
 
                     <View className='mb-4'>
@@ -124,6 +137,11 @@ export default function Cadastro2() {
                             touched={touched.confirmarSenha}
                             secureTextEntry // Esconde a senha
                             autoCapitalize="none"
+                            //função de referência para o proximo componente
+                            ref={confirmarSenhaRef}
+                            returnKeyType='done'
+                            onSubmitEditing={() => handleSubmit()}
+                            submitBehavior='submit'
                         />
                     </View>
 

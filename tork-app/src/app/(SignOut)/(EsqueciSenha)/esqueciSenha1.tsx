@@ -8,8 +8,6 @@ import InputBar from '@/src/components/InputBar';
 import BotaoPadrao from '@/src/components/BotaoPadrao';
 import { useAppTheme } from '@/src/hooks/useTemaTom';
 import api from '@/services/axios';
-import logoEscuro from '@/assets/images/logo-tela-escura.png';
-import logoClaro from '@/assets/images/logo-tela-clara.png';
 import { useTranslation } from 'react-i18next';
 import { useIdioma } from '@/src/hooks/useIdioma';
 import PopUp from '@/src/components/Popups/popup';
@@ -29,7 +27,8 @@ export default function EsqueciMinhaSenha1() {
   const router = useRouter();
   const [isPopUpVisible, setIsPopUpVisible] = useState(false)
   const [data, setData] = useState({email:''})
-  // Função chamada ao clicar em Continuar e se os dados estiverem válidos
+  //referencias para os campos de entrada no Formik
+  const emailRef = React.useRef<any>(null);
 
   const togglePopup = () => {
     setIsPopUpVisible(!isPopUpVisible);
@@ -72,10 +71,18 @@ export default function EsqueciMinhaSenha1() {
             </View>
             {/* Espaço para a Logo TORK ONE */}
             <View className="items-center justify-center mb-8 w-full">
-                <Image 
-                    source={theme === 'dark' ? logoEscuro : logoClaro} 
-                    style={{ width: '100%', height: 90, resizeMode: 'contain' }}
-                />
+                {theme === 'dark' ? (
+                    <Image
+                        source={require('../../../assets/images/logo-tela-escura.png')}
+                        style={{ width: '100%', height: 90, resizeMode: 'contain' }}
+                        
+                    />
+                ) : (
+                    <Image
+                        source={require('../../../assets/images/logo-tela-clara.png')}
+                        style={{ width: '100%', height: 90, resizeMode: 'contain' }}
+                    />
+                )}
             </View>
 
             {/* --- TÍTULO --- */}
@@ -104,6 +111,11 @@ export default function EsqueciMinhaSenha1() {
                         touched={touched.email}
                         keyboardType="email-address"
                         autoCapitalize="none"
+                        //função de referência para o proximo componente
+                        ref={emailRef}
+                        returnKeyType='done'
+                        onSubmitEditing={() => handleSubmit()}
+                        submitBehavior='submit'
                         />
                 </View>
 

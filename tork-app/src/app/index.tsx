@@ -86,17 +86,16 @@ export default function TestScreen() {
                 contentContainerStyle={{ gap: 16, paddingVertical: 8, paddingHorizontal: 8 }}
                 showsVerticalScrollIndicator={true}
               >
-               
-                  <BotaoPadrao 
-                    onPress={() => router.push({pathname: '/(SignOut)/cadastro2', params: { token: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjI5LCJlbWFpbCI6ImNocnlzb3N0b21vbWF0ZXVzQGdtYWlsLmNvbSIsImlhdCI6MTc2NzcyNDg4NSwiZXhwIjoxNzY3NzI2Njg1fQ.JT-vgzSsEk5SobbvB7CMeQaqGw40jVbYvxuw_Gk4i74' }})}
+
+                  <BotaoPadrao  
+                    onPress={() => router.push('/(SignOut)/login')}
                     varianteBackgroundDark='dark-gray'
                     varianteBackgroundLight='black'
                     varianteFonte='roboto'
                     varianteTextColor='white'
                     >
-                      Cadastro2
+                    {t('Login')}
                   </BotaoPadrao>
-
                   <BotaoPadrao 
                     onPress={() => router.push('/(SignOut)/cadastro1')}
                     varianteBackgroundDark='dark-gray'
@@ -116,15 +115,6 @@ export default function TestScreen() {
                   </BotaoPadrao>
 
 
-                  <BotaoPadrao  
-                    onPress={() => router.push('/(SignOut)/login')}
-                    varianteBackgroundDark='dark-gray'
-                    varianteBackgroundLight='black'
-                    varianteFonte='roboto'
-                    varianteTextColor='white'
-                    >
-                    {t('Login')}
-                  </BotaoPadrao>
 
 
                 <BotaoPadrao 
