@@ -96,8 +96,8 @@ import TorkLogo from '@/src/components/Cadastro/TorkLogo';
               behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
               className='flex-1'
             >
-            <View className="flex-1 px-6 pt-12">
-              <View className='h-[10%]'/>
+            <View className="flex-1 px-6 ">
+              <View className='h-[5%]'/>
               {/* Logo */}
               <TorkLogo showChevron={false}/>
 

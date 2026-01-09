@@ -14,14 +14,14 @@ export default function TorkLogo({ showChevron = true }: TorkLogoProps) {
     return (
         <>
             {showChevron && (
-                <View className="flex-row items-center justify-start mb-8 mt-4">
+                <View className="flex-row items-center justify-start mt-4">
                     <TouchableOpacity onPress={() => router.back()}>
                         <ChevronLeft size={32} color={theme === 'dark' ? '#f8fafc' : '#dc2626'} />
                     </TouchableOpacity>
                 </View>
             )}
             {/* Espaço para a Logo TORK ONE */}
-            <View className="items-center justify-center mb-8 w-full">
+            <View className="items-center justify-center mb-6 w-full">
                 {theme === 'dark' ? (
                     <Image
                         source={require('../../../assets/images/logo-tela-escura.png')}

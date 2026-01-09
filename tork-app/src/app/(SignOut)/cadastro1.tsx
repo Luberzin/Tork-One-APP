@@ -69,7 +69,7 @@ export default function Cadastro1() {
                 behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
                 className='flex-1'
             >
-            <View className='flex-1 px-6 pt-8 '>
+            <View className='flex-1 px-6'>
 
                 {/* --- HEADER  --- */}
                 <TorkLogo showChevron={true}/>
