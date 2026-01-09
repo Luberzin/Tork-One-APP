@@ -1,26 +1,24 @@
 import React from 'react';
-import { View, Text, Button, Alert } from 'react-native';
+import { View, Text, Alert, ScrollView } from 'react-native';
 import { useAppTheme } from '../hooks/useTemaTom';
 import { useIdioma } from '../hooks/useIdioma';
 import { SelectButton } from '../components/Configuracoes/SelectButton';
 import { Moon, Languages, Palette } from 'lucide-react-native';
-import InputBar from '../components/InputBar';
 import BotaoPadrao from '../components/BotaoPadrao';
 import PopUp from '../components/Popups/popup';
 import './../../utils/idiomas/i18n';
-import { useTranslation } from 'react-i18next'
+import { useTranslation } from 'react-i18next';
 import Header from '../components/Header';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import SideBar from '../components/SideBar';
-import { Link, router } from 'expo-router';
-import { ScrollView } from 'react-native-gesture-handler';
+import { router } from 'expo-router';
 import { useFavoritos } from '../context/favoritosContext';
 
 export default function TestScreen() {
   const { toggleTheme, theme } = useAppTheme();
   const { toggleLanguage, currentLanguage } = useIdioma();
-  const [ isSidebarVisible, setSidebarVisible ] = React.useState(false);
-  const {t, i18n} = useTranslation();
+  const [isSidebarVisible, setSidebarVisible] = React.useState(false);
+  const { t } = useTranslation();
   const [isPopupVisible, setIsPopupVisible] = React.useState(false);
   const [buttonColor, setButtonColor] = React.useState<'red' | 'black'>('red');
   const { clearAllFavoritos, favoritos } = useFavoritos();
@@ -30,130 +28,137 @@ export default function TestScreen() {
     Alert.alert('Sucesso', 'Cache de favoritos limpo!');
   };
 
-  const togglePopup = () => {
-    setIsPopupVisible(!isPopupVisible);
-  };
-
-  const toggleButtonColor = () => {
-    setButtonColor(buttonColor === 'red' ? 'black' : 'red');
-  };
+  const togglePopup = () => setIsPopupVisible(!isPopupVisible);
+  const toggleButtonColor = () => setButtonColor(buttonColor === 'red' ? 'black' : 'red');
 
   return (
-    // "flex-1": Ocupa a tela toda (resolve o problema de ficar no canto)
-    // "justify-center items-center": Centraliza tudo
-    // "bg-white dark:bg-neutral-900": Muda o fundo automaticamente
-    <SafeAreaView className="flex-1 bg-white dark:bg-zinc-800 px-5">
-    
-        <Header titulo={t("Painel de Controle")} botaoEsquerda='menu' showInfoButton onMenuPress={() => setSidebarVisible(true)}/>
-        {/* Texto muda de cor automaticamente */}
-        <View className='flex-1 flex-col justify-center items-center'>  
-          <Text className="text-3xl font-bold mb-2 text-red-700 dark:text-red-600 py-5">
+    <SafeAreaView className="flex-1 bg-white dark:bg-zinc-800">
+      {/* Header fixo no topo */}
+      <Header 
+        titulo={t("Painel de Controle")} 
+        botaoEsquerda='menu' 
+        showInfoButton 
+        onMenuPress={() => setSidebarVisible(true)}
+      />
+
+      {/* ScrollView que ocupa o restante da tela */}
+      <ScrollView 
+        className="flex-1"
+        contentContainerStyle={{ flexGrow: 1, alignItems: 'center', paddingHorizontal: 20, paddingBottom: 40 }}
+        showsVerticalScrollIndicator={false}
+      >
+        
+        {/* Textos de Feedback de Tema */}
+        <View className="items-center py-8">
+          <Text className="text-3xl font-bold mb-2 text-red-700 dark:text-red-600 text-center">
             {t('Tema:')} {theme?.toUpperCase()}
           </Text>
-
-          <Text className="text-base mb-10 opacity-70 text-black dark:text-gray-300">
+          <Text className="text-base opacity-70 text-black dark:text-gray-300">
             {t('Agora usando classes do Tailwind!')}
           </Text>
+        </View>
 
-          <View className="w-[50%] gap-4">
-            
-            <SelectButton 
-              onPress={toggleLanguage}
-              icon={Languages}
-            >
+        {/* Container de Controles e Botões */}
+        <View className="w-full max-w-[400px] gap-y-4">
+          
+          {/* Seletores de Configuração */}
+            <SelectButton onPress={toggleLanguage} icon={Languages}>
               {currentLanguage?.toUpperCase() || 'PT'}
             </SelectButton>
 
-            <SelectButton 
-              onPress={toggleButtonColor}
-              icon={Palette}
-            >
+            <SelectButton onPress={toggleButtonColor} icon={Palette}>
               {buttonColor === 'red' ? 'Vermelho' : 'Preto'}
             </SelectButton>
 
-            <SelectButton 
-              onPress={toggleTheme}
-              icon={Moon}
-            >
+            <SelectButton onPress={toggleTheme} icon={Moon}>
               {theme === 'dark' ? 'Claro' : 'Escuro'}
-            </SelectButton>  
-            <Text className="text-center font-saira-bold text-black dark:text-white">Tela de navegação</Text>
-            
-            {/*Tela de navegação */}
-            <View className='w-full h-[250px] border border-gray-300 dark:border-gray-600 rounded-lg'>
-              <ScrollView 
-                className='flex-1 w-full'
-                contentContainerStyle={{ gap: 16, paddingVertical: 8, paddingHorizontal: 8 }}
-                showsVerticalScrollIndicator={true}
-              >
+            </SelectButton>
 
-                  <BotaoPadrao  
-                    onPress={() => router.push('/(SignOut)/login')}
-                    varianteBackgroundDark='dark-gray'
-                    varianteBackgroundLight='black'
-                    varianteFonte='roboto'
-                    varianteTextColor='white'
-                    >
-                    {t('Login')}
-                  </BotaoPadrao>
-                  <BotaoPadrao 
-                    onPress={() => router.push('/(SignOut)/cadastro1')}
-                    varianteBackgroundDark='dark-gray'
-                    varianteBackgroundLight='black'
-                    varianteFonte='roboto'
-                    varianteTextColor='white'
-                    >
-                    {t('Cadastro')}
-                  </BotaoPadrao>
-                  <BotaoPadrao 
-                  onPress={() => router.push('/(SignIn)/(Configuracoes)/meu-setup')}
-                  varianteBackgroundDark='dark-gray'
-                  varianteBackgroundLight='black'
-                  varianteFonte='roboto'
-                  varianteTextColor='white'>
-                    {t('Meu Setup')}
-                  </BotaoPadrao>
+            <View className="h-[1px] bg-gray-200 dark:bg-gray-700 my-4" />
 
+            <Text className=" text-center font-saira-bold text-black dark:text-white mb-6">
+              {t('Navegação do App')}
+            </Text>
 
+            <View className='flex-1 justify-center gap-y-4 mb-8'>
 
-
-                <BotaoPadrao 
-                  onPress={handleClearCache}
-                  varianteBackgroundDark='dark-gray'
-                  varianteBackgroundLight='black'
-                  varianteFonte='roboto'
-                  varianteTextColor='white'
+            {/* Lista de Botões de Navegação (Agora todos no mesmo fluxo) */}
+            <View className='h-[20%]'>
+              <BotaoPadrao
+                onPress={() => router.push('/(SignOut)/login')}
+                varianteBackgroundDark='dark-gray'
+                varianteBackgroundLight='black'
+                varianteFonte='roboto'
+                varianteTextColor='white'
                 >
-                  Limpar Cache Favoritos ({favoritos.length})
-                </BotaoPadrao>
-              </ScrollView>
+                {t('Login')}
+              </BotaoPadrao>
+            </View>
+            <View className='h-[20%]'>
+              <BotaoPadrao
+                onPress={() => router.push('/(SignIn)/(Configuracoes)/meu-setup')}
+                varianteBackgroundDark='dark-gray'
+                varianteBackgroundLight='black'
+                varianteFonte='roboto'
+                varianteTextColor='white'
+                >
+                {t('Meu Setup')}
+              </BotaoPadrao>
             </View>
 
-            <BotaoPadrao 
-              onPress={togglePopup}
-              varianteBackgroundDark='dark-gray'
-              varianteBackgroundLight='black'
-              varianteFonte='saira-medium'
-              varianteTextColor='white'
-            >
-              {t('Abrir Login')}
-            </BotaoPadrao>
-          </View>
+            <View className='h-[20%]'>
+              <BotaoPadrao
+                onPress={handleClearCache}
+                varianteBackgroundDark='dark-gray'
+                varianteBackgroundLight='black'
+                varianteFonte='roboto'
+                varianteTextColor='white'
+                >
+                Limpar Cache Favoritos ({favoritos.length})
+              </BotaoPadrao>
+            </View>
 
-          <PopUp
-            isVisible={isPopupVisible}
-            toggleModal={togglePopup}
-            textoPrincipal={t('Este é um popup de teste!')}
-            botaoTexto={t('Fechar')}
-            onPress={togglePopup}
-            botaoDoisTexto={t('Abrir')}
-            botaoDoisVariante='black'
-          />
+            <View className='h-[20%]'>
+              <BotaoPadrao
+                onPress={togglePopup}
+                varianteBackgroundDark='dark-gray'
+                varianteBackgroundLight='black'
+                varianteFonte='saira-medium'
+                varianteTextColor='white'
+                >
+                {t('Abrir Login (Popup)')}
+              </BotaoPadrao>
+            </View>
+            <View className='h-[20%]'>
+              <BotaoPadrao
+                onPress={() => router.push('/(SignIn)/(Configuracoes)/configuracoes')}
+                varianteBackgroundDark='dark-gray'
+                varianteBackgroundLight='black'
+                varianteFonte='saira-medium'
+                varianteTextColor='white'
+                >
+                {t('Abrir Configurações')}
+              </BotaoPadrao>
+            </View>
           </View>
-          <SideBar 
-              isVisible={isSidebarVisible}
-              onClose={() => setSidebarVisible(false)}
-          />
+        </View>
+      </ScrollView>
+
+      {/* Componentes de Sobreposição (Modais/Sidebar) */}
+      <PopUp
+        isVisible={isPopupVisible}
+        toggleModal={togglePopup}
+        textoPrincipal={t('Este é um popup de teste!')}
+        botaoTexto={t('Fechar')}
+        onPress={togglePopup}
+        botaoDoisTexto={t('Abrir')}
+        botaoDoisVariante='black'
+      />
+      
+      <SideBar 
+        isVisible={isSidebarVisible}
+        onClose={() => setSidebarVisible(false)}
+      />
     </SafeAreaView>
   );
 }

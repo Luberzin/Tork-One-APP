@@ -63,7 +63,7 @@ export default function BotaoPadrao({
     <TouchableOpacity 
       onPress={onPress}
       key={theme}
-      className={`flex items-center justify-center gap-2 rounded-lg w-full h-full ${variantBorder} ${disabledStyles} ${variantBgLight} ${variantBgDark} `}
+      className={`flex items-center justify-center rounded-lg w-full h-full ${variantBorder} ${disabledStyles} ${variantBgLight} ${variantBgDark} `}
     >
       <Text 
         className={` text-xl ${variantFont} ${variantTextColor}`}

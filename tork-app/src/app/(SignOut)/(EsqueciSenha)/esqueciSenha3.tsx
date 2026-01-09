@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, Alert, StatusBar, Image } from 'react-native';
+import { View, Text, TouchableOpacity, Alert, StatusBar, Image, KeyboardAvoidingView, Platform } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Formik } from 'formik';
 import * as Yup from 'yup';
@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { useIdioma } from '@/src/hooks/useIdioma';
 import PopUp from '@/src/components/Popups/popup';
 import { SafeAreaView } from 'react-native-safe-area-context';
+import TorkLogo from '@/src/components/Cadastro/TorkLogo';
 
 // Esquema de validação
 const ValidationSchema = Yup.object().shape({
@@ -49,103 +50,90 @@ export default function EsqueciMinhaSenha3() {
     } catch(error){
         console.error(error)
     }
-  };
+};
   return (
     <>
         <StatusBar barStyle = {theme === 'dark' ? 'light-content' : 'dark-content'}/>
         <SafeAreaView 
         key={theme}
-        className = 'flex-1 bg-white dark:bg-black px-6 pt-12'>
-
-            {/* --- HEADER --- */}
-            <View className="flex-row items-center justify-between mb-8 mt-4">
-            <TouchableOpacity onPress={() => router.back()}>
-                <ChevronLeft size = {32} color={theme === 'dark' ? '#f8fafc' : '#dc2626'}/>
-            </TouchableOpacity>
-            </View>
-
-            {/* Espaço para a Logo TORK ONE */}
-             <View className="items-center justify-center mb-8 w-full">
-                {theme === 'dark' ? (
-                    <Image
-                        source={require('../../../assets/images/logo-tela-escura.png')}
-                        style={{ width: '100%', height: 90, resizeMode: 'contain' }}
-                        
-                    />
-                ) : (
-                    <Image
-                        source={require('../../../assets/images/logo-tela-clara.png')}
-                        style={{ width: '100%', height: 90, resizeMode: 'contain' }}
-                    />
-                )}
-            </View>
-
-            {/* --- TÍTULO --- */}
-            <Text className="text-tork-red text-3xl font-saira-bold mb-6 px-4">
-            {t('Esqueci a Senha')}
-            </Text>
-
-            {/* --- FORMULÁRIO (FORMIK) --- */}
-            <Formik
-            initialValues={{ senha:'', confirmarSenha:'' }}
-            validationSchema={ValidationSchema}
-            onSubmit={handleContinuar}
+        className = 'flex-1 bg-white dark:bg-black'>
+            <KeyboardAvoidingView
+                behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+                className='flex-1'
             >
-            {({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => (
-                <View className = 'flex-1 px-4'>
-                    <InputBar
-                        label={t("Senha nova")}
-                        placeholder={t("Digite sua senha nova")}
-                        value={values.senha}
-                        onChangeText={handleChange('senha')}
-                        onBlur={handleBlur('senha')} // Corrigido de 'nome' para 'senha'
-                        error={errors.senha}
-                        touched={touched.senha}
-                        secureTextEntry // Esconde a senha
-                        autoCapitalize="none"
-                        //função de referência para o proximo componente
-                        ref={senhaRef}
-                        returnKeyType='next'
-                        onSubmitEditing={() => confirmarSenhaRef.current?.focus()}
-                        submitBehavior='blurAndSubmit'
-                    />
-               
-                    <View className='mb-4'>
+            <View className='flex-1 px-6 pt-12'>
+
+                {/* --- HEADER --- */}
+               <TorkLogo showChevron={true}/>
+
+                {/* --- TÍTULO --- */}
+                <Text className="text-tork-red text-3xl font-saira-bold mb-6 px-4">
+                {t('Esqueci a Senha')}
+                </Text>
+
+                {/* --- FORMULÁRIO (FORMIK) --- */}
+                <Formik
+                initialValues={{ senha:'', confirmarSenha:'' }}
+                validationSchema={ValidationSchema}
+                onSubmit={handleContinuar}
+                >
+                {({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => (
+                    <View className = 'flex-1 px-4'>
                         <InputBar
-                            label={t("Confirme sua nova senha")}
-                            placeholder={t("Digite sua senha novamente")}
-                            value={values.confirmarSenha}
-                            onChangeText={handleChange('confirmarSenha')}
-                            onBlur={handleBlur('confirmarSenha')} // Corrigido de 'email' para 'confirmarSenha'
-                            error={errors.confirmarSenha}
-                            touched={touched.confirmarSenha}
+                            label={t("Senha nova")}
+                            placeholder={t("Digite sua senha nova")}
+                            value={values.senha}
+                            onChangeText={handleChange('senha')}
+                            onBlur={handleBlur('senha')} // Corrigido de 'nome' para 'senha'
+                            error={errors.senha}
+                            touched={touched.senha}
                             secureTextEntry // Esconde a senha
                             autoCapitalize="none"
                             //função de referência para o proximo componente
-                            ref={confirmarSenhaRef}
-                            returnKeyType='done'
-                            onSubmitEditing={() => handleSubmit()}
-                            submitBehavior='submit'
+                            ref={senhaRef}
+                            returnKeyType='next'
+                            onSubmitEditing={() => confirmarSenhaRef.current?.focus()}
+                            submitBehavior='blurAndSubmit'
                             />
+                
+                        <View className='mb-4'>
+                            <InputBar
+                                label={t("Confirme sua nova senha")}
+                                placeholder={t("Digite sua senha novamente")}
+                                value={values.confirmarSenha}
+                                onChangeText={handleChange('confirmarSenha')}
+                                onBlur={handleBlur('confirmarSenha')} // Corrigido de 'email' para 'confirmarSenha'
+                                error={errors.confirmarSenha}
+                                touched={touched.confirmarSenha}
+                                secureTextEntry // Esconde a senha
+                                autoCapitalize="none"
+                                //função de referência para o proximo componente
+                                ref={confirmarSenhaRef}
+                                returnKeyType='done'
+                                onSubmitEditing={() => handleSubmit()}
+                                submitBehavior='submit'
+                                />
+                        </View>
+
+                    <View className='flex-1 justify-end mb-14'>
+                        <View className='h-[16%]'>
+                            <BotaoPadrao
+                                onPress={() => handleSubmit()}
+                                varianteBackgroundDark='dark-gray'
+                                varianteBackgroundLight='black'
+                                varianteFonte='roboto'
+                                varianteTextColor='white'
+                                >
+                                {t('Continuar')}
+                            </BotaoPadrao>
+                        </View>
                     </View>
 
-                <View className='flex-1 justify-end mb-14'>
-                    <View className='h-[16%]'>
-                        <BotaoPadrao
-                            onPress={() => handleSubmit()}
-                            varianteBackgroundDark='dark-gray'
-                            varianteBackgroundLight='black'
-                            varianteFonte='roboto'
-                            varianteTextColor='white'
-                        >
-                            {t('Continuar')}
-                        </BotaoPadrao>
                     </View>
-                </View>
-
-                </View>
-            )}
-            </Formik>
+                )}
+                </Formik>
+            </View>
+            </KeyboardAvoidingView>
         </SafeAreaView>
         {isPopUpVisible && (
             <PopUp 

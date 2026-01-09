@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, Image, StatusBar, Alert } from 'react-native';
+import { View, Text, TouchableOpacity, Image, StatusBar, Alert, KeyboardAvoidingView, Platform } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Formik } from 'formik';
 import * as Yup from 'yup';
@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import { useIdioma } from '@/src/hooks/useIdioma';
 import PopUp from '@/src/components/Popups/popup'
 import { SafeAreaView } from 'react-native-safe-area-context';
+import TorkLogo from '@/src/components/Cadastro/TorkLogo';
 
 // Esquema de validação
 const ValidationSchema = Yup.object().shape({
@@ -62,104 +63,92 @@ export default function Cadastro1() {
         {/* Adicionado px-6 para espaçamento lateral e pt-12 para o topo */}
         <SafeAreaView 
             key={theme}
-            className='flex-1 bg-white dark:bg-black px-6 pt-12'
+            className='flex-1 bg-white dark:bg-black'
         >
-            {/* --- HEADER  --- */}
-            <View className=" flex-row items-center justify-start mb-8 mt-4">
-                <TouchableOpacity onPress={() => router.back()}>
-                    <ChevronLeft size={32} color={theme === 'dark' ? '#f8fafc' : '#dc2626'} />
-                </TouchableOpacity>
-            </View>
-
-            {/* --- LOGO --- */}
-            <View className="items-center justify-center mb-8 w-full">
-                {theme === 'dark' ? (
-                    <Image
-                        source={require('../../../assets/images/logo-tela-escura.png')}
-                        style={{ width: '100%', height: 90, resizeMode: 'contain' }}
-                        
-                    />
-                ) : (
-                    <Image
-                        source={require('../../../assets/images/logo-tela-clara.png')}
-                        style={{ width: '100%', height: 90, resizeMode: 'contain' }}
-                    />
-                )}
-            </View>
-
-            {/* --- TÍTULO --- */}
-            <Text className="text-tork-red text-3xl font-saira-bold mb-6 px-4">
-                {t('Cadastro')}
-            </Text>
-
-            {/* --- FORMULÁRIO --- */}
-            {/* flex-1 aqui é crucial para empurrar o botão para baixo */}
-            <Formik
-                initialValues={{ nome: '', email: '' }}
-                validationSchema={ValidationSchema}
-                onSubmit={handleContinuar}
+            <KeyboardAvoidingView
+                behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+                className='flex-1'
             >
-                {({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => (
-                    <View className='flex-1 px-4'>
-                
-                        {/* Campo Nome */}
-                        <View className="mb-4">
-                            <InputBar
-                                label={t("Nome completo")}
-                                placeholder={t("Digite seu nome completo")}
-                                value={values.nome}
-                                onChangeText={handleChange('nome')}
-                                onBlur={handleBlur('nome')}
-                                error={errors.nome}
-                                touched={touched.nome}
-                                autoCapitalize="words"
-                                //função de passar para o proximo componente
-                                ref={nomeRef}
-                                returnKeyType='next'
-                                onSubmitEditing={() => emailRef.current?.focus()}
-                                submitBehavior='blurAndSubmit'
-                            />
-                        </View>
+            <View className='flex-1 px-6 pt-8 '>
 
-                        {/* Campo Email */}
-                        <View className="mb-4">
-                            <InputBar
-                                label={t("Email")}
-                                placeholder={t("Digite seu email")}
-                                value={values.email}
-                                onChangeText={handleChange('email')}
-                                onBlur={handleBlur('email')}
-                                error={errors.email}
-                                touched={touched.email}
-                                keyboardType="email-address"
-                                autoCapitalize="none"
-                                //função de passar para o proximo componente
-                                ref={emailRef}
-                                returnKeyType='done'
-                                onSubmitEditing={() => handleSubmit()}
-                                submitBehavior='submit'
-                            />
-                        </View>
+                {/* --- HEADER  --- */}
+                <TorkLogo showChevron={true}/>
 
-                        {/* Botão Continuar */}
-                        {/* justify-end empurra este conteúdo para o final da View flex-1 */}
+                {/* --- TÍTULO --- */}
+                <Text className="text-tork-red text-3xl font-saira-bold mb-6 px-4">
+                    {t('Cadastro')}
+                </Text>
+
+                {/* --- FORMULÁRIO --- */}
+                {/* flex-1 aqui é crucial para empurrar o botão para baixo */}
+                <Formik
+                    initialValues={{ nome: '', email: '' }}
+                    validationSchema={ValidationSchema}
+                    onSubmit={handleContinuar}
+                >
+                    {({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => (
+                        <View className='flex-1 px-4'>
+                    
+                            {/* Campo Nome */}
                         
-                        <View className='flex-1 justify-end mb-14'>
-                            <View className='h-[16%]'>
-                                <BotaoPadrao
-                                    onPress={() => handleSubmit()}
-                                    varianteBackgroundDark='dark-gray'
-                                    varianteBackgroundLight='black'
-                                    varianteFonte='roboto'
-                                    varianteTextColor='white'
-                                >
-                                    {t('Continuar')}
-                                </BotaoPadrao>
+                                <InputBar
+                                    label={t("Nome completo")}
+                                    placeholder={t("Digite seu nome completo")}
+                                    value={values.nome}
+                                    onChangeText={handleChange('nome')}
+                                    onBlur={handleBlur('nome')}
+                                    error={errors.nome}
+                                    touched={touched.nome}
+                                    autoCapitalize="words"
+                                    //função de passar para o proximo componente
+                                    ref={nomeRef}
+                                    returnKeyType='next'
+                                    onSubmitEditing={() => emailRef.current?.focus()}
+                                    submitBehavior='blurAndSubmit'
+                                    />
+                            
+
+                            {/* Campo Email */}
+                            <View className="mb-4">
+                                <InputBar
+                                    label={t("Email")}
+                                    placeholder={t("Digite seu email")}
+                                    value={values.email}
+                                    onChangeText={handleChange('email')}
+                                    onBlur={handleBlur('email')}
+                                    error={errors.email}
+                                    touched={touched.email}
+                                    keyboardType="email-address"
+                                    autoCapitalize="none"
+                                    //função de passar para o proximo componente
+                                    ref={emailRef}
+                                    returnKeyType='done'
+                                    onSubmitEditing={() => handleSubmit()}
+                                    submitBehavior='submit'
+                                />
+                            </View>
+
+                            {/* Botão Continuar */}
+                            {/* justify-end empurra este conteúdo para o final da View flex-1 */}
+                            
+                            <View className='flex-1 justify-end mb-14'>
+                                <View className='h-[20%]'>
+                                    <BotaoPadrao
+                                        onPress={() => handleSubmit()}
+                                        varianteBackgroundDark='dark-gray'
+                                        varianteBackgroundLight='black'
+                                        varianteFonte='roboto'
+                                        varianteTextColor='white'
+                                        >
+                                        {t('Continuar')}
+                                    </BotaoPadrao>
+                                </View>
                             </View>
                         </View>
-                    </View>
-                )}
-            </Formik>
+                    )}
+                </Formik>
+            </View>
+            </KeyboardAvoidingView>
         </SafeAreaView>
 
         {isPopUpVisible && (

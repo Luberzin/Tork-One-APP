@@ -1,5 +1,5 @@
   import React from 'react';
-  import { View, Text, TouchableOpacity, StatusBar, Alert, Image } from 'react-native';
+  import { View, Text, TouchableOpacity, StatusBar, Alert, Image, KeyboardAvoidingView, Platform } from 'react-native';
   import { SafeAreaView } from 'react-native-safe-area-context';
   import { useRouter } from 'expo-router';
   import { Formik } from 'formik';
@@ -15,6 +15,7 @@
   import { useTranslation } from 'react-i18next';
   import { useIdioma } from '@/src/hooks/useIdioma';
   import * as WebBrowser from 'expo-web-browser';
+import TorkLogo from '@/src/components/Cadastro/TorkLogo';
 
   // Esquema de validação para Login
   const LoginSchema = Yup.object().shape({
@@ -90,23 +91,15 @@
           <StatusBar barStyle={theme === 'dark' ? 'light-content' : 'dark-content'}/>
           <SafeAreaView
           key={theme}
-          className='flex-1 bg-white dark:bg-black px-6 pt-12'>
+          className='flex-1 bg-white dark:bg-black'>
+            <KeyboardAvoidingView
+              behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+              className='flex-1'
+            >
+            <View className="flex-1 px-6 pt-12">
               <View className='h-[10%]'/>
               {/* Logo */}
-              <View className="items-center justify-center mb-8 w-full">
-                {theme === 'dark' ? (
-                    <Image
-                        source={require('../../../assets/images/logo-tela-escura.png')}
-                        style={{ width: '100%', height: 90, resizeMode: 'contain' }}
-                        
-                    />
-                ) : (
-                    <Image
-                        source={require('../../../assets/images/logo-tela-clara.png')}
-                        style={{ width: '100%', height: 90, resizeMode: 'contain' }}
-                    />
-                )}
-              </View>
+              <TorkLogo showChevron={false}/>
 
               {/* --- TÍTULO --- */}
               <Text className="text-tork-red text-3xl font-saira-bold mb-6 ml-6">
@@ -160,7 +153,7 @@
 
                       />
                       {/* Link Esqueci a senha */}
-                      <TouchableOpacity className="self-end" onPress={() => router.push('/(SignOut)/(EsqueciSenha)/esqueciSenha1')}>
+                      <TouchableOpacity className="self-end -mt-2" onPress={() => router.push('/(SignOut)/(EsqueciSenha)/esqueciSenha1')}>
                           <Text className="text-tork-red font-medium">{t('Esqueci a Senha')}</Text>
                       </TouchableOpacity>
                     
@@ -240,7 +233,8 @@
                   </View>
               )}
               </Formik>
-
+            </View>
+            </KeyboardAvoidingView>
           </SafeAreaView>
       </>
     );
