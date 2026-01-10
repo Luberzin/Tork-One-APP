@@ -32,7 +32,7 @@ export default function TestScreen() {
   const toggleButtonColor = () => setButtonColor(buttonColor === 'red' ? 'black' : 'red');
 
   return (
-    <SafeAreaView className="flex-1 bg-white dark:bg-zinc-800">
+    <SafeAreaView className="flex-1 bg-white dark:bg-black">
       {/* Header fixo no topo */}
       <Header 
         titulo={t("Painel de Controle")} 

@@ -39,7 +39,7 @@ export default function PopUp({
         backdropOpacity={0.5}
         key={theme}
       >
-        <View className="bg-white dark:bg-tork-dark-gray rounded-[10px] py-6 px-4 items-center gap-y-4 justify-center w-[80%] max-w-[450px] self-center min-h-[20%]">
+        <View className="bg-white dark:bg-tork-dark-gray rounded-[10px] px-4 items-center gap-y-4 justify-center w-[80%] max-w-[450px] self-center min-h-[20%]">
           <View className="flex flex-col justify-center items-center w-full">
             <Text className="font-saira-semibold text-2xl text-black dark:text-white font-semibold text-center ">
               {textoPrincipal}
