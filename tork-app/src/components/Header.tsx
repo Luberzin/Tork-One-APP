@@ -5,6 +5,7 @@ import { router } from "expo-router";
 import { useAuth } from "../context/authContext";
 import { Info } from "lucide-react-native";
 import { useColorScheme } from "nativewind";
+import { useAppTheme } from "../hooks/useTemaTom";
 
 type botaoEsquerdaType = "back" | "menu" | "logout" | "none";
 
@@ -72,9 +73,9 @@ export default function Header({
             </TouchableOpacity>
         );
     };
-
+    const {theme} = useAppTheme();
     return (
-        <View className="w-full bg-white dark:bg-tork-bg-gray flex-row items-start justify-between mb-7 px-5 p-5">
+        <View className="w-full bg-white dark:bg-tork-bg-dark flex-row items-start justify-between px-5 p-4 " >
             {renderbotaoEsquerda()}
             
             {titulo ? (
