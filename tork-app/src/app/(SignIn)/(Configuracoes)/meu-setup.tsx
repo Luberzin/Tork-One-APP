@@ -65,7 +65,7 @@ export default function MeuSetup() {
                     ))
                 )}
             </ScrollView>
-            <View className='w-full px-7 h-[125px]'>
+            <View className='w-full px-7 h-[20%]'>
                 <BotaoPadrao 
                     onPress={() => router.push('/(SignIn)/(Configuracoes)/criar-setup')}
                     variante="black"

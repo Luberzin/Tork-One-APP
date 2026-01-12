@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { View, Text, TextInput, TextInputProps, TouchableOpacity } from 'react-native';
 import { Pencil, Check } from 'lucide-react-native';
+import { useColorScheme } from 'nativewind';
 
 interface InputUnderlineProps extends TextInputProps {
   error?: string;
@@ -11,11 +12,20 @@ export default function InputUnderline({ error, touched, className, onChangeText
   const hasError = touched && error;
   const [isEditing, setIsEditing] = useState(false);
   const [internalText, setInternalText] = useState('');
+  const { colorScheme } = useColorScheme();
 
   // Lógica para saber qual texto usar para calcular a largura (Controlado vs Não Controlado)
   const textValue = value !== undefined ? value : internalText;
   // O texto fantasma deve ser o valor atual OU o placeholder (se estiver vazio)
   const ghostText = textValue || rest.placeholder || '';
+  
+  // Cor do placeholder baseada no tema e estado de edição
+  const placeholderColor = isEditing 
+    ? (colorScheme === 'dark' ? '#9ca3af' : '#d1d5db')
+    : (colorScheme === 'dark' ? '#ffffff' : '#000000');
+  
+  // Cor dos ícones baseada no tema
+  const iconColor = colorScheme === 'dark' ? '#ffffff' : '#000000';
 
   const handleEditPress = () => setIsEditing(true);
   const handleDonePress = () => setIsEditing(false);
@@ -38,7 +48,7 @@ export default function InputUnderline({ error, touched, className, onChangeText
               opacity-0 o torna invisível, mas ele ocupa espaço.
           */}
           <Text 
-            className={`font-saira-bold text-3xl text-center px-1 opacity-0 ${className}`}
+            className={`font-saira-bold text-black dark:text-white text-3xl text-center px-1 opacity-0 ${className}`}
           >
             {ghostText}
           </Text>
@@ -49,7 +59,7 @@ export default function InputUnderline({ error, touched, className, onChangeText
           <TextInput
             value={textValue}
             className={`absolute top-0 bottom-0 left-0 right-0 font-saira-bold text-black text-3xl dark:text-white text-center p-0 ${className}`}
-            placeholderTextColor={isEditing ? '#d1d5db' : '#000000'}
+            placeholderTextColor={placeholderColor}
             editable={isEditing}
             onChangeText={handleTextChange}
             {...rest}
@@ -62,9 +72,9 @@ export default function InputUnderline({ error, touched, className, onChangeText
           className="ml-2"
         >
           {isEditing ? (
-            <Check size={22} color="#000000" strokeWidth={2.5} />
+            <Check size={22} color={iconColor} strokeWidth={2.5} />
           ) : (
-            <Pencil size={20} color="#000000" strokeWidth={2} />
+            <Pencil size={20} color={iconColor} strokeWidth={2} />
           )}
         </TouchableOpacity>
 

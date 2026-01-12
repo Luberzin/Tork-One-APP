@@ -145,8 +145,8 @@ export default function EditarSetup() {
     return(
         <SafeAreaView className='flex-1 bg-[#FAFAFA] dark:bg-tork-bg-gray '>
             <Header titulo={t("Editar Setup")} botaoEsquerda='back'/>
-            <View className="flex flex-1 bg-[#FAFAFA] dark:tork-bg-gray flex-col items-center justify-start">
-                <View className='flex flex-col justify-start bg-white dark:tork-md-gray m-7 px-[25px] py-[32px] rounded-2xl w-[80%]'>
+            <View className="flex flex-1 bg-[#FAFAFA] dark:bg-tork-bg-gray flex-col items-center justify-start ">
+                <View className='flex flex-col justify-start bg-white dark:bg-tork-md-gray m-7 px-[25px] py-[32px] rounded-2xl w-[90%]'>
                     <InputUnderline 
                         placeholder="Nome"
                         value={nome}

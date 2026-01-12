@@ -65,14 +65,14 @@ export default function CriarSetup() {
     return(
         <SafeAreaView className='flex-1 bg-[#FAFAFA] dark:bg-tork-bg-gray '>
             <Header titulo={t("Criar Setup")} botaoEsquerda='back'/>
-            <View className="flex flex-1 bg-[#FAFAFA] dark:tork-bg-gray flex-col items-center justify-start">
-                <View className='flex flex-col justify-start bg-white dark:tork-md-gray m-5 px-[25px] py-[32px] rounded-2xl'>
+            <View className="flex flex-1 bg-[#FAFAFA] dark:bg-tork-bg-gray flex-col items-center justify-start">
+                <View className='flex flex-col items-center justify-start bg-white dark:bg-tork-md-gray m-5 px-[25px] py-[32px] rounded-2xl w-[90%]'>
                     <InputUnderline 
                         placeholder="Nome"
                         value={nome}
                         onChangeText={setNome}
                     />
-                    <View className='flex flex-row justify-between w-full gap-20 mt-6'>
+                    <View className='flex flex-row justify-around w-full gap-20 mt-6'>
                         <NumberSelect 
                             label="Pedal Chip"
                             value={pedalChip}
