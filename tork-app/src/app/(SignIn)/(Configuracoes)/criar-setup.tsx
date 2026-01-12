@@ -1,5 +1,5 @@
-import { useIdioma } from "@/hooks/useIdioma";
-import { useAppTheme } from "@/hooks/useTemaTom";
+import { useIdioma } from "@/src/hooks/useIdioma";
+import { useAppTheme } from "@/src/hooks/useTemaTom";
 import Header from "@/src/components/Header";
 import { View, Text, Alert } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -9,8 +9,8 @@ import NumberSelect from "@/src/components/NumberSelect";
 import { useState } from "react";
 import BotaoPadrao from "@/src/components/BotaoPadrao";
 import { router } from "expo-router";
-import { useSetups } from "@/hooks/useSetups";
-import { useAuth } from "@/context/authContext";
+import { useSetups } from "@/src/hooks/useSetups";
+import { useAuth } from "@/src/context/authContext";
 
 
 export default function CriarSetup() {
@@ -89,8 +89,10 @@ export default function CriarSetup() {
             <View className='w-full px-7 h-[125px]'>
                 <BotaoPadrao 
                     onPress={handleCriarSetup}
-                    variante="black"
-                    contorno="black"
+                    varianteBackgroundDark='dark-gray'
+                    varianteBackgroundLight='black'
+                    varianteFonte='saira-medium'
+                    varianteTextColor='white'
                     disabled={isCreating}
                 >
                     {isCreating ? t('Criando...') : t('Criar Setup')}

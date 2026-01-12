@@ -3,6 +3,7 @@ import { View, Text } from 'react-native';
 import Modal from 'react-native-modal';
 import BotaoPadrao from '../BotaoPadrao';
 import { useColorScheme } from 'nativewind';
+import { useAppTheme } from '@/src/hooks/useTemaTom';
 
 
 interface PopUpProps {
@@ -27,11 +28,8 @@ export default function PopUp({
     botaoDoisTexto,
     onPress,
     onPressDois,
-    botaoVariante = 'red', // Valor padrão é vermelho
-    botaoDoisVariante = 'red'
 }: PopUpProps) {
-    const { colorScheme } = useColorScheme();
-
+    const { theme } = useAppTheme();
     return (
       <Modal
         isVisible={isVisible}
@@ -39,37 +37,40 @@ export default function PopUp({
         animationIn="pulse"
         animationOut="pulse"
         backdropOpacity={0.5}
+        key={theme}
       >
-        <View className="bg-white dark:bg-tork-bg-gray rounded-[10px] p-8 items-center justify-center w-[90%] max-w-[500px] self-center">
+        <View className="bg-white dark:bg-tork-dark-gray rounded-[10px] py-6 px-4 items-center gap-y-4 justify-center w-[80%] max-w-[450px] self-center min-h-[20%]">
           <View className="flex flex-col justify-center items-center w-full">
-            <Text className="font-saira-bold text-2xl text-black dark:text-white font-semibold text-center mt-[10px]">
+            <Text className="font-saira-semibold text-2xl text-black dark:text-white font-semibold text-center ">
               {textoPrincipal}
             </Text>
           </View>
-          <View className="flex-1 w-full flex-col">
-            <BotaoPadrao 
-              onPress={onPress}
-              variante={botaoVariante}
-              className='mt-6 w-full'
-              textClassName='font-saira-stencil'
-            >
-              {botaoTexto}
-            </BotaoPadrao>
-
-            {botaoDoisTexto ? (
+          <View className={botaoDoisTexto ? "w-[75%] h-[30%] gap-y-4 flex-col mb-3" : "w-[75%] h-[20%] flex-col"}>
+            <View className={botaoDoisTexto ? "h-[50%] w-full" : "h-[100%] w-full"}>
               <BotaoPadrao 
-              onPress={onPressDois}
-              variante={botaoDoisVariante}
-              className='mt-2 w-full'
-              textClassName='font-saira-stencil'
-            >
-              {botaoDoisTexto}
-            </BotaoPadrao>
-            ) : (
-              <View style={{ flex: 1 }} />
+                onPress={onPress}
+                varianteBackgroundLight='black'
+                varianteFonte='saira-stencil'
+                varianteTextColor='white'
+                border='red'
+              >
+                {botaoTexto}
+              </BotaoPadrao>
+            </View>
+
+            {botaoDoisTexto && (
+              <View className="h-[50%] w-full">
+                <BotaoPadrao 
+                  onPress={onPressDois}
+                  varianteBackgroundDark='red'
+                  varianteBackgroundLight='red'
+                  varianteFonte='saira-stencil'
+                  varianteTextColor='white'
+                >
+                  {botaoDoisTexto}
+                </BotaoPadrao>
+              </View>
             )}
-          </View>
-          <View className="flex flex-col w-full px-[2vw] justify-between mt-[30px] gap-[15px]">
           </View>
         </View>
       </Modal>

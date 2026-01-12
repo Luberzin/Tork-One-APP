@@ -2,7 +2,7 @@ import { TouchableOpacity, View, Text } from "react-native";
 import Entypo from '@expo/vector-icons/Entypo';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from "expo-router";
-import { useAuth } from "../../context/authContext";
+import { useAuth } from "../context/authContext";
 import { Info } from "lucide-react-native";
 import { useColorScheme } from "nativewind";
 

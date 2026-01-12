@@ -4,7 +4,7 @@ import Modal from 'react-native-modal';
 import { router } from 'expo-router';
 import { Home, Car, User, Settings, Headset } from 'lucide-react-native';
 import { useColorScheme } from 'nativewind';
-import { useAuth } from '../../context/authContext';
+import { useAuth } from '../context/authContext';
 import * as WebBrowser from 'expo-web-browser';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
@@ -49,7 +49,7 @@ export default function SideBar({ isVisible, onClose }: SideBarProps) {
     const handleLogOut = async () => {
         try {
             onClose(); // Fecha a sidebar primeiro
-            await signOut(); // Faz o logout
+            await signOut(); // Faz o logoutbpa
             router.replace('/'); // Redireciona para a tela inicial
         } catch (error) {
             console.error('Erro ao fazer logout:', error);
@@ -81,13 +81,13 @@ export default function SideBar({ isVisible, onClose }: SideBarProps) {
                     <View className="items-center mb-8 mt-4">
                         {colorScheme === 'dark' ? (
                             <Image
-                                source={require('./../../assets/images/TorkLogoBlack.png')}
+                                source={require('./../../assets/images/logo-tela-escura.png')}
                                 style={{ width: 150, height: 60 }}
                                 
                             />
                         ) : (
                             <Image
-                                source={require('./../../assets/images/TorkLogo.png')}
+                                source={require('./../../assets/images/logo-tela-clara.png')}
                                 style={{ width: 150, height: 60 }}
                                 resizeMode="contain"
                             />
@@ -136,7 +136,7 @@ export default function SideBar({ isVisible, onClose }: SideBarProps) {
                                     className="active:opacity-60"
                                 >
                                     <Image
-                                        source={require('./../../assets/images/insta.png')}
+                                        source={require('./../../assets/images/instagram.png')}
                                         style={{ width: 32, height: 32 }}
                                         resizeMode="contain"
                                     />

@@ -7,11 +7,10 @@ module.exports = {
   theme: {
     extend: {
       colors: {
-        'tork-red': '#dc2626', //red-600
-        'tork-bg-gray': '#27272a', //netrual-800
+        'tork-red': '#FF0000', //red-600 
         'tork-md-gray': '#525252', //neutral-600
-        'tork-light-gray': '#d1d5db', //gray-300fe 
-        'tork-dark-gray': '#333',
+        'tork-light-gray': '#CCCCCC', //gray-300fe 
+        'tork-dark-gray': '#333333',
         'tork-gray-tertiary': '#E3E3E3'
       },
       fontFamily: {
@@ -25,6 +24,8 @@ module.exports = {
         'saira-bold': ['SairaSemiCondensed-Bold'],
         'saira-extrabold': ['SairaSemiCondensed-ExtraBold'],
         'saira-black': ['SairaSemiCondensed-Black'],
+        'roboto-bold': ['RobotoCondensed-Bold'],
+        'roboto-medium':['RobotoCondensed-Medium']
       }
     },
   },
