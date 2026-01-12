@@ -67,16 +67,15 @@ export default function SideBar({ isVisible, onClose }: SideBarProps) {
     };
 
     return (
-        <SafeAreaView>    
-            <Modal
-                isVisible={isVisible}
-                onBackdropPress={onClose}
-                animationIn="slideInLeft"
-                animationOut="slideOutLeft"
-                backdropOpacity={0.5}
-                style={{ margin: 0, justifyContent: 'flex-start' }}
-            >
-                <View className="bg-tork-gray-tertiary dark:bg-tork-bg-gray w-[60%] h-full py-8 px-6">
+        <Modal
+            isVisible={isVisible}
+            onBackdropPress={onClose}
+            animationIn="slideInLeft"
+            animationOut="slideOutLeft"
+            backdropOpacity={0.5}
+            style={{ margin: 0, justifyContent: 'flex-start' }}
+        >
+            <SafeAreaView className="bg-tork-gray-tertiary dark:bg-tork-bg-gray w-[60%] h-full py-8 px-6">
                     {/* Logo */}
                     <View className="items-center mb-8 mt-4">
                         {colorScheme === 'dark' ? (
@@ -156,6 +155,10 @@ export default function SideBar({ isVisible, onClose }: SideBarProps) {
                                 </TouchableOpacity>
                             )}
                         </View>
+                        
+                        <Text className="font-saira text-xs text-gray-500 dark:text-gray-400 text-center">
+                            Versão 1.0.0
+                        </Text>
 
                         <TouchableOpacity
                             onPress={handleLogOut}
@@ -166,12 +169,8 @@ export default function SideBar({ isVisible, onClose }: SideBarProps) {
                             </Text>
                         </TouchableOpacity>
 
-                        <Text className="font-saira text-xs text-gray-500 dark:text-gray-400 text-center">
-                            Versão 1.0.0
-                        </Text>
                     </View>
-                </View>
-            </Modal>
-        </SafeAreaView>
+            </SafeAreaView>
+        </Modal>
     );
 }

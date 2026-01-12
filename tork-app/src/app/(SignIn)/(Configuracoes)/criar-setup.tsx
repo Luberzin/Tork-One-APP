@@ -72,7 +72,7 @@ export default function CriarSetup() {
                         value={nome}
                         onChangeText={setNome}
                     />
-                    <View className='flex flex-row justify-around w-full gap-20 mt-6'>
+                    <View className='flex flex-row justify-around w-full gap-18 mt-6'>
                         <NumberSelect 
                             label="Pedal Chip"
                             value={pedalChip}

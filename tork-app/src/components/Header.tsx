@@ -74,7 +74,7 @@ export default function Header({
     };
 
     return (
-        <View className="w-full bg-white dark:bg-tork-bg-gray flex-row items-start justify-between mb-7 px-5 p-5">
+        <View className="w-full bg-white dark:bg-tork-bg-gray flex-row items-center justify-between mb-7 px-5 py-5">
             {renderbotaoEsquerda()}
             
             {titulo ? (
