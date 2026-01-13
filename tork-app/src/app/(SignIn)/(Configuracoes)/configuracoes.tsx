@@ -1,21 +1,27 @@
 import { SelectButton } from "@/src/components/Configuracoes/SelectButton";
+import { Toggle } from "@/src/components/Configuracoes/Toggle";
 import Header from "@/src/components/Header";
 import { useIdioma } from "@/src/hooks/useIdioma";
 import { useAppTheme } from "@/src/hooks/useTemaTom";
 import { useWidget } from "@/src/hooks/useWidget";
+import { useRouter } from "expo-router";
 import { t } from "i18next";
-import { ArrowUpDown, SunMoon } from "lucide-react-native";
+import { AppWindow, ArrowUpDown, FileText, Globe, SunMoon } from "lucide-react-native"; //ArrowUpDown, SunMoon, Globe, AppWindow,FileText
+import { useState } from "react";
 import { View, Text } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function Configuracoes() {
+    const router = useRouter();
     const {theme, toggleTheme} = useAppTheme();
     const {currentLanguage, toggleLanguage} = useIdioma();
     const {currentWidget, toggleWidget} = useWidget();
 
+    const [autoStop, setAutoStop] =  useState(false);
+
     return (
         <>
-            <SafeAreaView className='flex-1 bg-white dark:bg-tork-bg-dark'>
+            <SafeAreaView className='flex-1 bg-white dark:bg-tork-bg-dark' key={theme}>
                 <Header titulo="Configurações" botaoEsquerda="menu" />
 
                 <View className='flex-1 bg-tork-bg-light dark:bg-tork-bg-dark px-6'>
@@ -31,20 +37,64 @@ export default function Configuracoes() {
                         </View>
                     </View>    
                     {/*Preferencias*/}
-                    <View className="w-full mt-8">
-                        <Text className="text-2xl font-saira-bold text-black dark:text-white mb-4">
+                    <View className=" mt-6">
+                        <Text className="text-2xl font-saira-semibold text-tork-bg-dark dark:text-white mb-2">
                             {t('Preferências')}
                         </Text>
-                        <Text className="text-base font-medium text-black dark:text-white mb-2">
+
+                        <Text className="text-lg font-saira-semibold text-tork-dark-gray dark:text-white mb-2">
                             {t('Tema')}
                         </Text>
-                        <View className='w-[60%] mb-6'>
+                        <View className='w-[60%] mb-4'>
                             <SelectButton icon={SunMoon} onPress={toggleTheme} variantFonte="Inter" >
                                 {theme === 'light' ? t('Claro') : t('Escuro')}
                             </SelectButton>  
                         </View>
-
+                        <Text className='text-lg font-saira-semibold text-tork-dark-gray dark:text-white '>
+                            {t('Idioma')}
+                        </Text>
+                        <View className='w-[60%]'>
+                            <SelectButton onPress={toggleLanguage} icon={Globe}>
+                                {currentLanguage?.toUpperCase() }
+                            </SelectButton>
+                        </View>
                     </View>
+
+                    {/*Dispositivo*/}
+                    <View className=" mt-6">
+                        <Text className='text-2xl font-saira-semibold text-tork-bg-dark dark:text-white'>
+                            {t('Dispositivo')}
+                        </Text>
+                        <Text className='text-lg font-saira-semibold text-tork-dark-gray dark:text-[#999999] mt-2'>
+                            {t('Ativar função Auto-Stop (Cruze Turbo)')}
+                        </Text>
+                        <View className='w-[20%] mt-1'>
+                            <Toggle 
+                            value={autoStop} 
+                            onValueChange={setAutoStop} 
+                            />
+                        </View>
+                        <SelectButton icon={AppWindow} onPress={() => router.push('/(SignIn)/(Configuracoes)/meu-setup')} className="mt-4 w-full py-2" varianteArrow="right" iconSize="large" >
+                            {t('Meus setups')}
+                        </SelectButton>
+                    </View>
+
+                    {/*Auxílio*/}
+                    <View className='mt-6'>
+                        <Text className='text-2xl font-saira-semibold text-tork-bg-dark dark:text-white'>
+                            {t('Auxílio')}
+                        </Text>
+                        <SelectButton icon={FileText} onPress={() => router.push('/(SignIn)/(Configuracoes)/manual')} className="mt-4 w-full py-2" varianteArrow="right" iconSize="large" >
+                            {t('Manual')}
+                        </SelectButton>
+                    </View>
+                    {/*Versão*/}
+                    <View className='flex-1 justify-end items-center '>
+                        <Text className='text-base font-saira-medium text-[#999999] '>
+                            {t('Versão')} 1.0.0
+                        </Text>
+                    </View>
+                    
                 </View>
             </SafeAreaView> 
         </>
