@@ -1,0 +1,174 @@
+import React, { useEffect, useState } from 'react';
+import Header from "@/src/components/Header";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { View, Text, Image, ActivityIndicator, ScrollView, Pressable, TouchableOpacity } from 'react-native';
+import { Ionicons } from "@expo/vector-icons";
+import { useAuth } from "@/src/context/authContext";
+import { useFavoritos } from "@/src/context/favoritosContext";
+import api from "@/services/axios";
+import { Bluetooth } from 'lucide-react-native';
+import BottomBar from '@/src/components/BottomBarHome';
+import SideBar from '@/src/components/SideBar';
+import { useTranslation } from 'react-i18next';
+
+interface Carro {
+    id: number;
+    NM_carro: string;
+    foto?: {
+        url: string;
+    };
+}
+
+export default function Home() {
+    const { user } = useAuth();
+    const { favoritos } = useFavoritos();
+    const [ carros, setCarros ] = useState<Carro[]>([]);
+    const [ loading, setLoading ] = useState(true);
+    const [ setupSelecionado, setSetupSelecionado ] = useState<number | null>(null);
+    const [ isSidebarVisible, setSidebarVisible ] = React.useState(false);
+    const [ dispositivoSelecionado, setDispositivoSelecionado ] = useState<"pedalchip" | "piggyback" | null>("pedalchip");
+
+    const { t } = useTranslation();
+
+    useEffect(() => {
+        buscarCarros();
+    }, [user]);
+
+    const buscarCarros = async () => {
+        try {
+            setLoading(true);
+            const response = await api.get('/carro');
+            // Filtrar apenas os carros do usuário logado
+            const carrosDoUsuario = response.data.filter(
+                (carro: any) => carro.id_usuario === user?.id
+            );
+            setCarros(carrosDoUsuario);
+        } catch (error) {
+            console.error('Erro ao buscar carros:', error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    return (
+        <SafeAreaView className="flex-1 bg-white dark:bg-tork-bg-dark">
+            <Header titulo="Painel de controle" botaoEsquerda="menu" showInfoButton/>
+            <ScrollView className="flex-1 px-4" contentContainerStyle={{ paddingBottom: 100 }}>
+                <View className="mt-6">
+                    {loading ? (
+                        <View className="items-center justify-center py-10">
+                            <ActivityIndicator size="large" color="#e70606" />
+                        </View>
+                    ) : carros.length === 0 ? (
+                        <View className="items-center justify-center py-10">
+                            <Text className="text-gray-500 dark:text-gray-400">
+                                Carro nao encontrado
+                            </Text>
+                        </View>
+                    ) : (
+                        carros.map((carro) => (
+                            <View
+                                key={carro.id}
+                                className="bg-white dark:bg-tork-bg-dark p-4 mb-4"
+                            >
+                                {/* Foto do carro em círculo */}
+                                <View className="flex-row w-full items-center">
+                                    <View className="w-20 h-20 rounded-full overflow-hidden bg-gray-200 dark:bg-gray-700 items-center justify-center mr-4">
+                                        {carro.foto?.url ? (
+                                            <Image
+                                                source={{ uri: carro.foto.url }}
+                                                style={{ width: 80, height: 80 }}
+                                                resizeMode="cover"
+                                            />
+                                        ) : (
+                                            <Ionicons name="car" size={32} color="#666" />
+                                        )}
+                                    </View>
+
+                                    {/* Nome e descrição do carro */}
+                                    <View className="flex-1 mt-3">
+                                        <Text className="text-lg font-bold dark:text-white">
+                                            {dispositivoSelecionado 
+                                                ? dispositivoSelecionado === "pedalchip" 
+                                                    ? "Pedalchip" 
+                                                    : "Piggyback"
+                                                : carro.NM_carro
+                                            }
+                                        </Text>
+                                        <Text className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                                            {dispositivoSelecionado 
+                                                ? carro.NM_carro
+                                                : "Carro cadastrado"
+                                            }
+                                        </Text>
+                                    </View>
+                                    <TouchableOpacity>
+                                        <Bluetooth
+                                            color="#FF0000"
+                                        />
+                                    </TouchableOpacity>
+                                </View>
+                            </View>
+                        ))
+                    )}
+                </View>
+
+                {/* Barra de setups favoritados */}
+                <View className="items-center mt-4">
+                    <ScrollView 
+                        horizontal 
+                        showsHorizontalScrollIndicator={false}
+                        contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}
+                    >
+                        <View className="flex-row bg-gray-100 dark:bg-tork-md-gray rounded-full p-2">
+                            {favoritos.length === 0 ? (
+                                <View className="px-6 py-3">
+                                    <Text className="text-gray-400 text-base">
+                                        Nenhum setup favoritado
+                                    </Text>
+                                </View>
+                            ) : (
+                                favoritos.map((setup) => (
+                                    <TouchableOpacity
+                                        key={setup.id}
+                                        onPress={() => setSetupSelecionado(
+                                            setupSelecionado === setup.id ? null : setup.id
+                                        )}
+                                        className={`px-6 py-3 rounded-full ${
+                                            setupSelecionado === setup.id
+                                                ? 'bg-white dark:bg-tork-bg-dark shadow-sm'
+                                                : ''
+                                        }`}
+                                    >
+                                        <Text
+                                            className={`text-base font-saira-semibold ${
+                                                setupSelecionado === setup.id
+                                                    ? 'text-tork-red'
+                                                    : 'text-gray-600 dark:text-gray-300'
+                                            }`}
+                                        >
+                                            {setup.titulo}
+                                        </Text>
+                                    </TouchableOpacity>
+                                ))
+                            )}
+                        </View>
+                    </ScrollView>
+                </View>
+            </ScrollView>
+            <BottomBar
+                active={dispositivoSelecionado}
+                onPressPedalchip={() => setDispositivoSelecionado(
+                    dispositivoSelecionado === "pedalchip" ? null : "pedalchip"
+                )}
+                onPressPiggyback={() => setDispositivoSelecionado(
+                    dispositivoSelecionado === "piggyback" ? null : "piggyback"
+                )}
+            />
+            <SideBar 
+                isVisible={isSidebarVisible}
+                onClose={() => setSidebarVisible(false)}
+            />
+        </SafeAreaView>
+    );
+}

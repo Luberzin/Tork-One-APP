@@ -140,6 +140,17 @@ export default function TestScreen() {
                 {t('Abrir Configurações')}
               </BotaoPadrao>
             </View>
+            <View className='h-[20%]'>
+              <BotaoPadrao
+                onPress={() => router.push('/(SignIn)/home')}
+                varianteBackgroundDark='dark-gray'
+                varianteBackgroundLight='black'
+                varianteFonte='saira-medium'
+                varianteTextColor='white'
+                >
+                {t('Home')}
+              </BotaoPadrao>
+            </View>
           </View>
         </View>
       </ScrollView>

@@ -26,7 +26,7 @@ export default function Header({
 }: HeaderProps) {
     const { signOut } = useAuth();
     const { colorScheme } = useColorScheme();
-    const iconColor = colorScheme === "dark" ? "#FFFFFF" : "#dc2626";
+    const iconColor = colorScheme === "dark" ? "#FFFFFF" : "#FF0000";
 
     const handlebotaoEsquerdaPress = async () => {
         switch (botaoEsquerda) {
