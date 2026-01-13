@@ -86,16 +86,18 @@ export default function CriarSetup() {
                     </View>
                 </View>
             </View>
-            <View className="flex h-[20%] flex-col justify-center align-center">
-                <View className='h-[50%] px-5 pb-6 pt-4 bg-[#FAFAFA] dark:bg-tork-bg-dark'>
+            
+            <View className='px-5 py-6 bg-[#FAFAFA] dark:bg-tork-bg-dark'>
+                <View className='h-10'>
                     <BotaoPadrao 
-                        onPress={() => router.push('/(SignIn)/(Configuracoes)/criar-setup')}
+                        onPress={handleCriarSetup}
                         varianteBackgroundDark='dark-gray'
                         varianteBackgroundLight='black'
                         varianteFonte='saira-medium'
                         varianteTextColor='white'
+                        disabled={isCreating}
                     >
-                        {t('Criar Setup')}
+                        {isCreating ? t('Criando...') : t('Criar Setup')}
                     </BotaoPadrao>
                 </View>
             </View>
