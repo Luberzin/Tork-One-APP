@@ -75,7 +75,11 @@ export default function SideBar({ isVisible, onClose }: SideBarProps) {
             backdropOpacity={0.5}
             style={{ margin: 0, justifyContent: 'flex-start' }}
         >
-            <SafeAreaView className="bg-tork-gray-tertiary dark:bg-tork-bg-gray w-[60%] h-full py-8 px-6">
+            <View 
+                className="w-[60%] h-full"
+                style={{ backgroundColor: colorScheme === 'dark' ? '#1e1e1e' : '#F5F5F5' }}
+            >
+                <SafeAreaView className="flex-1 py-8 px-6">
                     {/* Logo */}
                     <View className="items-center mb-8 mt-4">
                         {colorScheme === 'dark' ? (
@@ -94,14 +98,15 @@ export default function SideBar({ isVisible, onClose }: SideBarProps) {
                     </View>
 
                     {/* Menu Items */}
-                    <View className="flex-1">
+                    <View className="m-5">
                         {menuItems.map((item, index) => {
                             const Icon = item.icon;
                             return (
                                 <TouchableOpacity
                                     key={index}
                                     onPress={() => handleNavigation(item.route)}
-                                    className="flex-row items-center py-4 px-4 rounded-lg bg-tork-gray-tertiary dark:bg-tork-bg-gray"
+                                    className="flex-row items-center py-4 px-4 rounded-lg"
+                                    style={{ backgroundColor: colorScheme === 'dark' ? '#1e1e1e' : '#F5F5F5' }}
                                 >
                                     <Icon size={24} color={iconColor} />
                                     <Text className="font-saira-semibold text-lg text-black dark:text-white ml-4">
@@ -111,6 +116,9 @@ export default function SideBar({ isVisible, onClose }: SideBarProps) {
                             );
                         })}
                     </View>
+
+                    {/* Spacer para empurrar o footer para baixo */}
+                    <View className="flex-1" />
 
                     {/* Footer */}
                     <View>
@@ -155,22 +163,24 @@ export default function SideBar({ isVisible, onClose }: SideBarProps) {
                                 </TouchableOpacity>
                             )}
                         </View>
-                        
+
                         <Text className="font-saira text-xs text-gray-500 dark:text-gray-400 text-center">
                             Versão 1.0.0
                         </Text>
-
+                        
                         <TouchableOpacity
                             onPress={handleLogOut}
-                            className="flex-row items-center justify-center py-3 px-4 mb-3 rounded-lg bg-black dark:bg-tork-md-gray active:opacity-80"
+                            className="flex-row items-center justify-center py-3 px-4 mb-3 bg-black dark:bg-tork-md-gray active:opacity-80"
                         >
                             <Text className="font-saira-semibold text-base text-white ml-3">
                                 {t('Sair')}
                             </Text>
-                        </TouchableOpacity>
 
+                        </TouchableOpacity>
+                        
                     </View>
-            </SafeAreaView>
+                </SafeAreaView>
+            </View>
         </Modal>
     );
 }

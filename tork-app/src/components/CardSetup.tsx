@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, Pressable } from 'react-native';
+import { View, Text, TouchableOpacity, Pressable, useColorScheme } from 'react-native';
 import { Star } from 'lucide-react-native';
 import { useFavoritos } from '../context/favoritosContext';
 import { router } from 'expo-router';
@@ -15,6 +15,13 @@ interface CardSetupProps {
 export default function CardSetup({ id, titulo, pedalChip, piggyBack, onShowPopup }: CardSetupProps) {
     const { toggleFavorito, isFavorito, canAddMoreFavoritos } = useFavoritos();
     const isFav = isFavorito(id);
+    const colorScheme = useColorScheme();
+    
+    // Define as cores da estrela baseado no tema
+    const starColor = isFav 
+        ? "#FFD700" 
+        : (colorScheme === 'dark' ? "#FFFFFF" : "#333");
+    const starFill = isFav ? "#FFD700" : "transparent";
 
     const handleStarPress = (e: any) => {
         e.stopPropagation(); // Evita que o clique na estrela acione o card
@@ -46,8 +53,8 @@ export default function CardSetup({ id, titulo, pedalChip, piggyBack, onShowPopu
                 <TouchableOpacity onPress={handleStarPress}>
                     <Star 
                         size={24} 
-                        color="#FFD700" 
-                        fill={isFav ? "#FFD700" : "transparent"} 
+                        color={starColor} 
+                        fill={starFill} 
                     />
                 </TouchableOpacity>
             </View>

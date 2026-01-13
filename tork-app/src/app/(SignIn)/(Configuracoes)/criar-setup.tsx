@@ -63,10 +63,10 @@ export default function CriarSetup() {
     };
 
     return(
-        <SafeAreaView className='flex-1 bg-[#FAFAFA] dark:bg-tork-bg-gray '>
+        <SafeAreaView className='flex-1 bg-[#FAFAFA] dark:bg-tork-bg-dark '>
             <Header titulo={t("Criar Setup")} botaoEsquerda='back'/>
-            <View className="flex flex-1 bg-[#FAFAFA] dark:bg-tork-bg-gray flex-col items-center justify-start">
-                <View className='flex flex-col items-center justify-start bg-white dark:bg-tork-md-gray m-5 px-[25px] py-[32px] rounded-2xl w-[90%]'>
+            <View className="flex flex-1 bg-[#FAFAFA] dark:bg-tork-bg-dark flex-col items-center justify-start">
+                <View className='flex flex-col items-center justify-start bg-white dark:bg-tork-dark-gray m-5 px-[25px] py-[32px] rounded-2xl w-[90%]'>
                     <InputUnderline 
                         placeholder="Nome"
                         value={nome}
@@ -86,17 +86,18 @@ export default function CriarSetup() {
                     </View>
                 </View>
             </View>
-            <View className='w-full px-7 h-[125px]'>
-                <BotaoPadrao 
-                    onPress={handleCriarSetup}
-                    varianteBackgroundDark='dark-gray'
-                    varianteBackgroundLight='black'
-                    varianteFonte='saira-medium'
-                    varianteTextColor='white'
-                    disabled={isCreating}
-                >
-                    {isCreating ? t('Criando...') : t('Criar Setup')}
-                </BotaoPadrao>
+            <View className="flex h-[20%] flex-col justify-center align-center">
+                <View className='h-[50%] px-5 pb-6 pt-4 bg-[#FAFAFA] dark:bg-tork-bg-dark'>
+                    <BotaoPadrao 
+                        onPress={() => router.push('/(SignIn)/(Configuracoes)/criar-setup')}
+                        varianteBackgroundDark='dark-gray'
+                        varianteBackgroundLight='black'
+                        varianteFonte='saira-medium'
+                        varianteTextColor='white'
+                    >
+                        {t('Criar Setup')}
+                    </BotaoPadrao>
+                </View>
             </View>
         </SafeAreaView>
     )

@@ -17,7 +17,7 @@ export default function Suporte() {
   const [isSidebarVisible, setSidebarVisible] = React.useState(false);
 
   return (
-    <SafeAreaView className="flex-1 bg-gray-tertiary dark:bg-tork-bg-gray" edges={["left", "right"]}>
+    <SafeAreaView className="flex-1 bg-gray-tertiary dark:bg-tork-bg-dark" edges={["left", "right"]}>
       <SafeAreaView edges={["top"]} className="bg-white" />
 
       <Header 

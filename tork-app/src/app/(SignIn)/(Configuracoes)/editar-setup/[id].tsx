@@ -135,7 +135,7 @@ export default function EditarSetup() {
     // Mostrar loading enquanto carrega os dados
     if (loading || isLoading) {
         return (
-            <SafeAreaView className='flex-1 bg-[#FAFAFA] dark:bg-tork-bg-gray justify-center items-center'>
+            <SafeAreaView className='flex-1 bg-[#FAFAFA] dark:bg-tork-bg-dark justify-center items-center'>
                 <ActivityIndicator size="large" color="#dc2626" />
                 <Text className="text-gray-600 dark:text-gray-400 mt-4">{t('Carregando...')}</Text>
             </SafeAreaView>
@@ -143,10 +143,10 @@ export default function EditarSetup() {
     }
 
     return(
-        <SafeAreaView className='flex-1 bg-[#FAFAFA] dark:bg-tork-bg-gray '>
+        <SafeAreaView className='flex-1 bg-[#FAFAFA] dark:bg-tork-bg-dark '>
             <Header titulo={t("Editar Setup")} botaoEsquerda='back'/>
-            <View className="flex flex-1 bg-[#FAFAFA] dark:bg-tork-bg-gray flex-col items-center justify-start ">
-                <View className='flex flex-col justify-start bg-white dark:bg-tork-md-gray m-7 px-[25px] py-[32px] rounded-2xl w-[90%]'>
+            <View className="flex flex-1 bg-[#FAFAFA] dark:bg-tork-bg-dark flex-col items-center justify-start ">
+                <View className='flex flex-col justify-start bg-white dark:bg-tork-dark-gray m-7 px-[25px] py-[32px] rounded-2xl w-[90%]'>
                     <InputUnderline 
                         placeholder="Nome"
                         value={nome}
@@ -178,17 +178,18 @@ export default function EditarSetup() {
                     </Text>
                 </TouchableOpacity>
             </View>
-            <View className='w-full px-7 h-[125px]'>
-                <BotaoPadrao 
-                    onPress={handleEditarSetup}
-                    varianteBackgroundDark='dark-gray'
-                    varianteBackgroundLight='black'
-                    varianteFonte='saira-medium'
-                    varianteTextColor='white'
-                    disabled={isUpdating}
-                >
-                    {isUpdating ? t('Salvando...') : t('Salvar Alterações')}
-                </BotaoPadrao>
+            <View className="flex h-[20%] flex-col justify-center align-center">
+                <View className='h-[50%] px-5 pb-6 pt-4 bg-[#FAFAFA] dark:bg-tork-bg-dark'>
+                    <BotaoPadrao 
+                        onPress={() => router.push('/(SignIn)/(Configuracoes)/criar-setup')}
+                        varianteBackgroundDark='dark-gray'
+                        varianteBackgroundLight='black'
+                        varianteFonte='saira-medium'
+                        varianteTextColor='white'
+                    >
+                        {t('Criar Setup')}
+                    </BotaoPadrao>
+                </View>
             </View>
 
             <PopUp

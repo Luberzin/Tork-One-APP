@@ -34,7 +34,7 @@ export default function NumberSelect({
       
       <TouchableOpacity 
         onPress={() => setIsOpen(true)}
-        className="flex-row items-center justify-center bg-tork-gray-tertiary dark:bg-tork-md-gray border border-tork-gray-tertiary dark:border-black rounded-full px-3 py-1 min-w-[60px]"
+        className="flex-row items-center justify-center bg-tork-gray-tertiary dark:bg-tork-dark-gray border border-tork-gray-tertiary dark:border-black rounded-full px-3 py-1 min-w-[60px]"
       >
         <Text className="text-black dark:text-white font-bold text-2xl mx-2 mb-1">
           {value}

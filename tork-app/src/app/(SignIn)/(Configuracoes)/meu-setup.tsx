@@ -34,20 +34,20 @@ export default function MeuSetup() {
     const { setups, isLoading, isError } = useSetups();
 
     return(
-        <SafeAreaView className='flex-1 bg-[#FAFAFA] dark:bg-tork-bg-gray '>
+        <SafeAreaView className='flex-1 bg-[#FAFAFA] dark:bg-tork-bg-dark'>
             <Header titulo={t("Meu Setup")} botaoEsquerda='back'/>
             
             <ScrollView 
-                className='flex flex-1 px-5 py-8'
-                contentContainerStyle={{ gap: 16 }}
+                style={{ flex: 1 }}
+                contentContainerStyle={{ gap: 16, padding: 20, paddingTop: 32 }}
                 showsVerticalScrollIndicator={false}
             >
                 {isLoading ? (
-                    <View className='flex-1 items-center justify-center py-20'>
+                    <View className='items-center justify-center py-20'>
                         <ActivityIndicator size="large" color="#FF0000" />
                     </View>
                 ) : isError || !setups || setups.length === 0 ? (
-                    <View className='flex-1 items-center justify-center py-20'>
+                    <View className='items-center justify-center py-20'>
                         <Text className='text-gray-600 dark:text-gray-400 text-lg text-center'>
                             {t('Nenhum setup cadastrado')}
                         </Text>
@@ -65,16 +65,18 @@ export default function MeuSetup() {
                     ))
                 )}
             </ScrollView>
-            <View className='w-full px-7 h-[20%]'>
-                <BotaoPadrao 
-                    onPress={() => router.push('/(SignIn)/(Configuracoes)/criar-setup')}
-                    varianteBackgroundDark='dark-gray'
-                    varianteBackgroundLight='black'
-                    varianteFonte='saira-medium'
-                    varianteTextColor='white'
-                >
-                    {t('Criar Setup')}
-                </BotaoPadrao>
+            <View className="flex h-[20%] flex-col justify-center align-center">
+                <View className='h-[50%] px-5 pb-6 pt-4 bg-[#FAFAFA] dark:bg-tork-bg-dark'>
+                    <BotaoPadrao 
+                        onPress={() => router.push('/(SignIn)/(Configuracoes)/criar-setup')}
+                        varianteBackgroundDark='dark-gray'
+                        varianteBackgroundLight='black'
+                        varianteFonte='saira-medium'
+                        varianteTextColor='white'
+                    >
+                        {t('Criar Setup')}
+                    </BotaoPadrao>
+                </View>
             </View>
 
             <PopUp
