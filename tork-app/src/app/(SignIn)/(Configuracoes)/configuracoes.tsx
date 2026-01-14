@@ -4,11 +4,11 @@ import Header from "@/src/components/Header";
 import { useIdioma } from "@/src/hooks/useIdioma";
 import { useAppTheme } from "@/src/hooks/useTemaTom";
 import { useWidget } from "@/src/hooks/useWidget";
+import { useConfiguracoes } from "@/src/context/configuracoesContext";
 import { useRouter } from "expo-router";
 import { t } from "i18next";
 import { AppWindow, ArrowUpDown, FileText, Globe, SunMoon } from "lucide-react-native"; //ArrowUpDown, SunMoon, Globe, AppWindow,FileText
-import { useState } from "react";
-import { View, Text } from "react-native";
+import { View, Text, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 export default function Configuracoes() {
@@ -16,15 +16,14 @@ export default function Configuracoes() {
     const {theme, toggleTheme} = useAppTheme();
     const {currentLanguage, toggleLanguage} = useIdioma();
     const {currentWidget, toggleWidget} = useWidget();
-
-    const [autoStop, setAutoStop] =  useState(false);
+    const {autoStop, setAutoStop} = useConfiguracoes();
 
     return (
         <>
             <SafeAreaView className='flex-1 bg-white dark:bg-tork-bg-dark' key={theme}>
                 <Header titulo="Configurações" botaoEsquerda="menu" />
 
-                <View className='flex-1 bg-tork-bg-light dark:bg-tork-bg-dark px-6'>
+                <ScrollView className='flex-1 bg-tork-bg-light dark:bg-tork-bg-dark px-6' showsVerticalScrollIndicator={false}>
                     {/*Abrir na tela*/}
                     <View className="w-full mt-10">
                         <Text className="text-2xl font-saira-semibold text-black dark:text-white mb-4">
@@ -89,13 +88,13 @@ export default function Configuracoes() {
                         </SelectButton>
                     </View>
                     {/*Versão*/}
-                    <View className='flex-1 justify-end items-center '>
+                    <View className='flex-1 justify-end items-center py-6'>
                         <Text className='text-base font-saira-medium text-[#999999] '>
                             {t('Versão')} 1.0.0
                         </Text>
                     </View>
                     
-                </View>
+                </ScrollView>
             </SafeAreaView> 
         </>
     );

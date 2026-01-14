@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, Alert, ScrollView } from 'react-native';
 import { useAppTheme } from '../hooks/useTemaTom';
 import { useIdioma } from '../hooks/useIdioma';
+import { useWidget } from '../hooks/useWidget';
 import { SelectButton } from '../components/Configuracoes/SelectButton';
 import { Moon, Languages, Palette } from 'lucide-react-native';
 import BotaoPadrao from '../components/BotaoPadrao';
@@ -13,10 +14,13 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import SideBar from '../components/SideBar';
 import { router } from 'expo-router';
 import { useFavoritos } from '../context/favoritosContext';
+import { useConfiguracoes } from '../context/configuracoesContext';
 
 export default function TestScreen() {
   const { toggleTheme, theme } = useAppTheme();
   const { toggleLanguage, currentLanguage } = useIdioma();
+  const { currentWidget } = useWidget();
+  const { autoStop } = useConfiguracoes();
   const [isSidebarVisible, setSidebarVisible] = React.useState(false);
   const { t } = useTranslation();
   const [isPopupVisible, setIsPopupVisible] = React.useState(false);
@@ -73,6 +77,22 @@ export default function TestScreen() {
             <SelectButton onPress={toggleTheme} icon={Moon}>
               {theme === 'dark' ? 'Claro' : 'Escuro'}
             </SelectButton>
+
+            <View className="h-[1px] bg-gray-200 dark:bg-gray-700 my-4" />
+
+            {/* Exibição do Auto-Stop */}
+            <View className="bg-gray-100 dark:bg-gray-700 p-4 rounded-lg">
+              <Text className="text-center font-saira-semibold text-black dark:text-white">
+                Auto-Stop: <Text className="text-red-600 dark:text-red-400">{autoStop ? 'True' : 'False'}</Text>
+              </Text>
+            </View>
+
+            {/* Exibição do Widget Atual */}
+            <View className="bg-gray-100 dark:bg-gray-700 p-4 rounded-lg">
+              <Text className="text-center font-saira-semibold text-black dark:text-white">
+                Widget Selecionado: <Text className="text-red-600 dark:text-red-400">{currentWidget}</Text>
+              </Text>
+            </View>
 
             <View className="h-[1px] bg-gray-200 dark:bg-gray-700 my-4" />
 

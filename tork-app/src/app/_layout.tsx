@@ -7,6 +7,7 @@ import { useFonts } from "expo-font";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import AuthContextProvider from "../context/authContext";
 import { FavoritosProvider } from "../context/favoritosContext";
+import { ConfiguracoesProvider } from "../context/configuracoesContext";
 
 // Impede que a splash screen desapareça automaticamente
 SplashScreen.preventAutoHideAsync();
@@ -53,11 +54,13 @@ export default function RootLayout() {
     <QueryClientProvider client={queryClient}>
       <AuthContextProvider>
         <FavoritosProvider>
-          <GestureHandlerRootView style={{ flex: 1 }}>
-            <LanguageProvider>
-              <Stack screenOptions={{ headerShown: false }} />
-            </LanguageProvider>
-          </GestureHandlerRootView>
+          <ConfiguracoesProvider>
+            <GestureHandlerRootView style={{ flex: 1 }}>
+              <LanguageProvider>
+                <Stack screenOptions={{ headerShown: false }} />
+              </LanguageProvider>
+            </GestureHandlerRootView>
+          </ConfiguracoesProvider>
         </FavoritosProvider>
       </AuthContextProvider>
     </QueryClientProvider>
