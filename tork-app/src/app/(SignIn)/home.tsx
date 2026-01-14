@@ -10,6 +10,7 @@ import { Bluetooth } from 'lucide-react-native';
 import BottomBar from '@/src/components/BottomBarHome';
 import SideBar from '@/src/components/SideBar';
 import { useTranslation } from 'react-i18next';
+import BotaoPadrao from '@/src/components/BotaoPadrao';
 
 interface Carro {
     id: number;
@@ -27,6 +28,10 @@ export default function Home() {
     const [ setupSelecionado, setSetupSelecionado ] = useState<number | null>(null);
     const [ isSidebarVisible, setSidebarVisible ] = React.useState(false);
     const [ dispositivoSelecionado, setDispositivoSelecionado ] = useState<"pedalchip" | "piggyback" | null>("pedalchip");
+
+    // Estados para botão selecionado de cada dispositivo
+    const [ pedalchipSelecionado, setPedalchipSelecionado ] = useState<string | null>(null);
+    const [ piggybackSelecionado, setPiggybackSelecionado ] = useState<string | null>(null);
 
     const { t } = useTranslation();
 
@@ -52,7 +57,7 @@ export default function Home() {
 
     return (
         <SafeAreaView className="flex-1 bg-white dark:bg-tork-bg-dark">
-            <Header titulo="Painel de controle" botaoEsquerda="menu" showInfoButton/>
+            <Header titulo="Painel de controle" botaoEsquerda="menu" showInfoButton onMenuPress={() => setSidebarVisible(true)}/>
             <ScrollView className="flex-1 px-4" contentContainerStyle={{ paddingBottom: 100 }}>
                 <View className="mt-6">
                     {loading ? (
@@ -114,7 +119,7 @@ export default function Home() {
                 </View>
 
                 {/* Barra de setups favoritados */}
-                <View className="items-center mt-4">
+                <View className="items-center mt-4 mb-7">
                     <ScrollView 
                         horizontal 
                         showsHorizontalScrollIndicator={false}
@@ -154,6 +159,62 @@ export default function Home() {
                             )}
                         </View>
                     </ScrollView>
+                </View>
+
+                {/* Painel dos botões */}
+                <View className="items-center mt-4 mb-4">
+                    <View className="w-[95%] max-w-[400px]">
+                        {/* Botao Off */}
+                        <View className="w-full h-14 mb-5">
+                            {(() => {
+                                const isOffSelected = dispositivoSelecionado === "pedalchip" 
+                                    ? pedalchipSelecionado === null 
+                                    : piggybackSelecionado === null;
+                                return (
+                                    <BotaoPadrao 
+                                        onPress={() => {
+                                            if (dispositivoSelecionado === "pedalchip") {
+                                                setPedalchipSelecionado(null);
+                                            } else if (dispositivoSelecionado === "piggyback") {
+                                                setPiggybackSelecionado(null);
+                                            }
+                                        }}
+                                        varianteBackgroundLight={isOffSelected ? "red" : "black"} 
+                                        varianteBackgroundDark={isOffSelected ? "red" : "dark-gray"}
+                                    >
+                                        OFF
+                                    </BotaoPadrao>
+                                );
+                            })()}
+                        </View>
+
+                        {/* Grid de botões MAP - usando flexbox */}
+                        <View className="flex-row flex-wrap justify-between gap-2">
+                            {["MAP1", "MAP2", "MAP3", "MAP4", "MAP5", "MAP6"].map((map) => {
+                                const isSelected = dispositivoSelecionado === "pedalchip" 
+                                    ? pedalchipSelecionado === map 
+                                    : piggybackSelecionado === map;
+                                
+                                return (
+                                    <View key={map} className="w-[48%] h-14 mb-3">
+                                        <BotaoPadrao 
+                                            onPress={() => {
+                                                if (dispositivoSelecionado === "pedalchip") {
+                                                    setPedalchipSelecionado(map);
+                                                } else if (dispositivoSelecionado === "piggyback") {
+                                                    setPiggybackSelecionado(map);
+                                                }
+                                            }}
+                                            varianteBackgroundLight={isSelected ? "red" : "black"} 
+                                            varianteBackgroundDark={isSelected ? "red" : "dark-gray"}
+                                        >
+                                            {map}
+                                        </BotaoPadrao>
+                                    </View>
+                                );
+                            })}
+                        </View>
+                    </View>
                 </View>
             </ScrollView>
             <BottomBar

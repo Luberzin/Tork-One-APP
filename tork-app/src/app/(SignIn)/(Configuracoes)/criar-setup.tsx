@@ -1,7 +1,7 @@
 import { useIdioma } from "@/src/hooks/useIdioma";
 import { useAppTheme } from "@/src/hooks/useTemaTom";
 import Header from "@/src/components/Header";
-import { View, Text, Alert } from "react-native";
+import { View, Text } from "react-native";
 import { useTranslation } from "react-i18next";
 import { SafeAreaView } from "react-native-safe-area-context";
 import InputUnderline from "@/src/components/InputUnderline";
@@ -11,6 +11,7 @@ import BotaoPadrao from "@/src/components/BotaoPadrao";
 import { router } from "expo-router";
 import { useSetups } from "@/src/hooks/useSetups";
 import { useAuth } from "@/src/context/authContext";
+import PopUp from "@/src/components/Popups/popup";
 
 
 export default function CriarSetup() {
@@ -24,19 +25,37 @@ export default function CriarSetup() {
     const [pedalChip, setPedalChip] = useState(0);
     const [piggyback, setPiggyback] = useState(0);
 
+    // Estados para o PopUp
+    const [popupVisible, setPopupVisible] = useState(false);
+    const [popupTexto, setPopupTexto] = useState("");
+    const [popupCallback, setPopupCallback] = useState<(() => void) | null>(null);
+
+    const showPopup = (texto: string, callback?: () => void) => {
+        setPopupTexto(texto);
+        setPopupCallback(() => callback || null);
+        setPopupVisible(true);
+    };
+
+    const handleClosePopup = () => {
+        setPopupVisible(false);
+        if (popupCallback) {
+            popupCallback();
+        }
+    };
+
     const handleCriarSetup = async () => {
     
         console.log('📝 Dados:', { nome, pedalChip, piggyback, userId: user?.id });
         
         // Validação
         if (!nome.trim()) {
-            Alert.alert(t('Erro'), t('Por favor, insira um nome para o setup'));
+            showPopup(t('Por favor, insira um nome para o setup'));
             return;
         }
 
         if (!user?.id) {
             console.log('❌ Usuário não autenticado');
-            Alert.alert(t('Erro'), t('Usuário não autenticado'));
+            showPopup(t('Usuário não autenticado'));
             return;
         }
 
@@ -50,13 +69,13 @@ export default function CriarSetup() {
             });
             
             console.log('✅ Setup criado:', resultado);
-            Alert.alert(t('Sucesso'), t('Setup criado com sucesso!'));
-            router.back();
+            showPopup(t('Setup criado com sucesso!'), () => {
+                router.back();
+            });
         } catch (error: any) {
             console.log('❌ Erro ao criar setup:', error);
             console.log('📦 Response:', error?.response);
-            Alert.alert(
-                t('Erro'), 
+            showPopup(
                 error?.response?.data?.message || error?.message || t('Erro ao criar setup')
             );
         }
@@ -87,8 +106,8 @@ export default function CriarSetup() {
                 </View>
             </View>
             
-            <View className='px-5 py-6 bg-[#FAFAFA] dark:bg-tork-bg-dark'>
-                <View className='h-10'>
+            <View className='px-5 py-10 bg-[#FAFAFA] dark:bg-tork-bg-dark'>
+                <View className='h-[50px]'>
                     <BotaoPadrao 
                         onPress={handleCriarSetup}
                         varianteBackgroundDark='dark-gray'
@@ -101,6 +120,15 @@ export default function CriarSetup() {
                     </BotaoPadrao>
                 </View>
             </View>
+
+            {/* PopUp */}
+            <PopUp
+                isVisible={popupVisible}
+                toggleModal={handleClosePopup}
+                textoPrincipal={popupTexto}
+                botaoTexto="OK"
+                onPress={handleClosePopup}
+            />
         </SafeAreaView>
     )
 }
