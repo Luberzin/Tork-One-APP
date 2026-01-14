@@ -58,7 +58,6 @@ export default function Cadastro1() {
         await api.post('/auth/pre-cadastro', values); 
 
         setIsPopUpVisible(true);
-         Alert.alert("Sucesso", "Verifique seu e-mail para confirmar o cadastro.");
 
     } catch (error: any) {
         console.error(error);

@@ -2,7 +2,10 @@ import AsyncStorage from "@react-native-async-storage/async-storage";
 import axios from "axios";
 
 const api = axios.create({
-    baseURL: "http://192.168.2.16:3100",
+    //baseURL: "http://localhost:3100",
+    //baseUrl: "https://tork-one-back.onrender.com"
+    baseURL: "https://tork-one-back.onrender.com"
+
     
 });
 

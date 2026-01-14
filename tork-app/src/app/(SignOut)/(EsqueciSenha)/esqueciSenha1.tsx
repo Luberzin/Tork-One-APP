@@ -69,9 +69,13 @@ export default function EsqueciMinhaSenha1() {
         await api.post('/auth/enviar-token',  values )
 
         setIsPopUpVisible(true)
-        Alert.alert("Sucesso", "Formulário enviado com sucesso!");
     } catch(error){
         console.error(error)
+        Alert.alert(
+          t('Erro'),
+          t('Não foi possível enviar o código. Verifique o email e tente novamente.'),
+          [{ text: t('Ok') }]
+        )
     }
   };
   return (
