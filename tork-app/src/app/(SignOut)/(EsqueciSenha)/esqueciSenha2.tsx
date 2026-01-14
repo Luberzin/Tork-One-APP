@@ -65,10 +65,13 @@ export default function EsqueciMinhaSenha2() {
             pathname:'/(SignOut)/(EsqueciSenha)/esqueciSenha3',
             params:{token:values.codigo}
         })
-        Alert.alert("Sucesso", "Formulário enviado com sucesso!");
     } catch(error){
         console.error(error)
-        console.log(error)
+        Alert.alert(
+          t('Erro'),
+          t('Código inválido ou expirado. Por favor, verifique e tente novamente.'),
+          [{ text: t('Ok') }]
+        )
     }
   };
   // Função para reenviar

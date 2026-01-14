@@ -61,9 +61,13 @@ export default function EsqueciMinhaSenha3() {
     try{
         await api.patch(`/auth/recuperar-senha/${token}`, values)
         setIsPopUpVisible(true)
-        Alert.alert("Sucesso", "Formulário enviado com sucesso!");
     } catch(error){
         console.error(error)
+        Alert.alert(
+          t('Erro'),
+          t('Não foi possível alterar a senha. Tente novamente.'),
+          [{ text: t('Ok') }]
+        )
     }
 };
   return (
