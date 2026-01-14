@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity, Alert, StatusBar, Image, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, TouchableOpacity, Alert, StatusBar, Image, KeyboardAvoidingView, Platform, Keyboard, ScrollView } from 'react-native';
 import { useRouter, useLocalSearchParams } from 'expo-router'; 
 import { Formik } from 'formik';
 import * as Yup from 'yup';
@@ -35,6 +35,23 @@ export default function Cadastro2() {
   const senhaRef = React.useRef<any>(null);
   const confirmarSenhaRef = React.useRef<any>(null);
 
+  const [isKeyboardVisible, setKeyboardVisible] = useState(false);
+  
+    useEffect(() => {
+        const keyboardDidShowListener = Keyboard.addListener('keyboardDidShow', () => {
+        setKeyboardVisible(true);
+        });
+        const keyboardDidHideListener = Keyboard.addListener('keyboardDidHide', () => {
+        setKeyboardVisible(false);
+       });
+
+    return () => {
+      keyboardDidHideListener.remove();
+      keyboardDidShowListener.remove();
+    };
+  }, []);
+
+  // Verifica se o token está presente ao montar o componente  
   useEffect(() => {
     if (!token){
         Alert.alert("Erro", "Token de verificação inválido ou ausente");
@@ -71,19 +88,21 @@ export default function Cadastro2() {
 
   return (
     <>
-        <StatusBar barStyle={theme === 'dark' ? 'light-content' : 'dark-content'}/>
         <SafeAreaView 
         key={theme}
-        className='flex-1 bg-white dark:bg-tork-bg-gray'>
-            <KeyboardAvoidingView
-                behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-                className='flex-1'
+        className='flex-1 bg-white dark:bg-tork-bg-gray'
+        >
+            <ScrollView 
+                scrollEnabled={isKeyboardVisible}
+                contentContainerStyle={{ flexGrow: 1 }}
+                keyboardShouldPersistTaps='handled'
+                showsVerticalScrollIndicator={false}
             >
-            <View className='flex-1 px-6 pt-8'>
+            <View className='flex-1 px-6 '>
                 {/* --- HEADER --- */}
                 <TorkLogo showChevron={true}/>
 
-                <Text className="text-tork-red text-3xl font-saira-bold mb-2 ml-2">
+                <Text className="text-tork-red text-3xl md:text-4xl font-saira-bold mb-2 ml-2">
                 {t('Cadastro')}
                 </Text>
                 
@@ -133,7 +152,7 @@ export default function Cadastro2() {
                         </View>
 
                     <View className='flex-1 justify-end mb-14'>
-                        <View className='h-[14%]'>
+                        <View className='h-[14%] md:h-[10%]'>
                             <BotaoPadrao
                                 onPress={() => handleSubmit()}
                                 varianteBackgroundDark='dark-gray'
@@ -149,7 +168,7 @@ export default function Cadastro2() {
                 )}
                 </Formik>
             </View>
-            </KeyboardAvoidingView>
+            </ScrollView>
         </SafeAreaView>
         {isPopUpVisible && (
             <PopUp 

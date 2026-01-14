@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, Image, Alert, StatusBar, KeyboardAvoidingView, Platform } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, Text, TouchableOpacity, Image, Alert, StatusBar, KeyboardAvoidingView, Platform, ScrollView, Keyboard } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Formik } from 'formik';
 import * as Yup from 'yup';
@@ -30,6 +30,22 @@ export default function EsqueciMinhaSenha1() {
   const [data, setData] = useState({email:''})
   //referencias para os campos de entrada no Formik
   const emailRef = React.useRef<any>(null);
+  const [isKeyboardVisible, setKeyboardVisible] = useState(false);
+      
+      useEffect(() => {
+          const keyboardDidShowListener = Keyboard.addListener('keyboardDidShow', () => {
+          setKeyboardVisible(true);
+          });
+          const keyboardDidHideListener = Keyboard.addListener('keyboardDidHide', () => {
+          setKeyboardVisible(false);
+          });
+  
+          return () => {
+          keyboardDidHideListener.remove();
+          keyboardDidShowListener.remove();
+          };
+      }, []);
+
 
   const togglePopup = () => {
     setIsPopUpVisible(!isPopUpVisible);
@@ -59,22 +75,23 @@ export default function EsqueciMinhaSenha1() {
     }
   };
   return (
-    <>
-        <StatusBar barStyle = {theme === 'dark' ? 'light-content' : 'dark-content'}/>
+    <> 
         <SafeAreaView 
         key={theme}
-        className = 'flex-1 bg-white dark:bg-black'>
-            <KeyboardAvoidingView
-                behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-                className='flex-1'
+        className = 'flex-1 bg-white dark:bg-tork-bg-dark'>
+            <ScrollView 
+                scrollEnabled={isKeyboardVisible}
+                contentContainerStyle={{ flexGrow: 1 }}
+                keyboardShouldPersistTaps='handled'
+                showsVerticalScrollIndicator={false}
             >
-            <View className="flex-1 px-6 pt-8">
+            <View className="flex-1 px-6">
 
                 {/* --- HEADER --- */}
                <TorkLogo showChevron={true}/>
 
                 {/* --- TÍTULO --- */}
-                <Text className="text-tork-red text-3xl font-saira-bold mb-6 px-4">
+                <Text className="text-tork-red text-3xl md:text-4xl font-saira-bold mb-6 px-4">
                 {t('Esqueci a Senha')}
                 </Text>
 
@@ -109,7 +126,7 @@ export default function EsqueciMinhaSenha1() {
 
                     {/* Botão Continuar */}
                     <View className='flex-1 justify-end mb-14'>
-                        <View className='h-[12%]'>
+                        <View className='h-[12%] md:h-[10%]'>
                             <BotaoPadrao
                                 onPress={() => handleSubmit()}
                                 varianteBackgroundDark='dark-gray'
@@ -126,7 +143,7 @@ export default function EsqueciMinhaSenha1() {
                 )}
                 </Formik>
             </View>
-            </KeyboardAvoidingView>
+            </ScrollView>
         </SafeAreaView>
         {isPopUpVisible && (
             <PopUp 
