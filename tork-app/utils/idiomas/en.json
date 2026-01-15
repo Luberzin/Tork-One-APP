@@ -45,6 +45,9 @@
         "Meu Setup": "My Setup",
         "Nenhum setup cadastrado": "No setup registered",
         "Criar setup": "Create setup",
-        "Limite atingido! Você já possui 4 setups favoritados.": "Limit reached! You already have 4 favorite setups."
+        "Limite atingido! Você já possui 4 setups favoritados.": "Limit reached! You already have 4 favorite setups.",
+        "Email já cadastrado": "Email already registered",
+        "Por favor, faça login ou use outro email.": "This email is already registered. Please log in or use another email.",
+        "Atenção": "Attention"
     }
 }

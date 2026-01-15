@@ -1,6 +1,7 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Text, TouchableOpacity } from 'react-native';
 import { useAppTheme } from '../hooks/useTemaTom';
+import LoadingSpinner from './LoadingSpinner';
 
 interface ButtonProps {
   children: React.ReactNode;  
@@ -11,6 +12,7 @@ interface ButtonProps {
   varianteTextColor?:'red' | 'white';
   border?: 'red';
   disabled?: boolean;
+  isLoading?: boolean;
 }
 
 export default function BotaoPadrao({
@@ -22,9 +24,23 @@ export default function BotaoPadrao({
    varianteTextColor, 
    border,
    disabled = false,
+   isLoading = false,
   }: ButtonProps) {
+  const [isPressed, setIsPressed] = useState(false);
+  
   // Define estilos baseados no variant
   const { theme } = useAppTheme();
+
+  const handlePress = async () => {
+    if (onPress && !isPressed && !disabled && !isLoading) {
+      setIsPressed(true);
+      try {
+        await onPress();
+      } finally {
+        setIsPressed(false);
+      }
+    }
+  };
 
   const variantBgLight = varianteBackgroundLight === 'red'
     ? 'bg-tork-red'
@@ -37,7 +53,7 @@ export default function BotaoPadrao({
   const variantBgDark = varianteBackgroundDark === 'dark-gray'
     ? 'dark:bg-tork-dark-gray' 
     : varianteBackgroundDark === 'black'
-    ? 'dark:bg-black'
+    ? 'dark:bg-tork-bg-dark'
     : varianteBackgroundDark === 'red'
     ? 'dark:bg-tork-red'
     : ''
@@ -58,18 +74,30 @@ export default function BotaoPadrao({
     ? 'border-2 border-tork-red'
     : '';
 
-  const disabledStyles = disabled ? 'opacity-50' : '';
+  const isButtonDisabled = disabled || isPressed || isLoading;
+  const disabledStyles = isButtonDisabled ? 'opacity-50' : '';
+  
   return (
     <TouchableOpacity 
-      onPress={onPress}
+      onPress={handlePress}
+      disabled={isButtonDisabled}
+      activeOpacity={0.7}
       key={theme}
       className={`flex items-center justify-center rounded-2xl w-full h-full ${variantBorder} ${disabledStyles} ${variantBgLight} ${variantBgDark} `}
     >
-      <Text 
-        className={` text-xl  md:text-2xl ${variantFont} ${variantTextColor}`}
-      >
-        {children}
-      </Text>
+      {/* Espaço reservado para o componente de loading */}
+      {isLoading ? (
+        <LoadingSpinner 
+          size="small" 
+          color={varianteTextColor === 'red' ? '#FF0000' : '#FFFFFF'} 
+        />
+      ) : (
+        <Text 
+          className={`text-xl md:text-2xl ${variantFont} ${variantTextColor}`}
+        >
+          {children}
+        </Text>
+      )}
     </TouchableOpacity>
   );
 }

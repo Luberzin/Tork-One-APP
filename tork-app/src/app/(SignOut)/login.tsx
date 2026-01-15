@@ -42,6 +42,7 @@ export default function Login() {
 
   // --- LÓGICA PARA DETECTAR TECLADO ---
   const [isKeyboardVisible, setKeyboardVisible] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     const keyboardDidShowListener = Keyboard.addListener('keyboardDidShow', () => {
@@ -58,6 +59,9 @@ export default function Login() {
   }, []);
 
   const handleLogin = async (values: { email: string; senha: string }) => {
+    Keyboard.dismiss();
+    setIsLoading(true);
+    
     try {
       const response = await api.post('/auth/login', {
         email: values.email,
@@ -67,6 +71,8 @@ export default function Login() {
       router.replace('/');
     } catch (error: any) {
       Alert.alert('Erro', 'Falha na autenticação.');
+    } finally {
+      setIsLoading(false);
     }
   };
 
@@ -142,6 +148,7 @@ export default function Login() {
                           varianteFonte='saira-stencil'
                           varianteTextColor='red'
                           border='red'
+                          isLoading={isLoading}
                         >
                           {t('ENTRAR')}
                         </BotaoPadrao>
