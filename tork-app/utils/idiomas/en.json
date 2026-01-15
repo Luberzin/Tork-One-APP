@@ -57,6 +57,9 @@
         "Meus setups":"My setups",
         "Auxílio":"Help",
         "Manual":"Manual",
-        "Versão":"Version"
+        "Versão":"Version",
+        "Email já cadastrado": "Email already registered",
+        "Por favor, faça login ou use outro email.": "This email is already registered. Please log in or use another email.",
+        "Atenção": "Attention"
     }
 }

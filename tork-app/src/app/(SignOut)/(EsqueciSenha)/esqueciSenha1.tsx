@@ -30,8 +30,9 @@ export default function EsqueciMinhaSenha1() {
   const [data, setData] = useState({email:''})
   //referencias para os campos de entrada no Formik
   const emailRef = React.useRef<any>(null);
+
   const [isKeyboardVisible, setKeyboardVisible] = useState(false);
-      
+  const [isLoading, setIsLoading] = useState(false);  
       useEffect(() => {
           const keyboardDidShowListener = Keyboard.addListener('keyboardDidShow', () => {
           setKeyboardVisible(true);
@@ -62,7 +63,8 @@ export default function EsqueciMinhaSenha1() {
   };
 
   const handleContinuar = async (values: { email: string }) => {
-    console.log('Dados do formulário:', values)
+    Keyboard.dismiss();
+    setIsLoading(true);
     try{
         
         setData({email:values.email})
@@ -76,6 +78,8 @@ export default function EsqueciMinhaSenha1() {
           t('Não foi possível enviar o código. Verifique o email e tente novamente.'),
           [{ text: t('Ok') }]
         )
+    } finally {
+        setIsLoading(false);
     }
   };
   return (
@@ -137,6 +141,7 @@ export default function EsqueciMinhaSenha1() {
                                 varianteBackgroundLight='black'
                                 varianteFonte='roboto'
                                 varianteTextColor='white'
+                                isLoading={isLoading}
                             >
                                 {t('Continuar')}
                             </BotaoPadrao>

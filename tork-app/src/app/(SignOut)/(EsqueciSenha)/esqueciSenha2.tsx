@@ -34,7 +34,8 @@ export default function EsqueciMinhaSenha2() {
   const codigoRef = React.useRef<any>(null);
 
   const [isKeyboardVisible, setKeyboardVisible] = useState(false);
-        
+  const [isLoading, setIsLoading] = useState(false);
+
     useEffect(() => {
         const keyboardDidShowListener = Keyboard.addListener('keyboardDidShow', () => {
         setKeyboardVisible(true);
@@ -55,7 +56,8 @@ export default function EsqueciMinhaSenha2() {
 
   // Função chamada ao clicar em Continuar e se os dados estiverem válidos
   const handleContinuar = async (values: { codigo: string }) => {
-    console.log('Dados do formulário:', values)
+    Keyboard.dismiss();
+    setIsLoading(true);
     try{
         await api.post('/auth/recuperar-senha/validar-token',{
             email: email,
@@ -72,10 +74,14 @@ export default function EsqueciMinhaSenha2() {
           t('Código inválido ou expirado. Por favor, verifique e tente novamente.'),
           [{ text: t('Ok') }]
         )
+    } finally {
+        setIsLoading(false);
     }
   };
   // Função para reenviar
   const handleReenviarCodigo = async () => {
+    setIsLoading(true);
+
     try {
         await api.post('/auth/enviar-token', { email: email })
         setIsPopUpVisible(true)
@@ -83,6 +89,8 @@ export default function EsqueciMinhaSenha2() {
         console.log("Sucesso", "Código reenviado!");
     } catch (e) {
         Alert.alert("Erro", "Não foi possível reenviar.");
+    } finally {
+        setIsLoading(false);
     }
   };
 
@@ -146,6 +154,7 @@ export default function EsqueciMinhaSenha2() {
                                     varianteBackgroundLight='black'
                                     varianteFonte='roboto'
                                     varianteTextColor='white'
+                                    isLoading={isLoading}
                                     >
                                     {t('Continuar')}
                                 </BotaoPadrao>

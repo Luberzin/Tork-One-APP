@@ -35,6 +35,7 @@ export default function Cadastro1() {
   const emailRef = React.useRef<any>(null);
 
   const [isKeyboardVisible, setKeyboardVisible] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
   
     useEffect(() => {
       const keyboardDidShowListener = Keyboard.addListener('keyboardDidShow', () => {
@@ -51,18 +52,32 @@ export default function Cadastro1() {
     }, []);
 
   const handleContinuar = async (values: { nome: string; email: string }) => {
+    Keyboard.dismiss();
+    setIsLoading(true);
+
     try {
         console.log('Dados do formulário:', values);
         setEmailCadastrado(values.email);
 
         await api.post('/auth/pre-cadastro', values); 
-
         setIsPopUpVisible(true);
 
     } catch (error: any) {
         console.error(error);
         const mensagemErro = error.response?.data?.message || "Ocorreu um erro ao tentar cadastrar.";
-        Alert.alert("Atenção", mensagemErro);
+        
+        // Verifica se é erro de usuário já cadastrado
+        if (mensagemErro.includes('já cadastrado')) {
+            Alert.alert(
+                t("Email já cadastrado"), 
+                t("Por favor, faça login ou use outro email."),
+                [{ text: "OK", style: "default" }]
+            );
+        } else {
+            Alert.alert(t("Atenção"), mensagemErro);
+        }
+    } finally {
+        setIsLoading(false);
     }
   };
 
@@ -153,6 +168,7 @@ export default function Cadastro1() {
                                         varianteBackgroundLight='black'
                                         varianteFonte='roboto'
                                         varianteTextColor='white'
+                                        isLoading={isLoading}
                                         >
                                         {t('Continuar')}
                                     </BotaoPadrao>

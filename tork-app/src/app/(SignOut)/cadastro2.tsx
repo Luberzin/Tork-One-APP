@@ -36,7 +36,7 @@ export default function Cadastro2() {
   const confirmarSenhaRef = React.useRef<any>(null);
 
   const [isKeyboardVisible, setKeyboardVisible] = useState(false);
-  
+  const [isLoading, setisLoading] = useState(false);
     useEffect(() => {
         const keyboardDidShowListener = Keyboard.addListener('keyboardDidShow', () => {
         setKeyboardVisible(true);
@@ -65,7 +65,8 @@ export default function Cadastro2() {
 
   // Função chamada ao clicar em Cadastrar
   const handleSignUp = async (values: { senha: string; confirmarSenha: string }) => {
-    
+    Keyboard.dismiss();
+    setisLoading(true);
     // Verificação extra de segurança
     if (!token) return;
 
@@ -83,6 +84,8 @@ export default function Cadastro2() {
         console.error("Erro ao completar cadastro:", error);
         const msg = error.response?.data?.message || "Erro ao salvar senha.";
         Alert.alert("Erro", msg);
+    } finally {
+        setisLoading(false);
     }
   };
 
@@ -159,6 +162,7 @@ export default function Cadastro2() {
                                 varianteBackgroundLight='black'
                                 varianteFonte='roboto'
                                 varianteTextColor='white'
+                                isLoading={isLoading}
                             >
                                 {t('Continuar')}
                             </BotaoPadrao>

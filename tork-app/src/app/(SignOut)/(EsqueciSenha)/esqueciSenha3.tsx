@@ -3,7 +3,7 @@ import { View, Text, TouchableOpacity, Alert, StatusBar, Image, KeyboardAvoiding
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Formik } from 'formik';
 import * as Yup from 'yup';
-import { ChevronLeft} from 'lucide-react-native';
+import { ChevronLeft, Key} from 'lucide-react-native';
 import InputBar from '@/src/components/InputBar';
 import BotaoPadrao from '@/src/components/BotaoPadrao';
 import { useAppTheme } from '@/src/hooks/useTemaTom';
@@ -37,6 +37,7 @@ export default function EsqueciMinhaSenha3() {
   const confirmarSenhaRef = React.useRef<any>(null);
 
   const [isKeyboardVisible, setKeyboardVisible] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
     
     useEffect(() => {
         const keyboardDidShowListener = Keyboard.addListener('keyboardDidShow', () => {
@@ -57,7 +58,9 @@ export default function EsqueciMinhaSenha3() {
   };
   // Função chamada ao clicar em Continuar e se os dados estiverem válidos
   const handleContinuar = async (values: { senha: string, confirmarSenha: string }) => {
-    console.log('Dados do formulário:', values)
+    Keyboard.dismiss();
+    setIsLoading(true);
+
     try{
         await api.patch(`/auth/recuperar-senha/${token}`, values)
         setIsPopUpVisible(true)
@@ -68,6 +71,8 @@ export default function EsqueciMinhaSenha3() {
           t('Não foi possível alterar a senha. Tente novamente.'),
           [{ text: t('Ok') }]
         )
+    } finally {
+        setIsLoading(false);
     }
 };
   return (
@@ -143,6 +148,7 @@ export default function EsqueciMinhaSenha3() {
                                 varianteBackgroundLight='black'
                                 varianteFonte='roboto'
                                 varianteTextColor='white'
+                                isLoading={isLoading}
                                 >
                                 {t('Continuar')}
                             </BotaoPadrao>
