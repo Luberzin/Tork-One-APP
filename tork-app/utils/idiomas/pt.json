@@ -45,6 +45,18 @@
         "Meu Setup": "Meu Setup",
         "Nenhum setup cadastrado": "Nenhum setup cadastrado",
         "Criar setup": "Criar setup",
-        "Limite atingido! Você já possui 4 setups favoritados.": "Limite atingido! Você já possui 4 setups favoritados."
+        "Limite atingido! Você já possui 4 setups favoritados.": "Limite atingido! Você já possui 4 setups favoritados.",
+        "Abrir na tela:": "Abrir na tela:",
+        "Claro": "Claro",
+        "Escuro": "Escuro",
+        "Preferências": "Preferências",
+        "Tema":"Tema",
+        "Idioma":"Idioma",
+        "Dispositivo":"Dispositivo",
+        "Ativar função Auto-Stop (Cruze Turbo)": "Ativar função Auto-Stop (Cruze Turbo)",
+        "Meus setups":"Meus setups",
+        "Auxílio":"Auxílio",
+        "Manual":"Manual",
+        "Versão":"Versão"
     }
 }

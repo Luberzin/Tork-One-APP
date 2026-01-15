@@ -6,24 +6,28 @@ import { useAppTheme } from "@/src/hooks/useTemaTom";
 import { useWidget } from "@/src/hooks/useWidget";
 import { useConfiguracoes } from "@/src/context/configuracoesContext";
 import { useRouter } from "expo-router";
-import { t } from "i18next";
-import { AppWindow, ArrowUpDown, FileText, Globe, SunMoon } from "lucide-react-native"; //ArrowUpDown, SunMoon, Globe, AppWindow,FileText
+import { AppWindow, ArrowUpDown, FileText, Globe, Languages, SunMoon } from "lucide-react-native"; //ArrowUpDown, SunMoon, Globe, AppWindow,FileText
 import { View, Text, ScrollView } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useTranslation } from "react-i18next";
+import React from "react";
+import SideBar from "@/src/components/SideBar";
 
 export default function Configuracoes() {
     const router = useRouter();
+     const { t } = useTranslation();
     const {theme, toggleTheme} = useAppTheme();
     const {currentLanguage, toggleLanguage} = useIdioma();
     const {currentWidget, toggleWidget} = useWidget();
     const {autoStop, setAutoStop} = useConfiguracoes();
+    const [isSidebarVisible, setSidebarVisible] = React.useState(false);
 
     return (
         <>
-            <SafeAreaView className='flex-1 bg-white dark:bg-tork-bg-dark' key={theme}>
-                <Header titulo="Configurações" botaoEsquerda="menu" />
+            <SafeAreaView className='flex-1 bg-tork-bg-light dark:bg-tork-bg-dark' key={theme}>
+                <Header titulo={t("Configurações")} botaoEsquerda="menu" onMenuPress={() => setSidebarVisible(true)} />
 
-                <ScrollView className='flex-1 bg-tork-bg-light dark:bg-tork-bg-dark px-6' showsVerticalScrollIndicator={false}>
+                <ScrollView className='flex-1 bg-tork-bg-light dark:bg-tork-bg-dark px-6' showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow:1 }}>
                     {/*Abrir na tela*/}
                     <View className="w-full mt-10">
                         <Text className="text-2xl font-saira-semibold text-black dark:text-white mb-4">
@@ -53,8 +57,8 @@ export default function Configuracoes() {
                             {t('Idioma')}
                         </Text>
                         <View className='w-[60%]'>
-                            <SelectButton onPress={toggleLanguage} icon={Globe}>
-                                {currentLanguage?.toUpperCase() }
+                            <SelectButton onPress={toggleLanguage} icon={Globe} variantFonte="Inter" >
+                               {currentLanguage?.toUpperCase() || 'PT'}
                             </SelectButton>
                         </View>
                     </View>
@@ -88,13 +92,17 @@ export default function Configuracoes() {
                         </SelectButton>
                     </View>
                     {/*Versão*/}
-                    <View className='flex-1 justify-end items-center py-6'>
+                    <View className='mt-auto items-center '>
                         <Text className='text-base font-saira-medium text-[#999999] '>
                             {t('Versão')} 1.0.0
                         </Text>
                     </View>
                     
                 </ScrollView>
+                <SideBar 
+                    isVisible={isSidebarVisible}
+                    onClose={() => setSidebarVisible(false)}
+                />
             </SafeAreaView> 
         </>
     );
