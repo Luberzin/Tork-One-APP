@@ -7,6 +7,7 @@ export interface ModoConfig {
     id: string;
     titulo: string;
     icon: LucideIcon;
+    iconColor?: string; // Cor customizada para o ícone quando selecionado
 }
 
 type Props = {
@@ -29,7 +30,7 @@ export default function ModosBar({
     const isSmallScreen = width < 375;
     const iconSize = isSmallScreen ? 20 : 24;
 
-    const activeColor = "#FF0000";
+    const defaultActiveColor = "#FF0000";
     const inactiveColor = colorScheme === "dark" ? "#FFFFFF" : "#000000";
 
     const getTextSize = () => {
@@ -50,6 +51,7 @@ export default function ModosBar({
                     modos.map((modo) => {
                         const IconComponent = modo.icon;
                         const isSelected = modoSelecionado === modo.id;
+                        const activeColor = modo.iconColor || defaultActiveColor;
                         
                         return (
                             <TouchableOpacity

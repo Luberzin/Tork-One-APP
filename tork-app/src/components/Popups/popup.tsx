@@ -29,7 +29,7 @@ export default function PopUp({
     onPress,
     onPressDois,
 }: PopUpProps) {
-    const { theme } = useAppTheme();
+    const { theme = "light" } = useAppTheme();
     return (
       <Modal
         isVisible={isVisible}

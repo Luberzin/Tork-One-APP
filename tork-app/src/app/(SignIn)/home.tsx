@@ -5,13 +5,16 @@ import { View, Text, Image, ActivityIndicator, ScrollView, Pressable, TouchableO
 import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "@/src/context/authContext";
 import { useFavoritos } from "@/src/context/favoritosContext";
+import { useConfiguracoes } from "@/src/context/configuracoesContext";
 import api from "@/services/axios";
-import { Bluetooth, Zap, Flame, Settings, Trophy, Leaf, KeyRound, LockKeyholeOpen  } from 'lucide-react-native';
+import { Bluetooth, Zap, Flame, Settings, Trophy, Leaf, KeyRound, LockKeyholeOpen, Power  } from 'lucide-react-native';
 import BottomBar from '@/src/components/BottomBarHome';
 import SideBar from '@/src/components/SideBar';
 import ModosBar, { ModoConfig } from '@/src/components/ModosBar';
 import { useTranslation } from 'react-i18next';
 import BotaoPadrao from '@/src/components/BotaoPadrao';
+import PopUp from '@/src/components/Popups/popup';
+import { useAppTheme } from '@/src/hooks/useTemaTom';
 
 interface Carro {
     id: number;
@@ -23,12 +26,15 @@ interface Carro {
 
 export default function Home() {
     const { user } = useAuth();
+    const { theme = "light" } = useAppTheme();
     const { favoritos } = useFavoritos();
+    const { autoStop } = useConfiguracoes();
     const [ carros, setCarros ] = useState<Carro[]>([]);
     const [ loading, setLoading ] = useState(true);
     const [ setupSelecionado, setSetupSelecionado ] = useState<number | null>(null);
     const [ isSidebarVisible, setSidebarVisible ] = React.useState(false);
     const [ dispositivoSelecionado, setDispositivoSelecionado ] = useState<"pedalchip" | "piggyback" | null>("pedalchip");
+    const [ showBlockPopup, setShowBlockPopup ] = useState(false);
 
     // Estados para botão selecionado de cada dispositivo
     const [ pedalchipSelecionado, setPedalchipSelecionado ] = useState<string | null>(null);
@@ -41,11 +47,29 @@ export default function Home() {
 
     // Configuração dos modos disponíveis
     const modos: ModoConfig[] = [
-        { id: "eco", titulo: "Eco", icon: Leaf },
-        { id: "Valet", titulo: "Valet", icon: KeyRound },
-        { id: "Block", titulo: "Block", icon: LockKeyholeOpen },
-        
+        { id: "eco", titulo: "Eco", icon: Leaf, iconColor: "#00FF00" }, // Verde
+        { id: "Valet", titulo: "Valet", icon: KeyRound, iconColor: "#0000FF" }, // Azul
+        { id: "Block", titulo: "Block", icon: LockKeyholeOpen, iconColor: "#FF0000" }, // Vermelho
     ];
+
+    // Adicionar modo AutoStop se estiver ativo e dispositivo for pedalchip
+    if (autoStop && dispositivoSelecionado === "pedalchip") {
+        modos.push({ id: "AutoStop", titulo: "AutoStop", icon: Power, iconColor: "#FF0000" });
+    }
+
+    const handleModoPress = (modoId: string) => {
+        // Se for o modo Block, mostrar popup de confirmação
+        if (modoId === "Block") {
+            setShowBlockPopup(true);
+        } else {
+            setModoSelecionado(modoId);
+        }
+    };
+
+    const confirmarBlock = () => {
+        setModoSelecionado("Block");
+        setShowBlockPopup(false);
+    };
 
     useEffect(() => {
         buscarCarros();
@@ -68,7 +92,7 @@ export default function Home() {
     };
 
     return (
-        <SafeAreaView className="flex-1 bg-white dark:bg-tork-bg-dark">
+        <SafeAreaView key={theme} className="flex-1 bg-white dark:bg-tork-bg-dark">
             <Header titulo="Painel de controle" botaoEsquerda="menu" showInfoButton onMenuPress={() => setSidebarVisible(true)}/>
             <ScrollView className="flex-1 px-4" contentContainerStyle={{ paddingBottom: 100 }}>
                 <View className="mt-6">
@@ -233,7 +257,7 @@ export default function Home() {
                                 <ModosBar
                                     modos={modos}
                                     modoSelecionado={modoSelecionado}
-                                    onModoPress={(modoId) => setModoSelecionado(modoId)}
+                                    onModoPress={handleModoPress}
                                 />
                             </View>
                         )}
@@ -248,6 +272,17 @@ export default function Home() {
             <SideBar 
                 isVisible={isSidebarVisible}
                 onClose={() => setSidebarVisible(false)}
+            />
+            
+            {/* Popup de confirmação para Block */}
+            <PopUp
+                isVisible={showBlockPopup}
+                toggleModal={() => setShowBlockPopup(false)}
+                textoPrincipal="[Sua mensagem de aviso aqui]"
+                botaoTexto="CANCELAR"
+                botaoDoisTexto="CONFIRMAR"
+                onPress={() => setShowBlockPopup(false)}
+                onPressDois={confirmarBlock}
             />
         </SafeAreaView>
     );
