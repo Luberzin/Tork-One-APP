@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { View, Text, TouchableOpacity, Alert, StatusBar, Pressable, Image, Keyboard, Platform, KeyboardAvoidingView } from 'react-native';
 import {  useLocalSearchParams, useRouter } from 'expo-router';
 import { Formik } from 'formik';
@@ -13,6 +13,7 @@ import { useIdioma } from '@/src/hooks/useIdioma';
 import PopUp from '@/src/components/Popups/popup';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import TorkLogo from '@/src/components/Cadastro/TorkLogo';
+import { ScrollView } from 'react-native-gesture-handler';
 
 // Esquema de validação
 const ValidationSchema = Yup.object().shape({
@@ -32,13 +33,31 @@ export default function EsqueciMinhaSenha2() {
   //referencias para os campos de entrada no Formik
   const codigoRef = React.useRef<any>(null);
 
+  const [isKeyboardVisible, setKeyboardVisible] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+
+    useEffect(() => {
+        const keyboardDidShowListener = Keyboard.addListener('keyboardDidShow', () => {
+        setKeyboardVisible(true);
+        });
+        const keyboardDidHideListener = Keyboard.addListener('keyboardDidHide', () => {
+        setKeyboardVisible(false);
+        });
+
+    return () => {
+        keyboardDidHideListener.remove();
+        keyboardDidShowListener.remove();
+    };
+    }, []);
+
   const togglePopup = () => {
     setIsPopUpVisible(!isPopUpVisible);
   };
 
   // Função chamada ao clicar em Continuar e se os dados estiverem válidos
   const handleContinuar = async (values: { codigo: string }) => {
-    console.log('Dados do formulário:', values)
+    Keyboard.dismiss();
+    setIsLoading(true);
     try{
         await api.post('/auth/recuperar-senha/validar-token',{
             email: email,
@@ -48,14 +67,21 @@ export default function EsqueciMinhaSenha2() {
             pathname:'/(SignOut)/(EsqueciSenha)/esqueciSenha3',
             params:{token:values.codigo}
         })
-        Alert.alert("Sucesso", "Formulário enviado com sucesso!");
     } catch(error){
         console.error(error)
-        console.log(error)
+        Alert.alert(
+          t('Erro'),
+          t('Código inválido ou expirado. Por favor, verifique e tente novamente.'),
+          [{ text: t('Ok') }]
+        )
+    } finally {
+        setIsLoading(false);
     }
   };
   // Função para reenviar
   const handleReenviarCodigo = async () => {
+    setIsLoading(true);
+
     try {
         await api.post('/auth/enviar-token', { email: email })
         setIsPopUpVisible(true)
@@ -63,26 +89,29 @@ export default function EsqueciMinhaSenha2() {
         console.log("Sucesso", "Código reenviado!");
     } catch (e) {
         Alert.alert("Erro", "Não foi possível reenviar.");
+    } finally {
+        setIsLoading(false);
     }
   };
 
   return (
     <>
-        <StatusBar barStyle = {theme === 'dark' ? 'light-content' : 'dark-content'}/>
         <SafeAreaView 
         key={theme}
-        className = 'flex-1 bg-white dark:bg-black '>
-            <KeyboardAvoidingView
-                behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-                className='flex-1'
-            > 
-            <View className='flex-1 px-6 pt-12'>
+        className = 'flex-1 bg-white dark:bg-tork-bg-dark '>
+            <ScrollView 
+                scrollEnabled={isKeyboardVisible}
+                contentContainerStyle={{ flexGrow: 1 }}
+                keyboardShouldPersistTaps='handled'
+                showsVerticalScrollIndicator={false}
+            >
+            <View className='flex-1 px-6 '>
 
                 {/* --- HEADER --- */}
                 <TorkLogo showChevron={true}/>
 
                 {/* --- TÍTULO --- */}
-                <Text className="text-tork-red text-3xl font-saira-bold mb-6 px-4">
+                <Text className="text-tork-red text-3xl md:text-4xl font-saira-bold mb-6 px-4">
                 {t('Esqueci a Senha')}
                 </Text>
 
@@ -118,13 +147,14 @@ export default function EsqueciMinhaSenha2() {
 
                         {/* Botão Continuar */}
                         <View className='flex-1 justify-end mb-14'>
-                            <View className='h-[12%]'>
+                            <View className='h-[12%] md:h-[10%]'>
                                 <BotaoPadrao
                                     onPress={() => handleSubmit()}
                                     varianteBackgroundDark='dark-gray'
                                     varianteBackgroundLight='black'
                                     varianteFonte='roboto'
                                     varianteTextColor='white'
+                                    isLoading={isLoading}
                                     >
                                     {t('Continuar')}
                                 </BotaoPadrao>
@@ -134,7 +164,7 @@ export default function EsqueciMinhaSenha2() {
                 )}
                 </Formik>
             </View>
-            </KeyboardAvoidingView>
+            </ScrollView>
         </SafeAreaView>
         {isPopUpVisible && (
             <PopUp 

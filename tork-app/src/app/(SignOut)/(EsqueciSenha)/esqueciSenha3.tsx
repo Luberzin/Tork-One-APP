@@ -1,9 +1,9 @@
-import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, Alert, StatusBar, Image, KeyboardAvoidingView, Platform } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, Text, TouchableOpacity, Alert, StatusBar, Image, KeyboardAvoidingView, Platform, ScrollView, Keyboard } from 'react-native';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Formik } from 'formik';
 import * as Yup from 'yup';
-import { ChevronLeft} from 'lucide-react-native';
+import { ChevronLeft, Key} from 'lucide-react-native';
 import InputBar from '@/src/components/InputBar';
 import BotaoPadrao from '@/src/components/BotaoPadrao';
 import { useAppTheme } from '@/src/hooks/useTemaTom';
@@ -36,38 +36,63 @@ export default function EsqueciMinhaSenha3() {
   const senhaRef = React.useRef<any>(null);
   const confirmarSenhaRef = React.useRef<any>(null);
 
+  const [isKeyboardVisible, setKeyboardVisible] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+    
+    useEffect(() => {
+        const keyboardDidShowListener = Keyboard.addListener('keyboardDidShow', () => {
+        setKeyboardVisible(true);
+        });
+        const keyboardDidHideListener = Keyboard.addListener('keyboardDidHide', () => {
+        setKeyboardVisible(false);
+        });
+
+        return () => {
+        keyboardDidHideListener.remove();
+        keyboardDidShowListener.remove();
+        };
+    }, []);  
 
   const togglePopup = () => {
     setIsPopUpVisible(!isPopUpVisible);
   };
   // Função chamada ao clicar em Continuar e se os dados estiverem válidos
   const handleContinuar = async (values: { senha: string, confirmarSenha: string }) => {
-    console.log('Dados do formulário:', values)
+    Keyboard.dismiss();
+    setIsLoading(true);
+
     try{
         await api.patch(`/auth/recuperar-senha/${token}`, values)
         setIsPopUpVisible(true)
-        Alert.alert("Sucesso", "Formulário enviado com sucesso!");
     } catch(error){
         console.error(error)
+        Alert.alert(
+          t('Erro'),
+          t('Não foi possível alterar a senha. Tente novamente.'),
+          [{ text: t('Ok') }]
+        )
+    } finally {
+        setIsLoading(false);
     }
 };
   return (
     <>
-        <StatusBar barStyle = {theme === 'dark' ? 'light-content' : 'dark-content'}/>
         <SafeAreaView 
         key={theme}
-        className = 'flex-1 bg-white dark:bg-black'>
-            <KeyboardAvoidingView
-                behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-                className='flex-1'
+        className = 'flex-1 bg-white dark:bg-tork-dark-gray'>
+            <ScrollView 
+                scrollEnabled={isKeyboardVisible}
+                contentContainerStyle={{ flexGrow: 1 }}
+                keyboardShouldPersistTaps='handled'
+                showsVerticalScrollIndicator={false}
             >
-            <View className='flex-1 px-6 pt-12'>
+            <View className='flex-1 px-6'>
 
                 {/* --- HEADER --- */}
                <TorkLogo showChevron={true}/>
 
                 {/* --- TÍTULO --- */}
-                <Text className="text-tork-red text-3xl font-saira-bold mb-6 px-4">
+                <Text className="text-tork-red text-3xl md:text-4xl font-saira-bold mb-6 px-4">
                 {t('Esqueci a Senha')}
                 </Text>
 
@@ -116,13 +141,14 @@ export default function EsqueciMinhaSenha3() {
                         </View>
 
                     <View className='flex-1 justify-end mb-14'>
-                        <View className='h-[16%]'>
+                        <View className='h-[16%] md:h-[11%]'>
                             <BotaoPadrao
                                 onPress={() => handleSubmit()}
                                 varianteBackgroundDark='dark-gray'
                                 varianteBackgroundLight='black'
                                 varianteFonte='roboto'
                                 varianteTextColor='white'
+                                isLoading={isLoading}
                                 >
                                 {t('Continuar')}
                             </BotaoPadrao>
@@ -133,7 +159,7 @@ export default function EsqueciMinhaSenha3() {
                 )}
                 </Formik>
             </View>
-            </KeyboardAvoidingView>
+            </ScrollView>
         </SafeAreaView>
         {isPopUpVisible && (
             <PopUp 

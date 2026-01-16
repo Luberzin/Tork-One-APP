@@ -1,9 +1,8 @@
-import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, Image, StatusBar, Alert, KeyboardAvoidingView, Platform } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { View, Text, Alert, ScrollView, Keyboard } from 'react-native';
 import { useRouter } from 'expo-router';
 import { Formik } from 'formik';
 import * as Yup from 'yup';
-import { ChevronLeft } from 'lucide-react-native';
 import InputBar from '@/src/components/InputBar';
 import BotaoPadrao from '@/src/components/BotaoPadrao';
 import { useAppTheme } from '@/src/hooks/useTemaTom';
@@ -35,20 +34,50 @@ export default function Cadastro1() {
   const nomeRef = React.useRef<any>(null);
   const emailRef = React.useRef<any>(null);
 
+  const [isKeyboardVisible, setKeyboardVisible] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  
+    useEffect(() => {
+      const keyboardDidShowListener = Keyboard.addListener('keyboardDidShow', () => {
+        setKeyboardVisible(true);
+      });
+      const keyboardDidHideListener = Keyboard.addListener('keyboardDidHide', () => {
+        setKeyboardVisible(false);
+      });
+  
+      return () => {
+        keyboardDidHideListener.remove();
+        keyboardDidShowListener.remove();
+      };
+    }, []);
+
   const handleContinuar = async (values: { nome: string; email: string }) => {
+    Keyboard.dismiss();
+    setIsLoading(true);
+
     try {
         console.log('Dados do formulário:', values);
         setEmailCadastrado(values.email);
 
         await api.post('/auth/pre-cadastro', values); 
-
         setIsPopUpVisible(true);
-         Alert.alert("Sucesso", "Verifique seu e-mail para confirmar o cadastro.");
 
     } catch (error: any) {
         console.error(error);
         const mensagemErro = error.response?.data?.message || "Ocorreu um erro ao tentar cadastrar.";
-        Alert.alert("Atenção", mensagemErro);
+        
+        // Verifica se é erro de usuário já cadastrado
+        if (mensagemErro.includes('já cadastrado')) {
+            Alert.alert(
+                t("Email já cadastrado"), 
+                t("Por favor, faça login ou use outro email."),
+                [{ text: "OK", style: "default" }]
+            );
+        } else {
+            Alert.alert(t("Atenção"), mensagemErro);
+        }
+    } finally {
+        setIsLoading(false);
     }
   };
 
@@ -57,25 +86,25 @@ export default function Cadastro1() {
   };
 
   return (
-    <>
-        <StatusBar barStyle={theme === 'dark' ? 'light-content' : 'dark-content'} />
-        
+    <>  
         {/* Adicionado px-6 para espaçamento lateral e pt-12 para o topo */}
         <SafeAreaView 
             key={theme}
-            className='flex-1 bg-white dark:bg-black'
+            className='flex-1 bg-white dark:bg-tork-bg-dark'
         >
-            <KeyboardAvoidingView
-                behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
-                className='flex-1'
+            <ScrollView 
+                scrollEnabled={isKeyboardVisible}
+                contentContainerStyle={{ flexGrow: 1 }}
+                keyboardShouldPersistTaps='handled'
+                showsVerticalScrollIndicator={false}
             >
-            <View className='flex-1 px-6 pt-8 '>
+            <View className='flex-1 px-6'>
 
                 {/* --- HEADER  --- */}
                 <TorkLogo showChevron={true}/>
 
                 {/* --- TÍTULO --- */}
-                <Text className="text-tork-red text-3xl font-saira-bold mb-6 px-4">
+                <Text className="text-tork-red text-3xl md:text-4xl font-saira-bold mb-6 px-4">
                     {t('Cadastro')}
                 </Text>
 
@@ -132,13 +161,14 @@ export default function Cadastro1() {
                             {/* justify-end empurra este conteúdo para o final da View flex-1 */}
                             
                             <View className='flex-1 justify-end mb-14'>
-                                <View className='h-[20%]'>
+                                <View className='h-[18%] md:h-[11%]'>
                                     <BotaoPadrao
                                         onPress={() => handleSubmit()}
                                         varianteBackgroundDark='dark-gray'
                                         varianteBackgroundLight='black'
                                         varianteFonte='roboto'
                                         varianteTextColor='white'
+                                        isLoading={isLoading}
                                         >
                                         {t('Continuar')}
                                     </BotaoPadrao>
@@ -148,7 +178,7 @@ export default function Cadastro1() {
                     )}
                 </Formik>
             </View>
-            </KeyboardAvoidingView>
+            </ScrollView>
         </SafeAreaView>
 
         {isPopUpVisible && (

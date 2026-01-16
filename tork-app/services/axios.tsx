@@ -3,8 +3,9 @@ import axios from "axios";
 
 const api = axios.create({
     //baseURL: "http://localhost:3100",
+    //baseUrl: "https://tork-one-back.onrender.com"
     baseURL: "https://tork-one-back.onrender.com"
-    //baseURL: "https://192.168.2.175:3100"
+
     
 });
 

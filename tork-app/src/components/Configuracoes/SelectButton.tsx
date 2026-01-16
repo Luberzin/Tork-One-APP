@@ -1,6 +1,6 @@
 import React, { Children } from "react";
 import { View, Text, TouchableOpacity } from "react-native";
-import { ChevronDown } from "lucide-react-native";
+import { ChevronDown, ChevronRight } from "lucide-react-native";
 import { useAppTheme } from "@/src/hooks/useTemaTom";
 
 
@@ -10,10 +10,16 @@ interface SelectButtonProps {
   onPress: () => void;  // Ação ao clicar
   className?: string;
   variantFonte?: 'Inter' | 'Saira';
+  varianteArrow?: 'down' | 'right';
+  iconSize?: 'default' | 'large'; // Tamanho do círculo do ícone
 }
 
-export function SelectButton({ icon: Icon, className, children, variantFonte, onPress }: SelectButtonProps) {
+export function SelectButton({ icon: Icon, className, children, variantFonte, varianteArrow, iconSize = 'default', onPress }: SelectButtonProps) {
   const {theme} = useAppTheme();
+  
+  // Define o tamanho do ícone e padding baseado na variante
+  const iconDisplaySize = iconSize === 'large' ? 28 : 22;
+  const iconPadding = iconSize === 'large' ? 'p-2' : 'p-1';
   return (
     <TouchableOpacity
       activeOpacity={0.7}
@@ -23,8 +29,8 @@ export function SelectButton({ icon: Icon, className, children, variantFonte, on
     >
       <View className="flex-row items-center gap-3 rounded-full">
         {/* Ícone da esquerda */}
-        <View className='rounded-full p-1 bg-[#D9D9D9] dark:bg-tork-bg-dark'>
-          <Icon size={22} color={theme === 'dark' ? '#FFFFFF' : '#1A1A1A'} />
+        <View className={`rounded-full ${iconPadding} bg-[#D9D9D9] dark:bg-tork-bg-dark`}>
+          <Icon size={iconDisplaySize} color={theme === 'dark' ? '#FFFFFF' : '#1A1A1A'} />
         </View>
         {/* Texto da opção */}
         <Text className={`text-lg ${variantFonte === 'Saira' ? 'font-saira-medium' : 'font-medium'} text-tork-bg-dark dark:text-tork-light-gray`}>
@@ -33,7 +39,11 @@ export function SelectButton({ icon: Icon, className, children, variantFonte, on
       </View>
 
       {/* Seta para baixo */}
-      <ChevronDown size={24} color={theme === 'dark' ? '#FFFFFF' : '#1A1A1A'} />
+      {varianteArrow === 'right' ? (
+        <ChevronRight size={24} color={theme === 'dark' ? '#FFFFFF' : '#1A1A1A'} />
+      ) : (
+        <ChevronDown size={24} color={theme === 'dark' ? '#FFFFFF' : '#1A1A1A'} />
+      )}
     </TouchableOpacity>
   );
 }
