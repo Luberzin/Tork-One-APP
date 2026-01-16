@@ -6,9 +6,10 @@ import { Ionicons } from "@expo/vector-icons";
 import { useAuth } from "@/src/context/authContext";
 import { useFavoritos } from "@/src/context/favoritosContext";
 import api from "@/services/axios";
-import { Bluetooth } from 'lucide-react-native';
+import { Bluetooth, Zap, Flame, Settings, Trophy, Leaf, KeyRound, LockKeyholeOpen  } from 'lucide-react-native';
 import BottomBar from '@/src/components/BottomBarHome';
 import SideBar from '@/src/components/SideBar';
+import ModosBar, { ModoConfig } from '@/src/components/ModosBar';
 import { useTranslation } from 'react-i18next';
 import BotaoPadrao from '@/src/components/BotaoPadrao';
 
@@ -33,7 +34,18 @@ export default function Home() {
     const [ pedalchipSelecionado, setPedalchipSelecionado ] = useState<string | null>(null);
     const [ piggybackSelecionado, setPiggybackSelecionado ] = useState<string | null>(null);
 
+    // Estado para modo selecionado
+    const [ modoSelecionado, setModoSelecionado ] = useState<string | null>("eco");
+
     const { t } = useTranslation();
+
+    // Configuração dos modos disponíveis
+    const modos: ModoConfig[] = [
+        { id: "eco", titulo: "Eco", icon: Leaf },
+        { id: "Valet", titulo: "Valet", icon: KeyRound },
+        { id: "Block", titulo: "Block", icon: LockKeyholeOpen },
+        
+    ];
 
     useEffect(() => {
         buscarCarros();
@@ -78,7 +90,7 @@ export default function Home() {
                             >
                                 {/* Foto do carro em círculo */}
                                 <View className="flex-row w-full items-center">
-                                    <View className="w-20 h-20 rounded-full overflow-hidden bg-gray-200 dark:bg-gray-700 items-center justify-center mr-4">
+                                    <View className="w-20 h-20 rounded-full overflow-hidden border border-red-600 bg-gray-200 dark:bg-gray-700 items-center justify-center mr-4">
                                         {carro.foto?.url ? (
                                             <Image
                                                 source={{ uri: carro.foto.url }}
@@ -125,7 +137,7 @@ export default function Home() {
                         showsHorizontalScrollIndicator={false}
                         contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}
                     >
-                        <View className="flex-row bg-gray-100 dark:bg-tork-md-gray rounded-full p-2">
+                        <View className="flex-row bg-gray-100 dark:bg-tork-dark-gray rounded-full p-2">
                             {favoritos.length === 0 ? (
                                 <View className="px-6 py-3">
                                     <Text className="text-gray-400 text-base">
@@ -214,17 +226,24 @@ export default function Home() {
                                 );
                             })}
                         </View>
+
+                        {/* Interface de modos (Para pedalchip) */}
+                        {dispositivoSelecionado === "pedalchip" && (
+                            <View className="mt-6 w-full">
+                                <ModosBar
+                                    modos={modos}
+                                    modoSelecionado={modoSelecionado}
+                                    onModoPress={(modoId) => setModoSelecionado(modoId)}
+                                />
+                            </View>
+                        )}
                     </View>
                 </View>
             </ScrollView>
             <BottomBar
                 active={dispositivoSelecionado}
-                onPressPedalchip={() => setDispositivoSelecionado(
-                    dispositivoSelecionado === "pedalchip" ? null : "pedalchip"
-                )}
-                onPressPiggyback={() => setDispositivoSelecionado(
-                    dispositivoSelecionado === "piggyback" ? null : "piggyback"
-                )}
+                onPressPedalchip={() => setDispositivoSelecionado("pedalchip")}
+                onPressPiggyback={() => setDispositivoSelecionado("piggyback")}
             />
             <SideBar 
                 isVisible={isSidebarVisible}
