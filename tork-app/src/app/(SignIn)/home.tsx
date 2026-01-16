@@ -15,6 +15,7 @@ import { useTranslation } from 'react-i18next';
 import BotaoPadrao from '@/src/components/BotaoPadrao';
 import PopUp from '@/src/components/Popups/popup';
 import { useAppTheme } from '@/src/hooks/useTemaTom';
+import PopUpBlock from '@/src/components/Popups/popupBlock';
 
 interface Carro {
     id: number;
@@ -58,6 +59,12 @@ export default function Home() {
     }
 
     const handleModoPress = (modoId: string) => {
+        // Se o modo já está selecionado, desselecionar
+        if (modoSelecionado === modoId) {
+            setModoSelecionado(null);
+            return;
+        }
+        
         // Se for o modo Block, mostrar popup de confirmação
         if (modoId === "Block") {
             setShowBlockPopup(true);
@@ -275,12 +282,12 @@ export default function Home() {
             />
             
             {/* Popup de confirmação para Block */}
-            <PopUp
+            <PopUpBlock
                 isVisible={showBlockPopup}
                 toggleModal={() => setShowBlockPopup(false)}
-                textoPrincipal="[Sua mensagem de aviso aqui]"
-                botaoTexto="CANCELAR"
-                botaoDoisTexto="CONFIRMAR"
+                textoPrincipal="Importante! Ao ativar essa função, o pedal do acelerador será desabilitado, impossibilitando a condução do veículo. Nunca ative com o veículo em movimento"
+                botaoTexto="Cancelar"
+                botaoDoisTexto="Ativar"
                 onPress={() => setShowBlockPopup(false)}
                 onPressDois={confirmarBlock}
             />

@@ -58,22 +58,14 @@ export default function ModosBar({
                                 key={modo.id}
                                 onPress={() => onModoPress(modo.id)}
                                 activeOpacity={0.7}
-                                className={`px-4 py-2 rounded-full items-center flex-1 ${
-                                    isSelected
-                                        ? 'bg-white dark:bg-tork-bg-dark shadow-sm'
-                                        : ''
-                                }`}
+                                className={`px-4 py-2 rounded-full items-center flex-1`}
                             >
                                 <IconComponent
                                     size={iconSize}
                                     color={isSelected ? activeColor : inactiveColor}
                                 />
                                 <Text
-                                    className={`mt-1 ${getTextSize()} font-saira-semibold ${
-                                        isSelected
-                                            ? 'text-tork-red'
-                                            : 'text-gray-600 dark:text-gray-300'
-                                    }`}
+                                    className={`mt-1 ${getTextSize()} font-saira-semibold dark:text-tork-light-gray`}
                                 >
                                     {modo.titulo}
                                 </Text>
