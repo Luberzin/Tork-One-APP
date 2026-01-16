@@ -8,7 +8,7 @@ interface TorkLogoProps {
 }
 
 export default function TorkLogo({ showChevron = true }: TorkLogoProps) {
-    const { theme } = useAppTheme();
+    const { theme = "light" } = useAppTheme();
     const router = useRouter();
     
     return (

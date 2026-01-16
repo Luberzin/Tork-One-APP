@@ -17,7 +17,7 @@ import { useFavoritos } from '../context/favoritosContext';
 import { useConfiguracoes } from '../context/configuracoesContext';
 
 export default function TestScreen() {
-  const { toggleTheme, theme } = useAppTheme();
+  const { toggleTheme, theme = "light" } = useAppTheme();
   const { toggleLanguage, currentLanguage } = useIdioma();
   const { currentWidget } = useWidget();
   const { autoStop } = useConfiguracoes();

@@ -29,7 +29,7 @@ export default function BotaoPadrao({
   const [isPressed, setIsPressed] = useState(false);
   
   // Define estilos baseados no variant
-  const { theme } = useAppTheme();
+  const { theme = "light" } = useAppTheme();
 
   const handlePress = async () => {
     if (onPress && !isPressed && !disabled && !isLoading) {

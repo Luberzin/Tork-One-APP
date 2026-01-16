@@ -17,7 +17,7 @@ import { router } from 'expo-router';
 import { useSetups } from '@/src/hooks/useSetups';
 
 export default function MeuSetup() {
-    const { toggleTheme, theme } = useAppTheme();
+    const { toggleTheme, theme = "light" } = useAppTheme();
     const { toggleLanguage, currentLanguage } = useIdioma();
     const {t, i18n} = useTranslation();
 

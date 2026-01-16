@@ -15,7 +15,7 @@ interface SelectButtonProps {
 }
 
 export function SelectButton({ icon: Icon, className, children, variantFonte, varianteArrow, iconSize = 'default', onPress }: SelectButtonProps) {
-  const {theme} = useAppTheme();
+  const {theme = "light"} = useAppTheme();
   
   // Define o tamanho do ícone e padding baseado na variante
   const iconDisplaySize = iconSize === 'large' ? 28 : 22;
