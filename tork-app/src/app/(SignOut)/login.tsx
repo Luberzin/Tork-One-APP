@@ -69,6 +69,7 @@ export default function Login() {
       });
       await signIn(response.data);
       router.replace('/');
+      
     } catch (error: any) {
       let tituloErro = t('Erro');
       let mensagemErro = t('Não foi possível realizar o login. Tente novamente.');
