@@ -67,13 +67,33 @@ export default function EsqueciMinhaSenha2() {
             pathname:'/(SignOut)/(EsqueciSenha)/esqueciSenha3',
             params:{token:values.codigo}
         })
-    } catch(error){
+    } catch(error: any){
         console.error(error)
-        Alert.alert(
-          t('Erro'),
-          t('Código inválido ou expirado. Por favor, verifique e tente novamente.'),
-          [{ text: t('Ok') }]
-        )
+        let tituloErro = t('Erro');
+        let mensagemErro = t('Código inválido.');
+
+        if (error.response) {
+            // Backend retornou uma resposta com erro
+            const mensagemBackend = error.response.data?.message;
+            
+            if (mensagemBackend) {
+                // Se for um array de mensagens (validação), pega a primeira
+                if (Array.isArray(mensagemBackend)) {
+                    mensagemErro = mensagemBackend[0];
+                } else {
+                    mensagemErro = mensagemBackend;
+                }
+            }
+        } else if (error.request) {
+            // Erro de conexão - sem resposta do servidor
+            tituloErro = t('Erro de Conexão');
+            mensagemErro = t('Não foi possível conectar ao servidor. Verifique sua internet.');
+        } else {
+            // Outro tipo de erro
+            mensagemErro = t('Ocorreu um erro inesperado. Tente novamente.');
+        }
+
+        Alert.alert(tituloErro, mensagemErro);
     } finally {
         setIsLoading(false);
     }
@@ -87,8 +107,33 @@ export default function EsqueciMinhaSenha2() {
         setIsPopUpVisible(true)
 
         console.log("Sucesso", "Código reenviado!");
-    } catch (e) {
-        Alert.alert("Erro", "Não foi possível reenviar.");
+    } catch (error: any) {
+        console.error(error);
+        let tituloErro = t('Erro');
+        let mensagemErro = t('Não foi possível reenviar.');
+
+        if (error.response) {
+            // Backend retornou uma resposta com erro
+            const mensagemBackend = error.response.data?.message;
+            
+            if (mensagemBackend) {
+                // Se for um array de mensagens (validação), pega a primeira
+                if (Array.isArray(mensagemBackend)) {
+                    mensagemErro = mensagemBackend[0];
+                } else {
+                    mensagemErro = mensagemBackend;
+                }
+            }
+        } else if (error.request) {
+            // Erro de conexão - sem resposta do servidor
+            tituloErro = t('Erro de Conexão');
+            mensagemErro = t('Não foi possível conectar ao servidor. Verifique sua internet.');
+        } else {
+            // Outro tipo de erro
+            mensagemErro = t('Ocorreu um erro inesperado. Tente novamente.');
+        }
+
+        Alert.alert(tituloErro, mensagemErro);
     } finally {
         setIsLoading(false);
     }

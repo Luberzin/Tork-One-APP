@@ -48,7 +48,17 @@
         "Limite atingido! Você já possui 4 setups favoritados.": "Limite atingido! Você já possui 4 setups favoritados.",
         "Email já cadastrado": "Email já cadastrado",
         "Por favor, faça login ou use outro email.": "Este email já está cadastrado. Por favor, faça login ou use outro email.",
-        "Atenção": "Atenção"
-        
+        "Atenção": "Atenção",
+        "Erro": "Erro",
+        "Não foi possível realizar o login. Tente novamente.": "Não foi possível realizar o login. Tente novamente.",
+        "Sua conta ainda não foi ativada. Verifique seu email.": "Sua conta ainda não foi ativada. Verifique seu email.",
+        "Email ou senha incorretos.": "Email ou senha incorretos.",
+        "Usuário não encontrado. Verifique o email digitado.": "Usuário não encontrado. Verifique o email digitado.",
+        "Dados inválidos. Verifique as informações.": "Dados inválidos. Verifique as informações.",
+        "Erro no servidor. Tente novamente mais tarde.": "Erro no servidor. Tente novamente mais tarde.",
+        "Erro ao realizar login. Tente novamente.": "Erro ao realizar login. Tente novamente.",
+        "Erro de Conexão": "Erro de Conexão",
+        "Não foi possível conectar ao servidor. Verifique sua internet.": "Não foi possível conectar ao servidor. Verifique sua internet.",
+        "Ocorreu um erro inesperado. Tente novamente.": "Ocorreu um erro inesperado. Tente novamente."
     }
 }
