@@ -69,8 +69,33 @@ export default function Login() {
       });
       await signIn(response.data);
       router.replace('/');
+      
     } catch (error: any) {
-      Alert.alert('Erro', 'Falha na autenticação.');
+      let tituloErro = t('Erro');
+      let mensagemErro = t('Não foi possível realizar o login. Tente novamente.');
+
+      if (error.response) {
+        // Backend retornou uma resposta com erro
+        const mensagemBackend = error.response.data?.message;
+        
+        if (mensagemBackend) {
+          // Se for um array de mensagens (validação), pega a primeira
+          if (Array.isArray(mensagemBackend)) {
+            mensagemErro = mensagemBackend[0];
+          } else {
+            mensagemErro = mensagemBackend;
+          }
+        }
+      } else if (error.request) {
+        // Erro de conexão - sem resposta do servidor
+        tituloErro = t('Erro de Conexão');
+        mensagemErro = t('Não foi possível conectar ao servidor. Verifique sua internet.');
+      } else {
+        // Outro tipo de erro
+        mensagemErro = t('Ocorreu um erro inesperado. Tente novamente.');
+      }
+
+      Alert.alert(tituloErro, mensagemErro);
     } finally {
       setIsLoading(false);
     }

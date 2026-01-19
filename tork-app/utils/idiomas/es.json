@@ -60,6 +60,17 @@
         "Versão":"Versión",
         "Email já cadastrado": "Email ya registrado",
         "Por favor, faça login ou use outro email.": "Este email ya está registrado. Por favor, inicia sesión o usa otro email.",
-        "Atenção": "Atención"
+        "Atenção": "Atención",
+        "Erro": "Error",
+        "Não foi possível realizar o login. Tente novamente.": "No fue posible iniciar sesión. Inténtalo de nuevo.",
+        "Sua conta ainda não foi ativada. Verifique seu email.": "Tu cuenta aún no ha sido activada. Verifica tu correo.",
+        "Email ou senha incorretos.": "Correo o contraseña incorrectos.",
+        "Usuário não encontrado. Verifique o email digitado.": "Usuario no encontrado. Verifica el correo ingresado.",
+        "Dados inválidos. Verifique as informações.": "Datos inválidos. Verifica la información.",
+        "Erro no servidor. Tente novamente mais tarde.": "Error en el servidor. Inténtalo más tarde.",
+        "Erro ao realizar login. Tente novamente.": "Error al iniciar sesión. Inténtalo de nuevo.",
+        "Erro de Conexão": "Error de Conexión",
+        "Não foi possível conectar ao servidor. Verifique sua internet.": "No fue posible conectar al servidor. Verifica tu internet.",
+        "Ocorreu um erro inesperado. Tente novamente.": "Ocurrió un error inesperado. Inténtalo de nuevo."
     }
 }
