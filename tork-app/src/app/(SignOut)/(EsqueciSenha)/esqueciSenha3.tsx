@@ -133,7 +133,7 @@ export default function EsqueciMinhaSenha3() {
                             error={errors.senha}
                             touched={touched.senha}
                             secureTextEntry // Esconde a senha
-                            autoCapitalize="none"
+                            autoCapitalize="none"   
                             //função de referência para o proximo componente
                             ref={senhaRef}
                             returnKeyType='next'

@@ -1,9 +1,37 @@
 import { useAuth } from "@/src/context/authContext";
 import { useAppTheme } from "@/src/hooks/useTemaTom";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import api from "@/services/axios";
-import { Alert } from "react-native";
+import { Alert, Keyboard, ScrollView, View } from "react-native";
+import * as Yup from 'yup';
+import { Formik } from 'formik';
+import { SafeAreaView } from "react-native-safe-area-context";
+import Header from "@/src/components/Header";
+import InputBar from "@/src/components/InputBar";
+import React from "react";
+import BotaoPadrao from "@/src/components/BotaoPadrao";
+import PasswordField from "@/src/components/PasswordField";
+
+// Esquema de validação
+const ValidationSchemaPassword = Yup.object().shape({
+  senha: Yup.string()
+    .min(6, 'A senha deve ter pelo menos 6 caracteres') 
+    .required('Senha é obrigatória'),
+  confirmarSenha: Yup.string()
+    .oneOf([Yup.ref('senha')], 'As senhas não conferem entre si') 
+    .required('Confirmação é obrigatória'),
+});
+
+// Esquema de validação
+const ValidationSchemaPerfil = Yup.object().shape({
+  nome: Yup.string()
+    .min(3, 'O nome deve ter pelo menos 3 letras')
+    .required('Nome completo é obrigatório'),
+  email: Yup.string()
+    .email('Digite um email válido')
+    .required('Email é obrigatório'),
+});
 
 export default function meuPerfil() {
   const { theme } = useAppTheme();
@@ -11,6 +39,29 @@ export default function meuPerfil() {
 
   const [isSidebarVisible, setSidebarVisible] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  
+  //Lógica de interação com teclado
+  const nomeRef = React.useRef<any>(null);
+  const emailRef = React.useRef<any>(null);
+  const senhaRef = React.useRef<any>(null);
+  const confirmarSenhaRef = React.useRef<any>(null);
+  //funcionalidades
+  const [isKeyboardVisible, setKeyboardVisible] = useState(false);
+  const [isPasswordFieldVisible, setPasswordFieldVisible] = useState(false);
+  
+  useEffect(() => {
+          const keyboardDidShowListener = Keyboard.addListener('keyboardDidShow', () => {
+          setKeyboardVisible(true);
+          });
+          const keyboardDidHideListener = Keyboard.addListener('keyboardDidHide', () => {
+          setKeyboardVisible(false);
+          });
+  
+          return () => {
+          keyboardDidHideListener.remove();
+          keyboardDidShowListener.remove();
+          };
+      }, []);
 
   //requisição
   const { user } = useAuth();
@@ -38,7 +89,120 @@ export default function meuPerfil() {
     }
   };
 
+  const handleAlterarPerfil = async (values: { nome: string; email: string }) => {
+    if (!user?.email) {
+      Alert.alert("Erro", "Usuário não autenticado");
+      return;
+    }
+    setIsLoading(true);
+    try {
+      const response = await api.patch('/auth/perfil/alterar-perfil', {
+        nome: values.nome,
+        email: values.email,
+        emailAtual: user.email
+      });
+      Alert.alert("Sucesso", response.data.message || "Perfil alterado com sucesso");
+    } catch (error: any) {
+      const mensagem = error.response?.data?.message || "Erro ao alterar perfil";
+      Alert.alert("Erro", mensagem);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
   return (
-    <></>
+    <>
+      <SafeAreaView className='flex-1 bg-tork-bg-light dark:bg-tork-bg-dark' key={theme}>
+        <Header titulo={t("Perfil")} botaoEsquerda="menu" onMenuPress={() => setSidebarVisible(true)} />
+          <ScrollView 
+            className='flex-1 bg-tork-bg-light dark:bg-tork-bg-dark px-6'
+            showsVerticalScrollIndicator={false}
+            contentContainerStyle={{ flexGrow: 1 }}
+          >
+            {/* Formulário de Alteração de Perfil */}
+            <Formik 
+              initialValues={{ nome: user?.nome || '', email: user?.email || '' }}
+              validationSchema={ValidationSchemaPerfil}
+              onSubmit={handleAlterarPerfil}
+              >
+              {({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => (
+                <View className =' flex-1 mb-4 '>
+                  {/* --- NOME --- */}
+                  <InputBar 
+                    label={t("Nome completo")}
+                    placeholder={t("Digite seu nome completo")}
+                    value={values.nome}
+                    onChangeText={handleChange('nome')}
+                    onBlur={handleBlur('nome')} // Corrigido de 'nome' para 'senha'
+                    error={typeof errors.nome === 'string' ? errors.nome : undefined}
+                    touched={typeof touched.nome === 'boolean' ? touched.nome : undefined}
+                    autoCapitalize="none"   
+                    //função de referência para o proximo componente
+                    ref={nomeRef}
+                    returnKeyType='next'
+                    onSubmitEditing={() => confirmarSenhaRef.current?.focus()}
+                    submitBehavior='blurAndSubmit'
+                  />
+                  {/* --- EMAIL --- */}
+                  <InputBar 
+                    label={t("Email")}
+                    placeholder={t("Digite seu novo email")}
+                    value={values.email}
+                    onChangeText={handleChange('email')}
+                    onBlur={handleBlur('email')} // Corrigido de 'nome' para 'senha'
+                    error={typeof errors.email === 'string' ? errors.email : undefined}
+                    touched={typeof touched.email === 'boolean' ? touched.email : undefined}
+                    autoCapitalize="none"   
+                    //função de referência para o proximo componente
+                    ref={emailRef}
+                    returnKeyType='done'
+                    onSubmitEditing={() => handleSubmit()}
+                    submitBehavior='submit'
+                  />
+                  <View className='h-[8%]'>
+                    <BotaoPadrao
+                        onPress={() => setPasswordFieldVisible(!isPasswordFieldVisible)}
+                        varianteBackgroundDark='red'
+                        varianteBackgroundLight='red'
+                        varianteFonte='roboto'
+                        varianteTextColor='white'
+                        isLoading={isLoading}
+                        >
+                        {t('Nova Senha')}
+                    </BotaoPadrao>
+                  </View>
+                  {isPasswordFieldVisible === true ? (
+                    <View className='h-[70%]'>
+                      <PasswordField 
+                        ValidationSchema={ValidationSchemaPassword} 
+                        onSubmiting={handleAlterarSenha} 
+                        isLoading={isLoading} 
+                        onClose={() => setPasswordFieldVisible(!isPasswordFieldVisible)}
+                      />
+                    </View>
+                  ) : (
+                    <View className='flex-1 justify-end mb-6'>
+                      <View className='h-[13%]'>
+                      <BotaoPadrao
+                        onPress={() => handleSubmit()}
+                        varianteBackgroundDark='red'
+                        varianteBackgroundLight='red'
+                        varianteFonte='roboto'
+                        varianteTextColor='white'
+                        isLoading={isLoading}
+                      >
+                        {t('Salvar Alterações')}
+                      </BotaoPadrao>
+                      </View>
+                    </View>
+                  )}
+
+                </View>
+              )}  
+              </Formik>
+
+          </ScrollView>
+      </SafeAreaView>
+    </>
   )
 }

@@ -160,6 +160,17 @@ export default function TestScreen() {
                 {t('Abrir Configurações')}
               </BotaoPadrao>
             </View>
+            <View className='h-[20%]'>
+              <BotaoPadrao
+                onPress={() => router.push('/(SignIn)/meuPerfil')}
+                varianteBackgroundDark='dark-gray'
+                varianteBackgroundLight='black'
+                varianteFonte='saira-medium'
+                varianteTextColor='white'
+                >
+                {t('Abrir Meu Perfil')}
+              </BotaoPadrao>
+            </View>
           </View>
         </View>
       </ScrollView>
