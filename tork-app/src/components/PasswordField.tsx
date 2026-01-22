@@ -39,7 +39,7 @@ export default function PasswordField({ ValidationSchema, onSubmiting, isLoading
                     <InputBar
                         label={t("Senha antiga")}
                         placeholder={t("Digite sua senha antiga")}
-                        value={values.senha}
+                        value={values.senhaAntiga   }
                         onChangeText={handleChange('senhaAntiga')}
                         onBlur={handleBlur('senhaAntiga')}
                         error={typeof errors.senhaAntiga === 'string' ? errors.senhaAntiga : undefined}
@@ -51,8 +51,8 @@ export default function PasswordField({ ValidationSchema, onSubmiting, isLoading
                         returnKeyType='next'
                         onSubmitEditing={() => senhaRef.current?.focus()}
                         submitBehavior='blurAndSubmit'
-
                     />
+
                     {/* Campo de Senha Nova */}
                     <InputBar
                         label={t("Senha nova")}

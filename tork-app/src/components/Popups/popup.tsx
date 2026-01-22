@@ -17,6 +17,7 @@ interface PopUpProps {
     onPressDois?: () => void;
     botaoVariante?: 'red' | 'black'; // Adicionar variante do botão
     botaoDoisVariante?: 'red' | 'black'; // Adicionar variante do botão
+    isLoading?: boolean;
 }
 
 export default function PopUp({ 
@@ -28,6 +29,7 @@ export default function PopUp({
     botaoDoisTexto,
     onPress,
     onPressDois,
+    isLoading,
 }: PopUpProps) {
     const { theme } = useAppTheme();
     return (
@@ -53,6 +55,7 @@ export default function PopUp({
                 varianteFonte='saira-stencil'
                 varianteTextColor='white'
                 border='red'
+                isLoading={isLoading}
               >
                 {botaoTexto}
               </BotaoPadrao>
@@ -66,6 +69,7 @@ export default function PopUp({
                   varianteBackgroundLight='red'
                   varianteFonte='saira-stencil'
                   varianteTextColor='white'
+                  isLoading={isLoading}
                 >
                   {botaoDoisTexto}
                 </BotaoPadrao>

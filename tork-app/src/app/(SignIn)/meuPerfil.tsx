@@ -12,6 +12,8 @@ import InputBar from "@/src/components/InputBar";
 import React from "react";
 import BotaoPadrao from "@/src/components/BotaoPadrao";
 import PasswordField from "@/src/components/PasswordField";
+import PopUp from "@/src/components/Popups/popup";
+import { router } from "expo-router";
 
 // Esquema de validação
 const ValidationSchemaPassword = Yup.object().shape({
@@ -39,7 +41,20 @@ export default function meuPerfil() {
 
   const [isSidebarVisible, setSidebarVisible] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+
+  //PopUps
+  const [isPopUpPerfilVisible, setIsPopUpPerfilVisible] = useState(false);
+  const [isPopUpConfirmacaoVisible, setIsPopUpConfirmacaoVisible] = useState(false);
+  const [isPopUpSenhaVisible, setIsPopUpSenhaVisible] = useState(false);
   
+  //Estados para armazenar os valores da senha
+  const [senhaValues, setSenhaValues] = useState<{ senhaAntiga: string; senhaNova: string; confirmarSenha: string } | null>(null);
+
+  const togglePopUpConfirmacao = () => {
+    setIsPopUpConfirmacaoVisible(!isPopUpConfirmacaoVisible);
+    setIsPopUpSenhaVisible(true);
+  }
+
   //Lógica de interação com teclado
   const nomeRef = React.useRef<any>(null);
   const emailRef = React.useRef<any>(null);
@@ -66,7 +81,7 @@ export default function meuPerfil() {
   //requisição
   const { user } = useAuth();
 
-  const handleAlterarSenha = async (senhaNova: string, confirmarSenha: string) => {
+  const handleAlterarSenha = async (senhaAntiga: string, senhaNova: string, confirmarSenha: string) => {
     if (!user?.email) {
       Alert.alert("Erro", "Usuário não autenticado");
       return;
@@ -76,11 +91,13 @@ export default function meuPerfil() {
     try {
       const response = await api.patch('/auth/perfil/alterar-senha', {
         email: user.email,
+        senhaAntiga: senhaAntiga,
         senha: senhaNova,
         confirmarSenha: confirmarSenha
       });
+      setIsPopUpConfirmacaoVisible(false);
+      setIsPopUpSenhaVisible(true);
 
-      Alert.alert("Sucesso", response.data.message || "Senha alterada com sucesso");
     } catch (error: any) {
       const mensagem = error.response?.data?.message || "Erro ao alterar senha";
       Alert.alert("Erro", mensagem);
@@ -101,7 +118,7 @@ export default function meuPerfil() {
         email: values.email,
         emailAtual: user.email
       });
-      Alert.alert("Sucesso", response.data.message || "Perfil alterado com sucesso");
+      setIsPopUpPerfilVisible(true);
     } catch (error: any) {
       const mensagem = error.response?.data?.message || "Erro ao alterar perfil";
       Alert.alert("Erro", mensagem);
@@ -175,7 +192,10 @@ export default function meuPerfil() {
                     <View className='h-[70%]'>
                       <PasswordField 
                         ValidationSchema={ValidationSchemaPassword} 
-                        onSubmiting={handleAlterarSenha} 
+                        onSubmiting={(values: any) => {
+                          setSenhaValues({ senhaAntiga: values.senhaAntiga, senhaNova: values.senha, confirmarSenha: values.confirmarSenha });
+                          setIsPopUpConfirmacaoVisible(true);
+                        }} 
                         isLoading={isLoading} 
                         onClose={() => setPasswordFieldVisible(!isPasswordFieldVisible)}
                       />
@@ -203,6 +223,43 @@ export default function meuPerfil() {
 
           </ScrollView>
       </SafeAreaView>
+
+      {/*Popup de salvamento do nome e email*/}
+      <PopUp 
+        isVisible={isPopUpPerfilVisible}
+        toggleModal={() => setIsPopUpPerfilVisible(!isPopUpPerfilVisible)}
+        textoPrincipal={t('Alterações salvas com sucesso!')}
+        botaoTexto={t('Ok!')}
+        botaoVariante='black'
+        onPress={() => setIsPopUpPerfilVisible(!isPopUpPerfilVisible)}
+      />
+
+      {/*Popup de confirmação da alteração de senha*/}
+      <PopUp
+        isVisible={isPopUpConfirmacaoVisible}
+        toggleModal={() => setIsPopUpConfirmacaoVisible(!isPopUpConfirmacaoVisible)}
+        textoPrincipal={t('Tem certeza que deseja alterar sua senha?')}
+        botaoTexto={t('Não')}
+        botaoVariante="black"
+        botaoDoisTexto={t('Sim, desejo')}
+        botaoDoisVariante="red"
+        onPress={() => setIsPopUpConfirmacaoVisible(!isPopUpConfirmacaoVisible)}
+        onPressDois={() => {
+          if (senhaValues) {
+            handleAlterarSenha(senhaValues.senhaAntiga, senhaValues.senhaNova, senhaValues.confirmarSenha);
+          }
+        }}
+      />
+
+      {/*Popup de sucesso na alteração da senha*/}
+      <PopUp
+        isVisible={isPopUpSenhaVisible}
+        toggleModal={() => setIsPopUpSenhaVisible(!isPopUpSenhaVisible)}
+        textoPrincipal={t('Senha alterada com sucesso!')}
+        botaoTexto={t('Ok!')}
+        botaoVariante='black'
+        onPress={() => setIsPopUpSenhaVisible(!isPopUpSenhaVisible)}
+      />
     </>
   )
 }
