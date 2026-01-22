@@ -82,8 +82,31 @@ export default function Cadastro2() {
         setIsPopUpVisible(true);
     } catch (error: any) {
         console.error("Erro ao completar cadastro:", error);
-        const msg = error.response?.data?.message || "Erro ao salvar senha.";
-        Alert.alert("Erro", msg);
+        let tituloErro = t('Erro');
+        let mensagemErro = t('Erro ao salvar senha.');
+
+        if (error.response) {
+            // Backend retornou uma resposta com erro
+            const mensagemBackend = error.response.data?.message;
+            
+            if (mensagemBackend) {
+                // Se for um array de mensagens (validação), pega a primeira
+                if (Array.isArray(mensagemBackend)) {
+                    mensagemErro = mensagemBackend[0];
+                } else {
+                    mensagemErro = mensagemBackend;
+                }
+            }
+        } else if (error.request) {
+            // Erro de conexão - sem resposta do servidor
+            tituloErro = t('Erro de Conexão');
+            mensagemErro = t('Não foi possível conectar ao servidor. Verifique sua internet.');
+        } else {
+            // Outro tipo de erro
+            mensagemErro = t('Ocorreu um erro inesperado. Tente novamente.');
+        }
+
+        Alert.alert(tituloErro, mensagemErro);
     } finally {
         setisLoading(false);
     }
