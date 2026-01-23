@@ -7,10 +7,12 @@ interface ButtonProps {
   children: React.ReactNode;  
   onPress?: () => void;
   varianteBackgroundDark?: 'dark-gray' | 'black' | 'red';
-  varianteBackgroundLight?: 'red' | 'black' | 'white' // prop referindo à tela clara
+  varianteBackgroundLight?: 'red' | 'black' | 'white' | 'gray' // prop referindo à tela clara
   varianteFonte?: 'roboto' | 'saira-stencil' | 'saira-medium';
-  varianteTextColor?:'red' | 'white';
-  border?: 'red';
+  varianteTextColor?:'red' | 'white' | 'black';
+  varianteTextColorBlack?:'white'
+  border?: 'red' | 'gray';
+  borderBlack?: 'gray' | 'red';
   disabled?: boolean;
   isLoading?: boolean;
 }
@@ -21,8 +23,10 @@ export default function BotaoPadrao({
    varianteBackgroundDark,
    varianteBackgroundLight,
    varianteFonte,
-   varianteTextColor, 
+   varianteTextColor,
+   varianteTextColorBlack,
    border,
+   borderBlack,
    disabled = false,
    isLoading = false,
   }: ButtonProps) {
@@ -48,6 +52,8 @@ export default function BotaoPadrao({
     ? 'bg-black'
     : varianteBackgroundLight === 'white'
     ? 'bg-white'
+    : varianteBackgroundLight === 'gray'
+    ? 'bg-tork-gray-pannel'
     : '';
 
   const variantBgDark = varianteBackgroundDark === 'dark-gray'
@@ -67,11 +73,25 @@ export default function BotaoPadrao({
     : '';
 
   const variantTextColor = varianteTextColor === 'red'
-    ? 'text-tork-red' 
+    ? 'text-tork-red'
+    : varianteTextColor === 'black'
+    ? 'text-black'
     : 'text-white';
+
+  const variantTextColorBlack = varianteTextColorBlack === 'white'
+  ? 'dark:text-white'
+  : '';
     
   const variantBorder = border === 'red'
     ? 'border-2 border-tork-red'
+    : border === 'gray'
+    ? 'border-[1px] border-tork-light-gray'
+    : '';
+
+  const variantBorderBlack = borderBlack === 'gray'
+    ? 'border-2 dark:border-tork-dark-gray'
+    : borderBlack === 'red'
+    ? 'border-2 dark:border-tork-red'
     : '';
 
   const isButtonDisabled = disabled || isPressed || isLoading;
@@ -83,7 +103,7 @@ export default function BotaoPadrao({
       disabled={isButtonDisabled}
       activeOpacity={0.7}
       key={theme}
-      className={`flex items-center justify-center rounded-2xl w-full h-full ${variantBorder} ${disabledStyles} ${variantBgLight} ${variantBgDark} `}
+      className={`flex items-center justify-center rounded-2xl w-full h-full ${variantBorder} ${variantBorderBlack} ${disabledStyles} ${variantBgLight} ${variantBgDark} `}
     >
       {/* Espaço reservado para o componente de loading */}
       {isLoading ? (
@@ -93,7 +113,7 @@ export default function BotaoPadrao({
         />
       ) : (
         <Text 
-          className={`text-xl md:text-2xl ${variantFont} ${variantTextColor}`}
+          className={`text-xl md:text-2xl ${variantFont} ${variantTextColor} ${variantTextColorBlack}`}
         >
           {children}
         </Text>

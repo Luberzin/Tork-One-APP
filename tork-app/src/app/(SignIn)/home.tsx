@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useCallback } from 'react';
 import Header from "@/src/components/Header";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { View, Text, Image, ActivityIndicator, ScrollView, Pressable, TouchableOpacity } from 'react-native';
+import { View, Text, Image, ActivityIndicator, ScrollView, Pressable, TouchableOpacity, Dimensions } from 'react-native';
 import { Ionicons } from "@expo/vector-icons";
+import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAuth } from "@/src/context/authContext";
 import { useFavoritos } from "@/src/context/favoritosContext";
 import { useConfiguracoes } from "@/src/context/configuracoesContext";
@@ -25,6 +26,22 @@ interface Carro {
     };
 }
 
+interface SetupBackend {
+    id: number;
+    NM_setup: string;
+    map_piggyback: number;
+    map_pedalchip: number;
+    id_usuario: number;
+}
+
+// Chaves do AsyncStorage para persistência local dos modos
+const STORAGE_KEYS = {
+    PEDALCHIP_MAP: '@tork_pedalchip_map',
+    PIGGYBACK_MAP: '@tork_piggyback_map',
+    MODO_SELECIONADO: '@tork_modo_selecionado',
+    SETUP_SELECIONADO: '@tork_setup_selecionado',
+};
+
 export default function Home() {
     const { user } = useAuth();
     const { theme = "light" } = useAppTheme();
@@ -36,15 +53,88 @@ export default function Home() {
     const [ isSidebarVisible, setSidebarVisible ] = React.useState(false);
     const [ dispositivoSelecionado, setDispositivoSelecionado ] = useState<"pedalchip" | "piggyback" | null>("pedalchip");
     const [ showBlockPopup, setShowBlockPopup ] = useState(false);
+    const [ setupsBackend, setSetupsBackend ] = useState<SetupBackend[]>([]);
+    const [ loadingSetups, setLoadingSetups ] = useState(false);
 
     // Estados para botão selecionado de cada dispositivo
     const [ pedalchipSelecionado, setPedalchipSelecionado ] = useState<string | null>(null);
     const [ piggybackSelecionado, setPiggybackSelecionado ] = useState<string | null>(null);
+    const [ modosCarregados, setModosCarregados ] = useState(false);
 
     // Estado para modo selecionado
     const [ modoSelecionado, setModoSelecionado ] = useState<string | null>("eco");
 
     const { t } = useTranslation();
+
+    // Carregar modos salvos do AsyncStorage ao iniciar
+    const carregarModosLocais = useCallback(async () => {
+        try {
+            const [pedalchipMap, piggybackMap, modo, setup] = await Promise.all([
+                AsyncStorage.getItem(STORAGE_KEYS.PEDALCHIP_MAP),
+                AsyncStorage.getItem(STORAGE_KEYS.PIGGYBACK_MAP),
+                AsyncStorage.getItem(STORAGE_KEYS.MODO_SELECIONADO),
+                AsyncStorage.getItem(STORAGE_KEYS.SETUP_SELECIONADO),
+            ]);
+
+            if (pedalchipMap !== null) setPedalchipSelecionado(pedalchipMap === 'null' ? null : pedalchipMap);
+            if (piggybackMap !== null) setPiggybackSelecionado(piggybackMap === 'null' ? null : piggybackMap);
+            if (modo !== null) setModoSelecionado(modo === 'null' ? null : modo);
+            if (setup !== null) setSetupSelecionado(setup === 'null' ? null : parseInt(setup));
+        } catch (error) {
+            console.error('Erro ao carregar modos locais:', error);
+        } finally {
+            setModosCarregados(true);
+        }
+    }, []);
+
+    // Salvar modo do pedalchip no AsyncStorage
+    const salvarPedalchipMap = async (map: string | null) => {
+        try {
+            await AsyncStorage.setItem(STORAGE_KEYS.PEDALCHIP_MAP, map ?? 'null');
+            setPedalchipSelecionado(map);
+        } catch (error) {
+            console.error('Erro ao salvar pedalchip map:', error);
+            setPedalchipSelecionado(map); // Atualiza estado mesmo se falhar o storage
+        }
+    };
+
+    // Salvar modo do piggyback no AsyncStorage
+    const salvarPiggybackMap = async (map: string | null) => {
+        try {
+            await AsyncStorage.setItem(STORAGE_KEYS.PIGGYBACK_MAP, map ?? 'null');
+            setPiggybackSelecionado(map);
+        } catch (error) {
+            console.error('Erro ao salvar piggyback map:', error);
+            setPiggybackSelecionado(map);
+        }
+    };
+
+    // Salvar modo especial (eco, valet, block, autostop) no AsyncStorage
+    const salvarModoSelecionado = async (modo: string | null) => {
+        try {
+            await AsyncStorage.setItem(STORAGE_KEYS.MODO_SELECIONADO, modo ?? 'null');
+            setModoSelecionado(modo);
+        } catch (error) {
+            console.error('Erro ao salvar modo selecionado:', error);
+            setModoSelecionado(modo);
+        }
+    };
+
+    // Salvar setup selecionado no AsyncStorage
+    const salvarSetupSelecionado = async (setupId: number | null) => {
+        try {
+            await AsyncStorage.setItem(STORAGE_KEYS.SETUP_SELECIONADO, setupId?.toString() ?? 'null');
+            setSetupSelecionado(setupId);
+        } catch (error) {
+            console.error('Erro ao salvar setup selecionado:', error);
+            setSetupSelecionado(setupId);
+        }
+    };
+
+    // Carregar modos ao montar o componente
+    useEffect(() => {
+        carregarModosLocais();
+    }, [carregarModosLocais]);
 
     // Configuração dos modos disponíveis
     const modos: ModoConfig[] = [
@@ -61,7 +151,7 @@ export default function Home() {
     const handleModoPress = (modoId: string) => {
         // Se o modo já está selecionado, desselecionar
         if (modoSelecionado === modoId) {
-            setModoSelecionado(null);
+            salvarModoSelecionado(null);
             return;
         }
         
@@ -69,18 +159,78 @@ export default function Home() {
         if (modoId === "Block") {
             setShowBlockPopup(true);
         } else {
-            setModoSelecionado(modoId);
+            salvarModoSelecionado(modoId);
         }
     };
 
     const confirmarBlock = () => {
-        setModoSelecionado("Block");
+        salvarModoSelecionado("Block");
         setShowBlockPopup(false);
     };
 
+    // Buscar setups do backend
+    const buscarSetups = useCallback(async () => {
+        try {
+            setLoadingSetups(true);
+            const response = await api.get('/setup/usuario/meus-setups');
+            setSetupsBackend(response.data);
+        } catch (error) {
+            console.error('Erro ao buscar setups:', error);
+        } finally {
+            setLoadingSetups(false);
+        }
+    }, []);
+
     useEffect(() => {
         buscarCarros();
-    }, [user]);
+        buscarSetups();
+    }, [user, buscarSetups]);
+
+    // Aplicar mapa do setup selecionado
+    const aplicarSetup = async (setupId: number) => {
+        // Primeiro, verificar nos setups do backend
+        const setupBackend = setupsBackend.find(s => s.id === setupId);
+        
+        if (setupBackend) {
+            // Converter valor do mapa para string "MAP1", "MAP2", etc.
+            const mapPedalchip = setupBackend.map_pedalchip > 0 
+                ? `MAP${setupBackend.map_pedalchip}` 
+                : null;
+            const mapPiggyback = setupBackend.map_piggyback > 0 
+                ? `MAP${setupBackend.map_piggyback}` 
+                : null;
+            
+            // Aplicar os mapas correspondentes e salvar no AsyncStorage
+            await salvarPedalchipMap(mapPedalchip);
+            await salvarPiggybackMap(mapPiggyback);
+        } else {
+            // Fallback: verificar nos favoritos locais
+            const favorito = favoritos.find(f => f.id === setupId);
+            if (favorito) {
+                const mapPedalchip = favorito.pedalChip > 0 
+                    ? `MAP${favorito.pedalChip}` 
+                    : null;
+                const mapPiggyback = favorito.piggyBack > 0 
+                    ? `MAP${favorito.piggyBack}` 
+                    : null;
+                
+                await salvarPedalchipMap(mapPedalchip);
+                await salvarPiggybackMap(mapPiggyback);
+            }
+        }
+    };
+
+    // Handler para selecionar setup
+    const handleSetupPress = (setupId: number) => {
+        if (setupSelecionado === setupId) {
+            // Desselecionar setup
+            salvarSetupSelecionado(null);
+        } else {
+            // Selecionar setup e aplicar mapas
+            salvarSetupSelecionado(setupId);
+            aplicarSetup(setupId);
+        }
+    };
 
     const buscarCarros = async () => {
         try {
@@ -162,43 +312,54 @@ export default function Home() {
                 </View>
 
                 {/* Barra de setups favoritados */}
-                <View className="items-center mt-4 mb-7">
+                <View className="items-center mt-3 mb-5">
                     <ScrollView 
                         horizontal 
                         showsHorizontalScrollIndicator={false}
                         contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}
                     >
-                        <View className="flex-row bg-gray-100 dark:bg-tork-dark-gray rounded-full p-2">
-                            {favoritos.length === 0 ? (
-                                <View className="px-6 py-3">
-                                    <Text className="text-gray-400 text-base">
+                        <View className="flex-row bg-tork-gray-pannel dark:bg-tork-dark-gray rounded-full px-1.5 py-1.5">
+                            {loadingSetups ? (
+                                <View className="px-4 py-2">
+                                    <ActivityIndicator size="small" color="#e70606" />
+                                </View>
+                            ) : favoritos.length === 0 ? (
+                                <View className="px-4 py-2">
+                                    <Text className="text-gray-400 text-sm">
                                         Nenhum setup favoritado
                                     </Text>
                                 </View>
                             ) : (
-                                favoritos.map((setup) => (
-                                    <TouchableOpacity
-                                        key={setup.id}
-                                        onPress={() => setSetupSelecionado(
-                                            setupSelecionado === setup.id ? null : setup.id
-                                        )}
-                                        className={`px-6 py-3 rounded-full ${
-                                            setupSelecionado === setup.id
-                                                ? 'bg-white dark:bg-tork-bg-dark shadow-sm'
-                                                : ''
-                                        }`}
-                                    >
-                                        <Text
-                                            className={`text-base font-saira-semibold ${
-                                                setupSelecionado === setup.id
-                                                    ? 'text-tork-red'
-                                                    : 'text-gray-600 dark:text-gray-300'
+                                favoritos.map((setup) => {
+                                    const isSelected = setupSelecionado === setup.id;
+                                    return (
+                                        <TouchableOpacity
+                                            key={setup.id}
+                                            onPress={() => handleSetupPress(setup.id)}
+                                            activeOpacity={0.7}
+                                            className={`px-4 py-2 rounded-full mx-0.5 ${
+                                                isSelected
+                                                    ? 'bg-tork-red'
+                                                    : 'bg-transparent'
                                             }`}
+                                            style={{
+                                                minWidth: 70,
+                                                alignItems: 'center',
+                                            }}
                                         >
-                                            {setup.titulo}
-                                        </Text>
-                                    </TouchableOpacity>
-                                ))
+                                            <Text
+                                                className={`text-sm font-saira-semibold ${
+                                                    isSelected
+                                                        ? 'text-white'
+                                                        : 'text-gray-600 dark:text-gray-300'
+                                                }`}
+                                                numberOfLines={1}
+                                            >
+                                                {setup.titulo}
+                                            </Text>
+                                        </TouchableOpacity>
+                                    );
+                                })
                             )}
                         </View>
                     </ScrollView>
@@ -217,13 +378,18 @@ export default function Home() {
                                     <BotaoPadrao 
                                         onPress={() => {
                                             if (dispositivoSelecionado === "pedalchip") {
-                                                setPedalchipSelecionado(null);
+                                                salvarPedalchipMap(null);
                                             } else if (dispositivoSelecionado === "piggyback") {
-                                                setPiggybackSelecionado(null);
+                                                salvarPiggybackMap(null);
                                             }
                                         }}
-                                        varianteBackgroundLight={isOffSelected ? "red" : "black"} 
+                                        varianteFonte={"saira-medium"}
+                                        varianteBackgroundLight={isOffSelected ? "red" : "gray"}
+                                        varianteTextColor={isOffSelected? "white" : "black"}
+                                        varianteTextColorBlack={isOffSelected? "white": "white"}
                                         varianteBackgroundDark={isOffSelected ? "red" : "dark-gray"}
+                                        border={isOffSelected ? "gray" : "gray"}
+                                        borderBlack={isOffSelected ? "red": "gray"}
                                     >
                                         OFF
                                     </BotaoPadrao>
@@ -243,13 +409,18 @@ export default function Home() {
                                         <BotaoPadrao 
                                             onPress={() => {
                                                 if (dispositivoSelecionado === "pedalchip") {
-                                                    setPedalchipSelecionado(map);
+                                                    salvarPedalchipMap(map);
                                                 } else if (dispositivoSelecionado === "piggyback") {
-                                                    setPiggybackSelecionado(map);
+                                                    salvarPiggybackMap(map);
                                                 }
                                             }}
-                                            varianteBackgroundLight={isSelected ? "red" : "black"} 
+                                            varianteFonte={"saira-medium"}
+                                            varianteBackgroundLight={isSelected ? "red" : "gray"}
+                                            varianteTextColor={isSelected? "white" : "black"}
+                                            varianteTextColorBlack={isSelected? "white": "white"}
                                             varianteBackgroundDark={isSelected ? "red" : "dark-gray"}
+                                            border={isSelected ? "gray" : "gray"}
+                                            borderBlack={isSelected ? "red" : "gray"}
                                         >
                                             {map}
                                         </BotaoPadrao>
