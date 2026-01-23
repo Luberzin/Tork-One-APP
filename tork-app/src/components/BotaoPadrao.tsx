@@ -12,6 +12,7 @@ interface ButtonProps {
   varianteTextColor?:'red' | 'white' | 'black';
   varianteTextColorBlack?:'white'
   border?: 'red' | 'gray';
+  borderBlack?: 'gray' | 'red';
   disabled?: boolean;
   isLoading?: boolean;
 }
@@ -25,6 +26,7 @@ export default function BotaoPadrao({
    varianteTextColor,
    varianteTextColorBlack,
    border,
+   borderBlack,
    disabled = false,
    isLoading = false,
   }: ButtonProps) {
@@ -86,6 +88,12 @@ export default function BotaoPadrao({
     ? 'border-[1px] border-tork-light-gray'
     : '';
 
+  const variantBorderBlack = borderBlack === 'gray'
+    ? 'border-2 dark:border-tork-dark-gray'
+    : borderBlack === 'red'
+    ? 'border-2 dark:border-tork-red'
+    : '';
+
   const isButtonDisabled = disabled || isPressed || isLoading;
   const disabledStyles = isButtonDisabled ? 'opacity-50' : '';
   
@@ -95,7 +103,7 @@ export default function BotaoPadrao({
       disabled={isButtonDisabled}
       activeOpacity={0.7}
       key={theme}
-      className={`flex items-center justify-center rounded-2xl w-full h-full ${variantBorder} ${disabledStyles} ${variantBgLight} ${variantBgDark} `}
+      className={`flex items-center justify-center rounded-2xl w-full h-full ${variantBorder} ${variantBorderBlack} ${disabledStyles} ${variantBgLight} ${variantBgDark} `}
     >
       {/* Espaço reservado para o componente de loading */}
       {isLoading ? (

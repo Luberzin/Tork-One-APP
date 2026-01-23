@@ -1,5 +1,6 @@
-import React from 'react';
-import { View, Text, TouchableOpacity, Image } from 'react-native';
+import React, { useMemo } from 'react';
+import { View, Text, TouchableOpacity, Dimensions } from 'react-native';
+import { Image } from 'expo-image';
 import Modal from 'react-native-modal';
 import { router } from 'expo-router';
 import { Home, Car, User, Settings, Headset } from 'lucide-react-native';
@@ -9,60 +10,45 @@ import * as WebBrowser from 'expo-web-browser';
 import { useTranslation } from 'react-i18next';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-
+// Pegamos as dimensões fora do componente para não recalcular
+const { width: screenWidth, height: screenHeight } = Dimensions.get('window');
 
 interface SideBarProps {
     isVisible: boolean;
     onClose: () => void;
 }
 
-interface MenuItem {
-    icon: any;
-    label: string;
-    route: string;
-}
+// ... seus imports
 
 export default function SideBar({ isVisible, onClose }: SideBarProps) {
     const { colorScheme } = useColorScheme();
     const { signOut } = useAuth();
     const { t } = useTranslation();
+    
+    // Estado para armazenar a rota de destino
+    const [pendingRoute, setPendingRoute] = React.useState<string | null>(null);
+
+    const sidebarWidth = screenWidth * 0.6;
     const iconColor = colorScheme === 'dark' ? '#FFFFFF' : '#dc2626';
 
-    // URLs das redes sociais
-    const facebookUrl = "https://www.facebook.com/Torkoneoficial";
-    const instagramUrl = "https://www.instagram.com/tork_one_oficial/";
-    const tiktokUrl = "https://www.tiktok.com/@tork_one";
-
-    const menuItems: MenuItem[] = [
+    const menuItems = useMemo(() => [
         { icon: Home, label: 'Home', route: '/home' },
         { icon: Car, label: 'Garagem', route: '/garagem' },
         { icon: User, label: 'Perfil', route: '/perfil' },
         { icon: Settings, label: 'Configurações', route: '/configuracoes' },
         { icon: Headset, label: 'Suporte', route: '/suporte' },
-    ];
+    ], []);
 
     const handleNavigation = (route: string) => {
-        onClose();
-        router.push(route as any);
+        setPendingRoute(route); // Salva a rota
+        onClose(); // Inicia o fechamento do modal
     };
 
-    const handleLogOut = async () => {
-        try {
-            onClose(); // Fecha a sidebar primeiro
-            await signOut(); // Faz o logoutbpa
-            router.replace('/'); // Redireciona para a tela inicial
-        } catch (error) {
-            console.error('Erro ao fazer logout:', error);
-        }
-    };
-
-    const handleSocialMedia = async (url?: string) => {
-        if (url) {
-            try {
-                await WebBrowser.openBrowserAsync(url);
-            } catch (error) {
-                console.error('Erro ao abrir link:', error);
-            }
+    const handleModalHide = () => {
+        // Só navega quando o modal sumiu TOTALMENTE da hierarquia de visualização
+        if (pendingRoute) {
+            router.push(pendingRoute as any);
+            setPendingRoute(null);
         }
     };
 
@@ -70,43 +56,59 @@ export default function SideBar({ isVisible, onClose }: SideBarProps) {
         <Modal
             isVisible={isVisible}
             onBackdropPress={onClose}
+            onBackButtonPress={onClose}
+            onModalHide={handleModalHide} // <--- CHAVE PARA O FIM DAS PISCADAS
+            
             animationIn="slideInLeft"
             animationOut="slideOutLeft"
-            backdropOpacity={0.5}
+            animationInTiming={300}
+            animationOutTiming={300}
+            useNativeDriver={true}
+            useNativeDriverForBackdrop={true}
+            
+            // Aumentar levemente para evitar o snap do fundo
+            backdropTransitionInTiming={300}
+            backdropTransitionOutTiming={300}
+            
+            deviceHeight={screenHeight}
+            deviceWidth={screenWidth}
+            
+            // Se o conteúdo "sumir" antes da hora, mude para true
+            hideModalContentWhileAnimating={false}
+
             style={{ margin: 0, justifyContent: 'flex-start' }}
+            statusBarTranslucent
         >
             <View 
-                className="w-[60%] h-full"
-                style={{ backgroundColor: colorScheme === 'dark' ? '#1e1e1e' : '#F5F5F5' }}
+                style={{ 
+                    width: sidebarWidth,
+                    height: '100%',
+                    backgroundColor: colorScheme === 'dark' ? '#1e1e1e' : '#F5F5F5' 
+                }}
             >
-                <SafeAreaView className="flex-1 py-8 px-6">
-                    {/* Logo */}
+                {/* Substituí SafeAreaView por View + Padding Top para evitar saltos de layout */}
+                <View style={{ flex: 1, paddingTop: 50, paddingBottom: 20 }}>
                     <View className="items-center mb-8 mt-4">
-                        {colorScheme === 'dark' ? (
-                            <Image
-                                source={require('./../../assets/images/logo-tela-escura.png')}
-                                style={{ width: 150, height: 60 }}
-                                
-                            />
-                        ) : (
-                            <Image
-                                source={require('./../../assets/images/logo-tela-clara.png')}
-                                style={{ width: 150, height: 60 }}
-                                resizeMode="contain"
-                            />
-                        )}
+                        <Image
+                            source={colorScheme === 'dark' 
+                                ? require('./../../assets/images/logo-tela-escura.png') 
+                                : require('./../../assets/images/logo-tela-clara.png')
+                            }
+                            style={{ width: 150, height: 60 }}
+                            contentFit="contain"
+                            priority="high"
+                        />
                     </View>
 
-                    {/* Menu Items */}
-                    <View className="m-5">
+                    <View className="px-4">
                         {menuItems.map((item, index) => {
                             const Icon = item.icon;
                             return (
                                 <TouchableOpacity
                                     key={index}
                                     onPress={() => handleNavigation(item.route)}
-                                    className="flex-row items-center py-4 px-4 rounded-lg"
-                                    style={{ backgroundColor: colorScheme === 'dark' ? '#1e1e1e' : '#F5F5F5' }}
+                                    activeOpacity={0.6}
+                                    className="flex-row items-center py-4 px-4 rounded-lg mb-1"
                                 >
                                     <Icon size={24} color={iconColor} />
                                     <Text className="font-saira-semibold text-lg text-black dark:text-white ml-4">
@@ -117,70 +119,35 @@ export default function SideBar({ isVisible, onClose }: SideBarProps) {
                         })}
                     </View>
 
-                    {/* Spacer para empurrar o footer para baixo */}
                     <View className="flex-1" />
 
-                    {/* Footer */}
-                    <View>
-                        {/* Redes sociais */}
-                        <View className="flex-row justify-center items-center gap-6 mb-4">
-                            {facebookUrl && (
-                                <TouchableOpacity 
-                                    onPress={() => handleSocialMedia(facebookUrl)}
-                                    className="active:opacity-60"
-                                >
-                                    <Image
-                                        source={require('./../../assets/images/facebook.png')}
-                                        style={{ width: 32, height: 32 }}
-                                        resizeMode="contain"
-                                    />
-                                </TouchableOpacity>
-                            )}
-                            
-                            {instagramUrl && (
-                                <TouchableOpacity 
-                                    onPress={() => handleSocialMedia(instagramUrl)}
-                                    className="active:opacity-60"
-                                >
-                                    <Image
-                                        source={require('./../../assets/images/instagram.png')}
-                                        style={{ width: 32, height: 32 }}
-                                        resizeMode="contain"
-                                    />
-                                </TouchableOpacity>
-                            )}
-                            
-                            {tiktokUrl && (
-                                <TouchableOpacity 
-                                    onPress={() => handleSocialMedia(tiktokUrl)}
-                                    className="active:opacity-60"
-                                >
-                                    <Image
-                                        source={require('./../../assets/images/tiktok.png')}
-                                        style={{ width: 32, height: 32 }}
-                                        
-                                    />
-                                </TouchableOpacity>
-                            )}
+                    <View className="pb-4">
+                        <View className="flex-row justify-center items-center gap-6 mb-6">
+                            <SocialIcon icon={require('./../../assets/images/facebook.png')} url="https://facebook.com" />
+                            <SocialIcon icon={require('./../../assets/images/instagram.png')} url="https://instagram.com" />
+                            <SocialIcon icon={require('./../../assets/images/tiktok.png')} url="https://tiktok.com" />
                         </View>
 
-                        <Text className="font-saira text-xs text-gray-500 dark:text-gray-400 text-center">
-                            Versão 1.0.0
-                        </Text>
+                        <Text className="text-xs text-gray-500 text-center mb-4">Versão 1.0.0</Text>
                         
                         <TouchableOpacity
-                            onPress={handleLogOut}
-                            className="flex-row items-center justify-center py-3 px-4 mb-3 bg-black dark:bg-tork-md-gray active:opacity-80"
+                            onPress={signOut}
+                            className="flex-row items-center justify-center py-4 bg-black dark:bg-zinc-800"
                         >
-                            <Text className="font-saira-semibold text-base text-white ml-3">
-                                {t('Sair')}
-                            </Text>
-
+                            <Text className="font-saira-semibold text-base text-white">{t('Sair')}</Text>
                         </TouchableOpacity>
-                        
                     </View>
-                </SafeAreaView>
+                </View>
             </View>
         </Modal>
+    );
+}
+
+// Sub-componente pequeno para não poluir o render principal
+function SocialIcon({ icon, url }: { icon: any, url: string }) {
+    return (
+        <TouchableOpacity onPress={() => WebBrowser.openBrowserAsync(url)}>
+            <Image source={icon} style={{ width: 28, height: 28 }} contentFit="contain" />
+        </TouchableOpacity>
     );
 }

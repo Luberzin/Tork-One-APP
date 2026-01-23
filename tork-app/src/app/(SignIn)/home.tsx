@@ -389,6 +389,7 @@ export default function Home() {
                                         varianteTextColorBlack={isOffSelected? "white": "white"}
                                         varianteBackgroundDark={isOffSelected ? "red" : "dark-gray"}
                                         border={isOffSelected ? "gray" : "gray"}
+                                        borderBlack={isOffSelected ? "red": "gray"}
                                     >
                                         OFF
                                     </BotaoPadrao>
@@ -419,6 +420,7 @@ export default function Home() {
                                             varianteTextColorBlack={isSelected? "white": "white"}
                                             varianteBackgroundDark={isSelected ? "red" : "dark-gray"}
                                             border={isSelected ? "gray" : "gray"}
+                                            borderBlack={isSelected ? "red" : "gray"}
                                         >
                                             {map}
                                         </BotaoPadrao>
