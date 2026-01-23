@@ -14,6 +14,7 @@ module.exports = {
         'tork-gray-tertiary': '#E3E3E3',  
         'tork-bg-dark': '#1A1A1A',
         'tork-bg-light': '#F6F6F6',
+        'tork-gray-pannel': '#EEEEEE'
       },
       fontFamily: {
         'saira-stencil': ['SairaStencilOne'],
