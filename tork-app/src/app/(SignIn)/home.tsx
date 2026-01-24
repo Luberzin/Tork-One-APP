@@ -17,6 +17,7 @@ import BotaoPadrao from '@/src/components/BotaoPadrao';
 import PopUp from '@/src/components/Popups/popup';
 import { useAppTheme } from '@/src/hooks/useTemaTom';
 import PopUpBlock from '@/src/components/Popups/popupBlock';
+import { useRouter } from 'expo-router';
 
 interface Carro {
     id: number;
@@ -55,6 +56,7 @@ export default function Home() {
     const [ showBlockPopup, setShowBlockPopup ] = useState(false);
     const [ setupsBackend, setSetupsBackend ] = useState<SetupBackend[]>([]);
     const [ loadingSetups, setLoadingSetups ] = useState(false);
+    const router = useRouter()
 
     // Estados para botão selecionado de cada dispositivo
     const [ pedalchipSelecionado, setPedalchipSelecionado ] = useState<string | null>(null);
@@ -130,6 +132,13 @@ export default function Home() {
             setSetupSelecionado(setupId);
         }
     };
+
+    // Ir para tela de escolher dispositivo conectado
+    const handleButtonBluetooth = async () => {
+        console.log("Botão conectar bluetooth clicado")
+        router.push("/(SignIn)/home")
+        
+    }
 
     // Carregar modos ao montar o componente
     useEffect(() => {

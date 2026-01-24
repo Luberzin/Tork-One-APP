@@ -45,7 +45,7 @@ export default function TestScreen() {
         onMenuPress={() => setSidebarVisible(true)}
       />
 
-      {/* ScrollView que ocupa o restante da tela */}
+      {/* ScrollView Principal (Tela inteira) */}
       <ScrollView 
         className="flex-1"
         contentContainerStyle={{ flexGrow: 1, alignItems: 'center', paddingHorizontal: 20, paddingBottom: 40 }}
@@ -96,82 +96,100 @@ export default function TestScreen() {
 
             <View className="h-[1px] bg-gray-200 dark:bg-gray-700 my-4" />
 
-            <Text className=" text-center font-saira-bold text-black dark:text-white mb-6">
+            <Text className="text-center font-saira-bold text-black dark:text-white mb-2">
               {t('Navegação do App')}
             </Text>
 
-            <View className='flex-1 justify-center gap-y-4 mb-8'>
+            {/* --- ÁREA DE NAVEGAÇÃO COM TAMANHO DEFINIDO --- */}
+            {/* Altere o h-[350px] abaixo para mudar a altura da janela de botões */}
+            <View className="h-[350px] w-full border border-gray-200 dark:border-gray-700 rounded-xl overflow-hidden bg-gray-50 dark:bg-gray-900">
+                <ScrollView 
+                    nestedScrollEnabled={true} // Permite scroll interno no Android
+                    className="flex-1 p-4"
+                    contentContainerStyle={{ gap: 12, paddingBottom: 20 }} // Espaçamento entre os botões
+                    showsVerticalScrollIndicator={true}
+                >
+                  <View className="h-[50px]">
+                    <BotaoPadrao
+                        onPress={() => router.push('/(SignOut)/login')}
+                        varianteBackgroundDark='dark-gray'
+                        varianteBackgroundLight='black'
+                        varianteFonte='roboto'
+                        varianteTextColor='white'
+                    >
+                        {t('Login')}
+                    </BotaoPadrao>
+                  </View>
+                  <View className="h-[50px]">
+                    <BotaoPadrao
+                        onPress={() => router.push('/(SignIn)/(Configuracoes)/meu-setup')}
+                        varianteBackgroundDark='dark-gray'
+                        varianteBackgroundLight='black'
+                        varianteFonte='roboto'
+                        varianteTextColor='white'
+                    >
+                        {t('Meu Setup')}
+                    </BotaoPadrao>
+                  </View>
+                  <View className="h-[50px]">
+                    <BotaoPadrao
+                        onPress={handleClearCache}
+                        varianteBackgroundDark='dark-gray'
+                        varianteBackgroundLight='black'
+                        varianteFonte='roboto'
+                        varianteTextColor='white'
+                    >
+                        Limpar Cache ({favoritos.length})
+                    </BotaoPadrao>
+                  </View>
+                  <View className="h-[50px]">
+                    <BotaoPadrao
+                        onPress={togglePopup}
+                        varianteBackgroundDark='dark-gray'
+                        varianteBackgroundLight='black'
+                        varianteFonte='saira-medium'
+                        varianteTextColor='white'
+                    >
+                        {t('Abrir Login (Popup)')}
+                    </BotaoPadrao>
+                  </View>
+                  <View className="h-[50px]">
+                    <BotaoPadrao
+                        onPress={() => router.push('/(SignIn)/(Configuracoes)/configuracoes')}
+                        varianteBackgroundDark='dark-gray'
+                        varianteBackgroundLight='black'
+                        varianteFonte='saira-medium'
+                        varianteTextColor='white'
+                    >
+                        {t('Abrir Configurações')}
+                    </BotaoPadrao>
+                  </View>
+                  <View className="h-[50px]">
+                    <BotaoPadrao
+                        onPress={() => router.push('/(SignIn)/home')}
+                        varianteBackgroundDark='dark-gray'
+                        varianteBackgroundLight='black'
+                        varianteFonte='saira-medium'
+                        varianteTextColor='white'
+                    >
+                        {t('Home')}
+                    </BotaoPadrao>
+                  </View>
+                  <View className="h-[50px]">
+                    <BotaoPadrao
+                        onPress={() => router.push('/(SignIn)/bluetoothConnect')}
+                        varianteBackgroundDark='dark-gray'
+                        varianteBackgroundLight='black'
+                        varianteFonte='saira-medium'
+                        varianteTextColor='white'
+                    >
+                        {t('Bluetooth')}
+                    </BotaoPadrao>
+                  </View>
+                </ScrollView>
+            </View>
+            {/* --- FIM DA ÁREA DE NAVEGAÇÃO --- */}
 
-            {/* Lista de Botões de Navegação (Agora todos no mesmo fluxo) */}
-            <View className='h-[20%]'>
-              <BotaoPadrao
-                onPress={() => router.push('/(SignOut)/login')}
-                varianteBackgroundDark='dark-gray'
-                varianteBackgroundLight='black'
-                varianteFonte='roboto'
-                varianteTextColor='white'
-                >
-                {t('Login')}
-              </BotaoPadrao>
-            </View>
-            <View className='h-[20%]'>
-              <BotaoPadrao
-                onPress={() => router.push('/(SignIn)/(Configuracoes)/meu-setup')}
-                varianteBackgroundDark='dark-gray'
-                varianteBackgroundLight='black'
-                varianteFonte='roboto'
-                varianteTextColor='white'
-                >
-                {t('Meu Setup')}
-              </BotaoPadrao>
-            </View>
-
-            <View className='h-[20%]'>
-              <BotaoPadrao
-                onPress={handleClearCache}
-                varianteBackgroundDark='dark-gray'
-                varianteBackgroundLight='black'
-                varianteFonte='roboto'
-                varianteTextColor='white'
-                >
-                Limpar Cache Favoritos ({favoritos.length})
-              </BotaoPadrao>
-            </View>
-
-            <View className='h-[20%]'>
-              <BotaoPadrao
-                onPress={togglePopup}
-                varianteBackgroundDark='dark-gray'
-                varianteBackgroundLight='black'
-                varianteFonte='saira-medium'
-                varianteTextColor='white'
-                >
-                {t('Abrir Login (Popup)')}
-              </BotaoPadrao>
-            </View>
-            <View className='h-[20%]'>
-              <BotaoPadrao
-                onPress={() => router.push('/(SignIn)/(Configuracoes)/configuracoes')}
-                varianteBackgroundDark='dark-gray'
-                varianteBackgroundLight='black'
-                varianteFonte='saira-medium'
-                varianteTextColor='white'
-                >
-                {t('Abrir Configurações')}
-              </BotaoPadrao>
-            </View>
-            <View className='h-[20%]'>
-              <BotaoPadrao
-                onPress={() => router.push('/(SignIn)/home')}
-                varianteBackgroundDark='dark-gray'
-                varianteBackgroundLight='black'
-                varianteFonte='saira-medium'
-                varianteTextColor='white'
-                >
-                {t('Home')}
-              </BotaoPadrao>
-            </View>
-          </View>
         </View>
       </ScrollView>
 
