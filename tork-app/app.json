@@ -7,7 +7,7 @@
     "icon": "./assets/images/logo-tela-clara.png",
     "scheme": "torkone",
     "userInterfaceStyle": "automatic",
-    "newArchEnabled": false,
+    "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
       "infoPlist": {
