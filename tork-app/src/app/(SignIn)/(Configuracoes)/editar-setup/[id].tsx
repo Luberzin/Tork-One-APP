@@ -18,7 +18,7 @@ import { useFavoritos } from "@/src/context/favoritosContext";
 export default function EditarSetup() {
     const { toggleTheme, theme } = useAppTheme();
     const { toggleLanguage, currentLanguage } = useIdioma();
-    const {t, i18n} = useTranslation();
+    const { t } = useTranslation();
     const { user } = useAuth();
     const { updateSetupAsync, isUpdating, deleteSetupAsync, isDeleting, getSetupById, setups, isLoading } = useSetups();
     const { removeFavoritoById } = useFavoritos();

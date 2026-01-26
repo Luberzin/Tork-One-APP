@@ -1,5 +1,5 @@
 import React from 'react';
-import { View, Text } from 'react-native';
+import { View, Text, Platform, StatusBar, useWindowDimensions } from 'react-native';
 import Modal from 'react-native-modal';
 import BotaoPadrao from '../BotaoPadrao';
 import { useColorScheme } from 'nativewind';
@@ -29,7 +29,11 @@ export default function PopUp({
     onPress,
     onPressDois,
 }: PopUpProps) {
+
+    const { width: screenWidth, height: screenHeight } = useWindowDimensions();
     const { theme = "light" } = useAppTheme();
+    const statusBarHeight = Platform.OS === 'android' ? StatusBar.currentHeight ?? 0 : 0;
+
     return (
       <Modal
         isVisible={isVisible}
@@ -38,6 +42,9 @@ export default function PopUp({
         animationOut="pulse"
         backdropOpacity={0.5}
         key={theme}
+        deviceHeight={screenHeight + statusBarHeight}
+        deviceWidth={screenWidth}
+        coverScreen={true}
       >
         <View className="bg-white dark:bg-tork-dark-gray rounded-[10px] px-6 py-6 items-center gap-y-5 justify-center w-full max-w-[450px] self-center">
           <View className="flex flex-col justify-center items-center w-full">

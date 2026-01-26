@@ -1,5 +1,5 @@
 import React, { useMemo } from 'react';
-import { View, Text, TouchableOpacity, Dimensions } from 'react-native';
+import { View, Text, TouchableOpacity, useWindowDimensions, StatusBar, Platform } from 'react-native';
 import { Image } from 'expo-image';
 import Modal from 'react-native-modal';
 import { router } from 'expo-router';
@@ -8,10 +8,7 @@ import { useColorScheme } from 'nativewind';
 import { useAuth } from '../context/authContext';
 import * as WebBrowser from 'expo-web-browser';
 import { useTranslation } from 'react-i18next';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
-// Pegamos as dimensões fora do componente para não recalcular
-const { width: screenWidth, height: screenHeight } = Dimensions.get('window');
 
 interface SideBarProps {
     isVisible: boolean;
@@ -21,6 +18,8 @@ interface SideBarProps {
 // ... seus imports
 
 export default function SideBar({ isVisible, onClose }: SideBarProps) {
+    const { width: screenWidth, height: screenHeight } = useWindowDimensions();
+    const statusBarHeight = Platform.OS === 'android' ? StatusBar.currentHeight ?? 0 : 0;
     const { colorScheme } = useColorScheme();
     const { signOut } = useAuth();
     const { t } = useTranslation();
@@ -57,32 +56,31 @@ export default function SideBar({ isVisible, onClose }: SideBarProps) {
             isVisible={isVisible}
             onBackdropPress={onClose}
             onBackButtonPress={onClose}
-            onModalHide={handleModalHide} // <--- CHAVE PARA O FIM DAS PISCADAS
-            
+            onModalHide={handleModalHide}
+
             animationIn="slideInLeft"
             animationOut="slideOutLeft"
-            animationInTiming={300}
-            animationOutTiming={300}
-            useNativeDriver={true}
-            useNativeDriverForBackdrop={true}
-            
-            // Aumentar levemente para evitar o snap do fundo
-            backdropTransitionInTiming={300}
-            backdropTransitionOutTiming={300}
-            
-            deviceHeight={screenHeight}
+            animationInTiming={280}
+            animationOutTiming={280}
+
+            useNativeDriver
+            useNativeDriverForBackdrop
+
+            deviceHeight={screenHeight + statusBarHeight}
             deviceWidth={screenWidth}
-            
-            // Se o conteúdo "sumir" antes da hora, mude para true
+
             hideModalContentWhileAnimating={false}
+            backdropTransitionInTiming={280}
+            backdropTransitionOutTiming={280}
+
+            coverScreen={true}
 
             style={{ margin: 0, justifyContent: 'flex-start' }}
-            statusBarTranslucent
-        >
+            >
             <View 
                 style={{ 
                     width: sidebarWidth,
-                    height: '100%',
+                    height: screenHeight + statusBarHeight,
                     backgroundColor: colorScheme === 'dark' ? '#1e1e1e' : '#F5F5F5' 
                 }}
             >
