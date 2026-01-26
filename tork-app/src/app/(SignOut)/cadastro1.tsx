@@ -64,18 +64,31 @@ export default function Cadastro1() {
 
     } catch (error: any) {
         console.error(error);
-        const mensagemErro = error.response?.data?.message || "Ocorreu um erro ao tentar cadastrar.";
+        let tituloErro = t('Erro');
+        let mensagemErro = t('Ocorreu um erro ao tentar cadastrar.');
         
-        // Verifica se é erro de usuário já cadastrado
-        if (mensagemErro.includes('já cadastrado')) {
-            Alert.alert(
-                t("Email já cadastrado"), 
-                t("Por favor, faça login ou use outro email."),
-                [{ text: "OK", style: "default" }]
-            );
+        if (error.response) {
+            // Backend retornou uma resposta com erro
+            const mensagemBackend = error.response.data?.message;
+            
+            if (mensagemBackend) {
+                // Se for um array de mensagens (validação), pega a primeira
+                if (Array.isArray(mensagemBackend)) {
+                    mensagemErro = mensagemBackend[0];
+                } else {
+                    mensagemErro = mensagemBackend;
+                }
+            }
+        } else if (error.request) {
+            // Erro de conexão - sem resposta do servidor
+            tituloErro = t('Erro de Conexão');
+            mensagemErro = t('Não foi possível conectar ao servidor. Verifique sua internet.');
         } else {
-            Alert.alert(t("Atenção"), mensagemErro);
+            // Outro tipo de erro
+            mensagemErro = t('Ocorreu um erro inesperado. Tente novamente.');
         }
+
+        Alert.alert(tituloErro, mensagemErro);
     } finally {
         setIsLoading(false);
     }

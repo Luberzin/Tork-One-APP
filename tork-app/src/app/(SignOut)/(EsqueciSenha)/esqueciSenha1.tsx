@@ -71,13 +71,33 @@ export default function EsqueciMinhaSenha1() {
         await api.post('/auth/enviar-token',  values )
 
         setIsPopUpVisible(true)
-    } catch(error){
+    } catch(error: any){
         console.error(error)
-        Alert.alert(
-          t('Erro'),
-          t('Não foi possível enviar o código. Verifique o email e tente novamente.'),
-          [{ text: t('Ok') }]
-        )
+        let tituloErro = t('Erro');
+        let mensagemErro = t('Não foi possível enviar o código.');
+
+        if (error.response) {
+            // Backend retornou uma resposta com erro
+            const mensagemBackend = error.response.data?.message;
+            
+            if (mensagemBackend) {
+                // Se for um array de mensagens (validação), pega a primeira
+                if (Array.isArray(mensagemBackend)) {
+                    mensagemErro = mensagemBackend[0];
+                } else {
+                    mensagemErro = mensagemBackend;
+                }
+            }
+        } else if (error.request) {
+            // Erro de conexão - sem resposta do servidor
+            tituloErro = t('Erro de Conexão');
+            mensagemErro = t('Não foi possível conectar ao servidor. Verifique sua internet.');
+        } else {
+            // Outro tipo de erro
+            mensagemErro = t('Ocorreu um erro inesperado. Tente novamente.');
+        }
+
+        Alert.alert(tituloErro, mensagemErro);
     } finally {
         setIsLoading(false);
     }

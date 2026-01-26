@@ -179,15 +179,16 @@ export default function EditarSetup() {
                 </TouchableOpacity>
             </View>
             <View className='px-5 py-6 bg-[#FAFAFA] dark:bg-tork-bg-dark'>
-                <View className='h-10'>
+                <View className='h-[50px]'>
                     <BotaoPadrao 
-                        onPress={() => router.push('/(SignIn)/(Configuracoes)/criar-setup')}
+                        onPress={handleEditarSetup}
+                        disabled={isUpdating}
                         varianteBackgroundDark='dark-gray'
                         varianteBackgroundLight='black'
                         varianteFonte='saira-medium'
                         varianteTextColor='white'
                     >
-                        {t('Criar Setup')}
+                        {isUpdating ? <ActivityIndicator color="#FFF" /> : t('Confirmar Edição')}
                     </BotaoPadrao>
                 </View>
             </View>

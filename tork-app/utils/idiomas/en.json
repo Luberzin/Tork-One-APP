@@ -60,6 +60,17 @@
         "Versão":"Version",
         "Email já cadastrado": "Email already registered",
         "Por favor, faça login ou use outro email.": "This email is already registered. Please log in or use another email.",
-        "Atenção": "Attention"
+        "Atenção": "Attention",
+        "Erro": "Error",
+        "Não foi possível realizar o login. Tente novamente.": "Unable to log in. Please try again.",
+        "Sua conta ainda não foi ativada. Verifique seu email.": "Your account has not been activated yet. Check your email.",
+        "Email ou senha incorretos.": "Incorrect email or password.",
+        "Usuário não encontrado. Verifique o email digitado.": "User not found. Check the email entered.",
+        "Dados inválidos. Verifique as informações.": "Invalid data. Check the information.",
+        "Erro no servidor. Tente novamente mais tarde.": "Server error. Please try again later.",
+        "Erro ao realizar login. Tente novamente.": "Error logging in. Please try again.",
+        "Erro de Conexão": "Connection Error",
+        "Não foi possível conectar ao servidor. Verifique sua internet.": "Unable to connect to the server. Check your internet.",
+        "Ocorreu um erro inesperado. Tente novamente.": "An unexpected error occurred. Please try again."
     }
 }
