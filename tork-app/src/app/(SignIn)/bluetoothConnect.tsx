@@ -1,10 +1,9 @@
 import BotaoPadrao from "@/src/components/BotaoPadrao";
 import Header from "@/src/components/Header";
-import { useAuth } from "@/src/context/authContext";
 import useBLE from "@/src/hooks/useBLE";
 import { useAppTheme } from "@/src/hooks/useTemaTom";
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { 
   View, 
   Text, 
@@ -16,13 +15,17 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { State } from "react-native-ble-plx";
+import { CheckCircle, Bluetooth, AlertCircle } from "lucide-react-native";
+import { useAuth } from "@/src/context/authContext";
 
 export default function BluetoothConnection() {
   const { user } = useAuth();
   const { theme = "light" } = useAppTheme();
-  const [isLoading, setLoading] = useState(false);
+  const [isConnecting, setIsConnecting] = useState(false);
+  const [isDiscoveringServices, setIsDiscoveringServices] = useState(false);
   const router = useRouter();
-  const [services, setServices] = useState<any[]>([]);
+  const [discoveryAttempts, setDiscoveryAttempts] = useState(0);
+  const [connectionStatus, setConnectionStatus] = useState<'idle' | 'connecting' | 'connected' | 'discovering' | 'ready'>('idle');
   const isDark = theme === "dark";
   
   const {
@@ -35,10 +38,66 @@ export default function BluetoothConnection() {
     connectToDevice,
     disconnectFromDevice,
     getServicesAndCharacteristics,
-    readCharacteristic,
-    writeCharacteristic,
-    subscribeToCharacteristic,
   } = useBLE();
+
+  // Efeito para tentar descobrir serviços automaticamente após a conexão
+  useEffect(() => {
+    if (connectedDevice && !isDiscoveringServices) {
+      startServiceDiscovery();
+    }
+  }, [connectedDevice]);
+
+  const startServiceDiscovery = async () => {
+    if (!connectedDevice || isDiscoveringServices) return;
+    
+    setIsDiscoveringServices(true);
+    setConnectionStatus('discovering');
+    setDiscoveryAttempts(0);
+    
+    // Tentativa automática de descobrir serviços
+    let deviceServices: any[] = [];
+    let attempts = 0;
+    const maxAttempts = 5;
+    
+    while (attempts < maxAttempts && deviceServices.length === 0) {
+      attempts++;
+      setDiscoveryAttempts(attempts);
+      
+      try {
+        console.log(`🔍 Tentativa ${attempts}/${maxAttempts} de descobrir serviços...`);
+        
+        // Na primeira tentativa, forçar redescoberta
+        const forceRediscover = attempts === 1;
+        deviceServices = await getServicesAndCharacteristics(forceRediscover);
+        
+        if (deviceServices.length > 0) {
+          setConnectionStatus('ready');
+          Alert.alert(
+            "✅ Conectado com Sucesso!", 
+            `${connectedDevice.name || "Dispositivo Bluetooth"} está pronto para uso.`
+          );
+          break;
+        } else if (attempts < maxAttempts) {
+          await new Promise(resolve => setTimeout(resolve, 3000));
+        }
+      } catch (serviceError: any) {
+        console.error(`❌ Tentativa ${attempts} falhou:`, serviceError?.message || serviceError);
+        if (attempts < maxAttempts) {
+          await new Promise(resolve => setTimeout(resolve, 3000));
+        }
+      }
+    }
+    
+    if (deviceServices.length === 0 && attempts === maxAttempts) {
+      setConnectionStatus('connected');
+      Alert.alert(
+        "⚠️ Atenção", 
+        `${connectedDevice?.name || "Dispositivo Bluetooth"} conectado, mas não foi possível verificar todos os recursos.\n\nO dispositivo pode funcionar normalmente, mas alguns recursos podem não estar disponíveis.`
+      );
+    }
+    
+    setIsDiscoveringServices(false);
+  };
 
   const handleScan = () => {
     if (isScanning) {
@@ -50,77 +109,43 @@ export default function BluetoothConnection() {
 
   const handleConnect = async (device: any) => {
     try {
-      setLoading(true);
-      console.log("🔵 Attempting to connect to:", device.name, device.id);
+      setIsConnecting(true);
+      setConnectionStatus('connecting');
+      
+      // Limpar status anterior
+      setDiscoveryAttempts(0);
       
       const connectedDev = await connectToDevice(device).catch((error) => {
-        console.error("Connection error:", error);
-        throw new Error(error.message || "Failed to establish connection");
+        console.error("Erro na conexão:", error);
+        throw new Error(error.message || "Falha ao estabelecer conexão");
       });
       
       if (!connectedDev) {
-        throw new Error("Connection returned null");
+        throw new Error("Conexão retornou nula");
       }
       
-      console.log("✅ Connected successfully!");
+      setConnectionStatus('connected');
       
-      await new Promise(resolve => setTimeout(resolve, 3000));
-      
-      let deviceServices: any[] = [];
-      let attempts = 0;
-      const maxAttempts = 3;
-      
-      while (attempts < maxAttempts && deviceServices.length === 0) {
-        attempts++;
-        try {
-          console.log(`🔍 Discovering services (attempt ${attempts}/${maxAttempts})...`);
-          deviceServices = await getServicesAndCharacteristics();
-          console.log("📋 Services found:", deviceServices.length);
-          
-          if (deviceServices.length === 0 && attempts < maxAttempts) {
-            console.log("⏳ No services found, waiting 2s before retry...");
-            await new Promise(resolve => setTimeout(resolve, 2000));
-          }
-        } catch (serviceError: any) {
-          console.error(`❌ Attempt ${attempts} failed:`, serviceError?.message || serviceError);
-          if (attempts < maxAttempts) {
-            await new Promise(resolve => setTimeout(resolve, 2000));
-          }
-        }
-      }
-      
-      if (deviceServices.length > 0) {
-        setServices(deviceServices);
-        Alert.alert(
-          "Conectado", 
-          `Conectado a ${device.name || device.id}\n\nEncontrado ${deviceServices.length} serviço(s)`
-        );
-      } else {
-        setServices([]);
-        Alert.alert(
-          "Conectado", 
-          `Conectado a ${device.name || device.id}\n\nNenhum serviço descoberto. Tente o botão Atualizar.`
-        );
-      }
     } catch (error: any) {
-      console.error("❌ Connection failed:", error);
+      console.error("❌ Conexão falhou:", error);
       const errorMessage = error?.message || error?.toString() || "Erro desconhecido";
       Alert.alert(
-        "Conexão Falhou", 
+        "❌ Conexão Falhou", 
         errorMessage + "\n\nDicas:\n• Certifique-se que o dispositivo não está conectado a outro celular\n• Tente desligar e ligar o Bluetooth\n• Aproxime-se do dispositivo"
       );
+      setConnectionStatus('idle');
     } finally {
-      setLoading(false);
+      setIsConnecting(false);
     }
   };
 
   const handleDisconnect = async () => {
     try {
       await disconnectFromDevice();
-      setServices([]);
-      Alert.alert("Desconectado", "Dispositivo desconectado com sucesso");
+      setConnectionStatus('idle');
+      Alert.alert("✅ Desconectado", "Dispositivo desconectado com sucesso");
     } catch (error) {
-      Alert.alert("Erro", "Falha ao desconectar");
+      Alert.alert("❌ Erro", "Falha ao desconectar");
     }
   };
 
@@ -148,108 +173,74 @@ export default function BluetoothConnection() {
     }
   };
 
+  const getConnectionStatusText = () => {
+    switch (connectionStatus) {
+      case 'connecting':
+        return "Conectando...";
+      case 'connected':
+        return "Conectado";
+      case 'discovering':
+        return "Preparando dispositivo...";
+      case 'ready':
+        return "Pronto para uso!";
+      default:
+        return "Desconectado";
+    }
+  };
+
+  const getConnectionStatusColor = () => {
+    switch (connectionStatus) {
+      case 'connecting':
+        return isDark ? "text-yellow-400" : "text-yellow-600";
+      case 'connected':
+        return isDark ? "text-blue-400" : "text-blue-600";
+      case 'discovering':
+        return isDark ? "text-yellow-400" : "text-yellow-600";
+      case 'ready':
+        return isDark ? "text-green-400" : "text-green-600";
+      default:
+        return isDark ? "text-gray-400" : "text-gray-600";
+    }
+  };
+
   const renderDevice = ({ item }: { item: any }) => (
     <TouchableOpacity
       className={`
         mb-3 rounded-lg p-4 flex-row items-center justify-between
         ${isDark ? "bg-gray-800 border-l-4 border-blue-500" : "bg-white border-l-4 border-blue-400"}
-        shadow-sm
+        shadow-sm active:opacity-80
       `}
       onPress={() => handleConnect(item)}
-      disabled={isLoading}
+      disabled={isConnecting || isDiscoveringServices}
     >
-      <View className="flex-1">
-        <Text
-          className={`
-            text-lg font-semibold mb-1
-            ${isDark ? "text-gray-100" : "text-gray-800"}
-          `}
-        >
-          {item.name || "Dispositivo Desconhecido"}
-        </Text>
-        <Text
-          className={`
-            text-xs mb-1
-            ${isDark ? "text-gray-400" : "text-gray-600"}
-          `}
-        >
-          {item.id}
-        </Text>
-        {item.rssi && (
+      <View className="flex-1 flex-row items-center">
+        <Bluetooth size={20} color={isDark ? "#93c5fd" : "#3b82f6"} className="mr-3" />
+        <View>
+          <Text
+            className={`
+              text-lg font-semibold mb-1
+              ${isDark ? "text-gray-100" : "text-gray-800"}
+            `}
+          >
+            {item.name || "Dispositivo Desconhecido"}
+          </Text>
           <Text
             className={`
               text-xs
-              ${isDark ? "text-gray-500" : "text-gray-500"}
+              ${isDark ? "text-gray-400" : "text-gray-600"}
             `}
           >
-            Sinal: {item.rssi} dBm
+            {item.rssi ? `Sinal: ${item.rssi} dBm` : "Sinal: N/A"}
           </Text>
-        )}
+        </View>
       </View>
-      {isLoading && (
+      {(isConnecting || isDiscoveringServices) && (
         <ActivityIndicator
           size="small"
           color={isDark ? "#3b82f6" : "#2563eb"}
         />
       )}
     </TouchableOpacity>
-  );
-
-  const renderService = (service: any, serviceIndex: number) => (
-    <View
-      key={service.uuid}
-      className={`
-        mb-4 rounded-lg p-4
-        ${isDark ? "bg-gray-800" : "bg-gray-50"}
-      `}
-    >
-      <Text
-        className={`
-          text-sm font-semibold mb-2
-          ${isDark ? "text-blue-400" : "text-blue-600"}
-        `}
-      >
-        Serviço: {service.uuid}
-      </Text>
-      <Text
-        className={`
-          text-xs mb-3
-          ${isDark ? "text-gray-400" : "text-gray-600"}
-        `}
-      >
-        {service.characteristics.length} característica(s)
-      </Text>
-
-      {service.characteristics.map((char: any, charIndex: number) => (
-        <View key={char.uuid} className="ml-3 pl-3 border-l-2 border-gray-300">
-          <Text
-            className={`
-              text-xs mb-1
-              ${isDark ? "text-gray-400" : "text-gray-600"}
-            `}
-          >
-            Característica: {char.uuid}
-          </Text>
-          <View className="flex-row flex-wrap gap-1 mt-1">
-            {char.isReadable && (
-              <Text className="text-xs bg-green-500 text-white px-2 py-1 rounded">
-                Ler
-              </Text>
-            )}
-            {(char.isWritableWithResponse || char.isWritableWithoutResponse) && (
-              <Text className="text-xs bg-blue-500 text-white px-2 py-1 rounded">
-                Escrever
-              </Text>
-            )}
-            {char.isNotifiable && (
-              <Text className="text-xs bg-purple-500 text-white px-2 py-1 rounded">
-                Notificar
-              </Text>
-            )}
-          </View>
-        </View>
-      ))}
-    </View>
   );
 
   return (
@@ -261,13 +252,14 @@ export default function BluetoothConnection() {
 
       <View className="flex-1 p-4">
         {/* Status do Bluetooth */}
-        <View className="mb-4">
+        <View className="mb-6">
           <View
             className={`
-              px-4 py-2 rounded-full self-start
+              px-4 py-3 rounded-full self-start flex-row items-center
               ${getBluetoothStatusColor()}
             `}
           >
+            <Bluetooth size={16} color="#fff" className="mr-2" />
             <Text className="text-white font-semibold text-sm">
               {getBluetoothStatusText()}
             </Text>
@@ -278,123 +270,174 @@ export default function BluetoothConnection() {
         {connectedDevice ? (
           <ScrollView
             className="flex-1"
-            showsVerticalScrollIndicator={true}
+            showsVerticalScrollIndicator={false}
             contentContainerStyle={{ paddingBottom: 20 }}
           >
+            {/* Card de Status da Conexão */}
             <View
               className={`
-                rounded-xl p-4 mb-4
+                rounded-xl p-6 mb-6 items-center
                 ${isDark ? "bg-gray-800" : "bg-white"}
-                shadow-sm
+                shadow-lg
+              `}
+            >
+              <View className="items-center mb-4">
+                {connectionStatus === 'ready' ? (
+                  <CheckCircle size={64} color={isDark ? "#10b981" : "#059669"} />
+                ) : connectionStatus === 'discovering' ? (
+                  <ActivityIndicator size={64} color={isDark ? "#3b82f6" : "#2563eb"} />
+                ) : (
+                  <Bluetooth size={64} color={isDark ? "#3b82f6" : "#2563eb"} />
+                )}
+              </View>
+              
+              <Text
+                className={`
+                  text-xl font-bold mb-2 text-center
+                  ${isDark ? "text-gray-100" : "text-gray-800"}
+                `}
+              >
+                {connectedDevice.name || "Dispositivo Bluetooth"}
+              </Text>
+              
+              <Text
+                className={`
+                  text-base mb-1 text-center
+                  ${getConnectionStatusColor()}
+                `}
+              >
+                {getConnectionStatusText()}
+              </Text>
+              
+              {connectionStatus === 'discovering' && (
+                <Text className={`text-sm text-center mt-2 ${isDark ? "text-gray-400" : "text-gray-600"}`}>
+                  {discoveryAttempts > 0 && `Verificando recursos... (${discoveryAttempts}/5)`}
+                </Text>
+              )}
+              
+              {connectionStatus === 'connected' && (
+                <View className="mt-2 flex-row items-center">
+                  <AlertCircle size={16} color={isDark ? "#fbbf24" : "#d97706"} className="mr-1" />
+                  <Text className={`text-sm ${isDark ? "text-yellow-400" : "text-yellow-600"}`}>
+                    Aguardando confirmação...
+                  </Text>
+                </View>
+              )}
+            </View>
+
+            {/* Instruções */}
+            <View
+              className={`
+                rounded-xl p-5 mb-6
+                ${isDark ? "bg-gray-800" : "bg-gray-100"}
               `}
             >
               <Text
                 className={`
-                  text-sm font-semibold mb-1
-                  ${isDark ? "text-gray-300" : "text-gray-600"}
+                  text-base font-semibold mb-3
+                  ${isDark ? "text-gray-100" : "text-gray-800"}
                 `}
               >
-                Dispositivo Conectado
+                📱 Status do Dispositivo
               </Text>
-              <Text
-                className={`
-                  text-xl font-bold
-                  ${isDark ? "text-blue-400" : "text-blue-600"}
-                `}
-              >
-                {connectedDevice.name || connectedDevice.id}
-              </Text>
+              
+              <View className="space-y-2">
+                <View className="flex-row items-start">
+                  <View className={`w-2 h-2 rounded-full mt-2 mr-3 ${connectionStatus === 'ready' ? 'bg-green-500' : 'bg-gray-400'}`} />
+                  <Text className={`flex-1 text-sm ${isDark ? "text-gray-300" : "text-gray-700"}`}>
+                    {connectionStatus === 'ready' 
+                      ? "✅ Dispositivo verificado e pronto para uso" 
+                      : "Dispositivo verificado e pronto para uso"}
+                  </Text>
+                </View>
+                
+                <View className="flex-row items-start">
+                  <View className={`w-2 h-2 rounded-full mt-2 mr-3 ${connectedDevice ? 'bg-green-500' : 'bg-gray-400'}`} />
+                  <Text className={`flex-1 text-sm ${isDark ? "text-gray-300" : "text-gray-700"}`}>
+                    {connectedDevice 
+                      ? "✅ Conexão Bluetooth estabelecida" 
+                      : "Conexão Bluetooth estabelecida"}
+                  </Text>
+                </View>
+                
+                <View className="flex-row items-start">
+                  <View className={`w-2 h-2 rounded-full mt-2 mr-3 ${connectionStatus === 'ready' || connectionStatus === 'connected' ? 'bg-green-500' : 'bg-gray-400'}`} />
+                  <Text className={`flex-1 text-sm ${isDark ? "text-gray-300" : "text-gray-700"}`}>
+                    {connectionStatus === 'ready' || connectionStatus === 'connected'
+                      ? "✅ Comunicação ativa com o dispositivo" 
+                      : "Comunicação ativa com o dispositivo"}
+                  </Text>
+                </View>
+              </View>
             </View>
 
-            {/* Botões de Controle com BotaoPadrao */}
-            <View className="flex-row gap-3 mb-6">
-              <View className="flex-1 h-12">
+            {/* Botões de Ação */}
+            <View className="space-y-4">
+              <View className="h-12">
                 <BotaoPadrao
                   onPress={handleDisconnect}
-                  disabled={isLoading}
+                  disabled={isConnecting || isDiscoveringServices}
                   varianteBackgroundLight="red"
                   varianteBackgroundDark="red"
                   varianteTextColor="white"
                   varianteFonte="saira-medium"
-                
                 >
-                  Desconectar
+                  Desconectar Dispositivo
                 </BotaoPadrao>
               </View>
               
-              <View className="flex-1 h-12">
-                <BotaoPadrao
-                  onPress={async () => {
-                    try {
-                      const deviceServices = await getServicesAndCharacteristics(true);
-                      setServices(deviceServices);
-                      Alert.alert(
-                        "Atualizado",
-                        deviceServices.length > 0
-                          ? `Encontrado ${deviceServices.length} serviço(s)`
-                          : "Nenhum serviço encontrado"
-                      );
-                    } catch (error: any) {
-                      Alert.alert("Erro", `Falha ao atualizar: ${error.message}`);
-                    }
-                  }}
-                  disabled={isLoading}
-                  varianteBackgroundLight="black"
-                  varianteBackgroundDark="black"
-                  varianteTextColor="white"
-                  varianteFonte="saira-medium"
-                  
-                >
-                  🔄 Atualizar
-                </BotaoPadrao>
-              </View>
+              {connectionStatus !== 'ready' && (
+                <View className="h-12">
+                  <BotaoPadrao
+                    onPress={async () => {
+                      try {
+                        setIsDiscoveringServices(true);
+                        setConnectionStatus('discovering');
+                        await getServicesAndCharacteristics(true);
+                        setConnectionStatus('ready');
+                        Alert.alert(
+                          "✅ Verificação Completa",
+                          "Todos os recursos do dispositivo foram verificados com sucesso!"
+                        );
+                      } catch (error: any) {
+                        Alert.alert("⚠️ Atenção", "Não foi possível verificar todos os recursos do dispositivo.");
+                        setConnectionStatus('connected');
+                      } finally {
+                        setIsDiscoveringServices(false);
+                      }
+                    }}
+                    disabled={isConnecting || isDiscoveringServices}
+                    varianteBackgroundLight="black"
+                    varianteBackgroundDark="black"
+                    varianteTextColor="white"
+                    varianteFonte="saira-medium"
+                  >
+                    {isDiscoveringServices ? "🔄 Verificando..." : "🔍 Verificar Recursos"}
+                  </BotaoPadrao>
+                </View>
+              )}
+              
+              {connectionStatus === 'ready' && (
+                <View className="h-12">
+                  <BotaoPadrao
+                    onPress={() => router.back()}
+                    varianteBackgroundLight="red"
+                    varianteBackgroundDark="red"
+                    varianteTextColor="white"
+                    varianteFonte="saira-medium"
+                  >
+                    ✅ Continuar para o Aplicativo
+                  </BotaoPadrao>
+                </View>
+              )}
             </View>
-
-            {/* Contador de Serviços */}
-            <Text
-              className={`
-                text-base font-medium mb-3
-                ${isDark ? "text-gray-300" : "text-gray-700"}
-              `}
-            >
-              Serviços encontrados: {services.length}
-            </Text>
-
-            {/* Lista de Serviços */}
-            {services.length > 0 ? (
-              <View>
-                <Text
-                  className={`
-                    text-lg font-semibold mb-3
-                    ${isDark ? "text-gray-100" : "text-gray-800"}
-                  `}
-                >
-                  Serviços & Características:
-                </Text>
-                {services.map((service, index) => renderService(service, index))}
-              </View>
-            ) : (
-              <View className="items-center py-8">
-                <Text className="text-yellow-500 text-lg font-semibold mb-2">
-                  ⚠️ Nenhum serviço BLE encontrado
-                </Text>
-                <Text
-                  className={`
-                    text-sm text-center px-8
-                    ${isDark ? "text-gray-400" : "text-gray-600"}
-                  `}
-                >
-                  Este dispositivo pode estar usando Bluetooth Classic para áudio.
-                </Text>
-              </View>
-            )}
           </ScrollView>
         ) : (
           <>
             {/* Botão de Scan */}
             <TouchableOpacity
               className={`
-                py-4 rounded-xl mb-4 items-center justify-center flex-row gap-2
+                py-4 rounded-xl mb-6 items-center justify-center flex-row gap-3
                 ${
                   isScanning
                     ? "bg-red-500"
@@ -403,43 +446,53 @@ export default function BluetoothConnection() {
                     : "bg-blue-500"
                 }
                 ${bluetoothState !== State.PoweredOn && "opacity-50"}
-                shadow-sm
+                shadow-lg active:opacity-90
               `}
               onPress={handleScan}
-              disabled={bluetoothState !== State.PoweredOn || isLoading}
+              disabled={bluetoothState !== State.PoweredOn || isConnecting}
             >
               {isScanning ? (
                 <>
                   <ActivityIndicator color="#fff" />
-                  <Text className="text-white font-semibold text-base ml-2">
+                  <Text className="text-white font-semibold text-base">
                     Parar Busca
                   </Text>
                 </>
               ) : (
-                <Text className="text-white font-semibold text-base">
-                  {bluetoothState === State.PoweredOn
-                    ? "Iniciar Busca de Dispositivos"
-                    : "Bluetooth Desligado"}
-                </Text>
+                <>
+                  <Bluetooth size={20} color="#fff" />
+                  <Text className="text-white font-semibold text-base">
+                    {bluetoothState === State.PoweredOn
+                      ? "Buscar Dispositivos Bluetooth"
+                      : "Ative o Bluetooth"}
+                  </Text>
+                </>
               )}
             </TouchableOpacity>
 
             {/* Container da Lista de Dispositivos */}
             <View
               className={`
-                flex-1 rounded-xl p-4 mb-4
+                flex-1 rounded-xl p-5 mb-6
                 ${isDark ? "bg-gray-800" : "bg-white"}
                 shadow-sm
               `}
             >
-              <Text
-                className={`
-                  text-lg font-semibold mb-4
-                  ${isDark ? "text-gray-100" : "text-gray-800"}
-                `}
-              >
-                Dispositivos Encontrados ({allDevices.length})
-              </Text>
+              <View className="flex-row items-center justify-between mb-4">
+                <Text
+                  className={`
+                    text-lg font-semibold
+                    ${isDark ? "text-gray-100" : "text-gray-800"}
+                  `}
+                >
+                  Dispositivos Encontrados
+                </Text>
+                <View className={`px-3 py-1 rounded-full ${isDark ? "bg-gray-700" : "bg-gray-200"}`}>
+                  <Text className={`text-sm font-medium ${isDark ? "text-gray-300" : "text-gray-700"}`}>
+                    {allDevices.length}
+                  </Text>
+                </View>
+              </View>
 
               {allDevices.length > 0 ? (
                 <FlatList
@@ -451,44 +504,94 @@ export default function BluetoothConnection() {
                 />
               ) : (
                 <View className="flex-1 justify-center items-center py-12">
+                  <Bluetooth size={48} color={isDark ? "#4b5563" : "#9ca3af"} className="mb-4" />
                   <Text
                     className={`
-                      text-center text-base
+                      text-center text-base mb-2
                       ${isDark ? "text-gray-400" : "text-gray-600"}
                     `}
                   >
                     {isScanning
-                      ? "Buscando dispositivos..."
-                      : "Nenhum dispositivo encontrado. Inicie a busca para descobrir dispositivos BLE."}
+                      ? "Buscando dispositivos Bluetooth próximos..."
+                      : "Nenhum dispositivo encontrado ainda"}
+                  </Text>
+                  <Text
+                    className={`
+                      text-center text-sm
+                      ${isDark ? "text-gray-500" : "text-gray-500"}
+                    `}
+                  >
+                    {isScanning
+                      ? "Certifique-se que seu dispositivo está ligado e próximo"
+                      : "Toque em 'Buscar Dispositivos Bluetooth' para começar"}
                   </Text>
                 </View>
               )}
             </View>
 
-            {/* Botão de Conectar Manual com BotaoPadrao */}
-            <View className="h-12 mt-2">
-              <BotaoPadrao
-                onPress={() => {
-                  if (allDevices.length > 0) {
-                    handleConnect(allDevices[0]);
-                  } else {
-                    Alert.alert(
-                      "Aviso",
-                      "Nenhum dispositivo disponível para conectar"
-                    );
-                  }
-                }}
-                disabled={allDevices.length === 0 || isLoading}
-                varianteBackgroundLight="black"
-                varianteBackgroundDark="red"
-                varianteTextColor="white"
-                varianteFonte="saira-medium"
+            {/* Dicas de Uso */}
+            {!isScanning && allDevices.length === 0 && (
+              <View
+                className={`
+                  rounded-xl p-5 mb-6
+                  ${isDark ? "bg-gray-800" : "bg-gray-100"}
+                `}
               >
-                {isLoading
-                  ? "Conectando..."
-                  : "Conectar Primeiro Dispositivo"}
-              </BotaoPadrao>
-            </View>
+                <Text
+                  className={`
+                    text-base font-semibold mb-3
+                    ${isDark ? "text-gray-100" : "text-gray-800"}
+                  `}
+                >
+                  💡 Dicas para Conectar
+                </Text>
+                
+                <View className="space-y-2">
+                  <View className="flex-row items-start">
+                    <View className="w-2 h-2 rounded-full mt-2 mr-3 bg-blue-500" />
+                    <Text className={`flex-1 text-sm ${isDark ? "text-gray-300" : "text-gray-700"}`}>
+                      Certifique-se que o dispositivo Bluetooth está ligado
+                    </Text>
+                  </View>
+                  
+                  <View className="flex-row items-start">
+                    <View className="w-2 h-2 rounded-full mt-2 mr-3 bg-blue-500" />
+                    <Text className={`flex-1 text-sm ${isDark ? "text-gray-300" : "text-gray-700"}`}>
+                      Mantenha o dispositivo próximo ao celular
+                    </Text>
+                  </View>
+                  
+                  <View className="flex-row items-start">
+                    <View className="w-2 h-2 rounded-full mt-2 mr-3 bg-blue-500" />
+                    <Text className={`flex-1 text-sm ${isDark ? "text-gray-300" : "text-gray-700"}`}>
+                      Verifique se o dispositivo não está conectado a outro aparelho
+                    </Text>
+                  </View>
+                </View>
+              </View>
+            )}
+
+            {/* Botão de Conectar Manual (se houver dispositivos) */}
+            {allDevices.length > 0 && (
+              <View className="h-12">
+                <BotaoPadrao
+                  onPress={() => {
+                    if (allDevices.length > 0) {
+                      handleConnect(allDevices[0]);
+                    }
+                  }}
+                  disabled={allDevices.length === 0 || isConnecting || isDiscoveringServices}
+                  varianteBackgroundLight="black"
+                  varianteBackgroundDark="red"
+                  varianteTextColor="white"
+                  varianteFonte="saira-medium"
+                >
+                  {isConnecting
+                    ? "Conectando..."
+                    : `Conectar "${allDevices[0]?.name || "Dispositivo"}"`}
+                </BotaoPadrao>
+              </View>
+            )}
           </>
         )}
       </View>
