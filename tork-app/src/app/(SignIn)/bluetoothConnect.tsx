@@ -5,35 +5,42 @@ import useBLE from "@/src/hooks/useBLE";
 import { useAppTheme } from "@/src/hooks/useTemaTom";
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { View, Text, Alert, FlatList, TouchableOpacity, ActivityIndicator, ScrollView, } from "react-native";
+import { 
+  View, 
+  Text, 
+  Alert, 
+  FlatList, 
+  TouchableOpacity, 
+  ActivityIndicator, 
+  ScrollView 
+} from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { State } from "react-native-ble-plx";
 
-
-
 export default function BluetoothConnection() {
-    const { user } = useAuth();
-    const { theme = "light" } = useAppTheme();
-    const [isLoading, setLoading] = useState(false);
-    const router = useRouter()
-    const [services, setServices] = useState<any[]>([]);
-    const isDark = theme === "dark";
-    const {
-        allDevices,
-        connectedDevice,
-        isScanning,
-        bluetoothState,
-        scanForDevices,
-        stopScanning,
-        connectToDevice,
-        disconnectFromDevice,
-        getServicesAndCharacteristics,
-        readCharacteristic,
-        writeCharacteristic,
-        subscribeToCharacteristic,
-    } = useBLE();
+  const { user } = useAuth();
+  const { theme = "light" } = useAppTheme();
+  const [isLoading, setLoading] = useState(false);
+  const router = useRouter();
+  const [services, setServices] = useState<any[]>([]);
+  const isDark = theme === "dark";
+  
+  const {
+    allDevices,
+    connectedDevice,
+    isScanning,
+    bluetoothState,
+    scanForDevices,
+    stopScanning,
+    connectToDevice,
+    disconnectFromDevice,
+    getServicesAndCharacteristics,
+    readCharacteristic,
+    writeCharacteristic,
+    subscribeToCharacteristic,
+  } = useBLE();
 
-    const handleScan = () => {
+  const handleScan = () => {
     if (isScanning) {
       stopScanning();
     } else {
@@ -41,75 +48,73 @@ export default function BluetoothConnection() {
     }
   };
 
-    const handleConnect = async (device: any) => {
+  const handleConnect = async (device: any) => {
+    try {
+      setLoading(true);
+      console.log("🔵 Attempting to connect to:", device.name, device.id);
+      
+      const connectedDev = await connectToDevice(device).catch((error) => {
+        console.error("Connection error:", error);
+        throw new Error(error.message || "Failed to establish connection");
+      });
+      
+      if (!connectedDev) {
+        throw new Error("Connection returned null");
+      }
+      
+      console.log("✅ Connected successfully!");
+      
+      await new Promise(resolve => setTimeout(resolve, 3000));
+      
+      let deviceServices: any[] = [];
+      let attempts = 0;
+      const maxAttempts = 3;
+      
+      while (attempts < maxAttempts && deviceServices.length === 0) {
+        attempts++;
         try {
-        setLoading(true);
-        console.log("🔵 Attempting to connect to:", device.name, device.id);
-        
-        const connectedDev = await connectToDevice(device).catch((error) => {
-            console.error("Connection error:", error);
-            throw new Error(error.message || "Failed to establish connection");
-        });
-        
-        if (!connectedDev) {
-            throw new Error("Connection returned null");
+          console.log(`🔍 Discovering services (attempt ${attempts}/${maxAttempts})...`);
+          deviceServices = await getServicesAndCharacteristics();
+          console.log("📋 Services found:", deviceServices.length);
+          
+          if (deviceServices.length === 0 && attempts < maxAttempts) {
+            console.log("⏳ No services found, waiting 2s before retry...");
+            await new Promise(resolve => setTimeout(resolve, 2000));
+          }
+        } catch (serviceError: any) {
+          console.error(`❌ Attempt ${attempts} failed:`, serviceError?.message || serviceError);
+          if (attempts < maxAttempts) {
+            await new Promise(resolve => setTimeout(resolve, 2000));
+          }
         }
-        
-        console.log("✅ Connected successfully!");
-        
-        // Wait for device to be ready
-        await new Promise(resolve => setTimeout(resolve, 3000));
-        
-        // Try to get services
-        let deviceServices: any[] = [];
-        let attempts = 0;
-        const maxAttempts = 3;
-        
-        while (attempts < maxAttempts && deviceServices.length === 0) {
-            attempts++;
-            try {
-            console.log(`🔍 Discovering services (attempt ${attempts}/${maxAttempts})...`);
-            deviceServices = await getServicesAndCharacteristics();
-            console.log("📋 Services found:", deviceServices.length);
-            
-            if (deviceServices.length === 0 && attempts < maxAttempts) {
-                console.log("⏳ No services found, waiting 2s before retry...");
-                await new Promise(resolve => setTimeout(resolve, 2000));
-            }
-            } catch (serviceError: any) {
-            console.error(`❌ Attempt ${attempts} failed:`, serviceError?.message || serviceError);
-            if (attempts < maxAttempts) {
-                await new Promise(resolve => setTimeout(resolve, 2000));
-            }
-            }
-        }
-        
-        if (deviceServices.length > 0) {
-            setServices(deviceServices);
-            Alert.alert(
-            "Conectado", 
-            `Conectado a ${device.name || device.id}\n\nEncontrado ${deviceServices.length} serviço(s)`
-            );
-        } else {
-            setServices([]);
-            Alert.alert(
-            "Conectado", 
-            `Conectado a ${device.name || device.id}\n\nNenhum serviço descoberto. Tente o botão Atualizar.`
-            );
-        }
-        } catch (error: any) {
-        console.error("❌ Connection failed:", error);
-        const errorMessage = error?.message || error?.toString() || "Erro desconhecido";
+      }
+      
+      if (deviceServices.length > 0) {
+        setServices(deviceServices);
         Alert.alert(
-            "Conexão Falhou", 
-            errorMessage + "\n\nDicas:\n• Certifique-se que o dispositivo não está conectado a outro celular\n• Tente desligar e ligar o Bluetooth\n• Aproxime-se do dispositivo"
+          "Conectado", 
+          `Conectado a ${device.name || device.id}\n\nEncontrado ${deviceServices.length} serviço(s)`
         );
-        } finally {
-        setLoading(false);
-        }
-    };
+      } else {
+        setServices([]);
+        Alert.alert(
+          "Conectado", 
+          `Conectado a ${device.name || device.id}\n\nNenhum serviço descoberto. Tente o botão Atualizar.`
+        );
+      }
+    } catch (error: any) {
+      console.error("❌ Connection failed:", error);
+      const errorMessage = error?.message || error?.toString() || "Erro desconhecido";
+      Alert.alert(
+        "Conexão Falhou", 
+        errorMessage + "\n\nDicas:\n• Certifique-se que o dispositivo não está conectado a outro celular\n• Tente desligar e ligar o Bluetooth\n• Aproxime-se do dispositivo"
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
 
-    const handleDisconnect = async () => {
+  const handleDisconnect = async () => {
     try {
       await disconnectFromDevice();
       setServices([]);
@@ -143,7 +148,6 @@ export default function BluetoothConnection() {
     }
   };
 
-  // Renderizar item da lista de dispositivos
   const renderDevice = ({ item }: { item: any }) => (
     <TouchableOpacity
       className={`
@@ -191,7 +195,6 @@ export default function BluetoothConnection() {
     </TouchableOpacity>
   );
 
-   // Renderizar serviço
   const renderService = (service: any, serviceIndex: number) => (
     <View
       key={service.uuid}
@@ -249,7 +252,7 @@ export default function BluetoothConnection() {
     </View>
   );
 
-    return (
+  return (
     <SafeAreaView
       className={`flex-1 ${isDark ? "bg-gray-900" : "bg-gray-50"}`}
       key={theme}
@@ -278,7 +281,6 @@ export default function BluetoothConnection() {
             showsVerticalScrollIndicator={true}
             contentContainerStyle={{ paddingBottom: 20 }}
           >
-            {/* Cabeçalho do Dispositivo Conectado */}
             <View
               className={`
                 rounded-xl p-4 mb-4
@@ -304,46 +306,48 @@ export default function BluetoothConnection() {
               </Text>
             </View>
 
-            {/* Botões de Controle */}
+            {/* Botões de Controle com BotaoPadrao */}
             <View className="flex-row gap-3 mb-6">
-              <TouchableOpacity
-                className={`
-                  flex-1 py-3 rounded-lg items-center
-                  ${isDark ? "bg-red-600" : "bg-red-500"}
-                `}
-                onPress={handleDisconnect}
-              >
-                <Text className="text-white font-semibold text-base">
+              <View className="flex-1 h-12">
+                <BotaoPadrao
+                  onPress={handleDisconnect}
+                  disabled={isLoading}
+                  varianteBackgroundLight="red"
+                  varianteBackgroundDark="red"
+                  varianteTextColor="white"
+                  varianteFonte="saira-medium"
+                
+                >
                   Desconectar
-                </Text>
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                className={`
-                  flex-1 py-3 rounded-lg items-center
-                  ${isDark ? "bg-blue-600" : "bg-blue-500"}
-                `}
-                onPress={async () => {
-                  try {
-                    const deviceServices = await getServicesAndCharacteristics(
-                      true
-                    );
-                    setServices(deviceServices);
-                    Alert.alert(
-                      "Atualizado",
-                      deviceServices.length > 0
-                        ? `Encontrado ${deviceServices.length} serviço(s)`
-                        : "Nenhum serviço encontrado"
-                    );
-                  } catch (error: any) {
-                    Alert.alert("Erro", `Falha ao atualizar: ${error.message}`);
-                  }
-                }}
-              >
-                <Text className="text-white font-semibold text-base">
+                </BotaoPadrao>
+              </View>
+              
+              <View className="flex-1 h-12">
+                <BotaoPadrao
+                  onPress={async () => {
+                    try {
+                      const deviceServices = await getServicesAndCharacteristics(true);
+                      setServices(deviceServices);
+                      Alert.alert(
+                        "Atualizado",
+                        deviceServices.length > 0
+                          ? `Encontrado ${deviceServices.length} serviço(s)`
+                          : "Nenhum serviço encontrado"
+                      );
+                    } catch (error: any) {
+                      Alert.alert("Erro", `Falha ao atualizar: ${error.message}`);
+                    }
+                  }}
+                  disabled={isLoading}
+                  varianteBackgroundLight="black"
+                  varianteBackgroundDark="black"
+                  varianteTextColor="white"
+                  varianteFonte="saira-medium"
+                  
+                >
                   🔄 Atualizar
-                </Text>
-              </TouchableOpacity>
+                </BotaoPadrao>
+              </View>
             </View>
 
             {/* Contador de Serviços */}
@@ -380,8 +384,7 @@ export default function BluetoothConnection() {
                     ${isDark ? "text-gray-400" : "text-gray-600"}
                   `}
                 >
-                  Este dispositivo pode estar usando Bluetooth Classic para
-                  áudio.
+                  Este dispositivo pode estar usando Bluetooth Classic para áudio.
                 </Text>
               </View>
             )}
@@ -462,8 +465,8 @@ export default function BluetoothConnection() {
               )}
             </View>
 
-            {/* Botão de Conectar Manual (opcional) */}
-            <View className="mt-2">
+            {/* Botão de Conectar Manual com BotaoPadrao */}
+            <View className="h-12 mt-2">
               <BotaoPadrao
                 onPress={() => {
                   if (allDevices.length > 0) {

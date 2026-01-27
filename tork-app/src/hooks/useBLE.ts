@@ -27,17 +27,25 @@ interface ServiceInfo {
   characteristics: CharacteristicInfo[];
 }
 
-const bleManager = new BleManager();
+// Criar uma instância única do BleManager
+const bleManager = new BleManager({
+  restoreStateIdentifier: "tork_ble_manager",
+  restoreStateFunction: (restoredState) => {
+    console.log("BLE State restored:", restoredState);
+  },
+});
 
 function useBLE() {
   const [allDevices, setAllDevices] = useState<BLEDevice[]>([]);
   const [connectedDevice, setConnectedDevice] = useState<Device | null>(null);
   const [isScanning, setIsScanning] = useState(false);
   const [bluetoothState, setBluetoothState] = useState<State>(State.Unknown);
+  const [connectionError, setConnectionError] = useState<string | null>(null);
 
   // Monitor Bluetooth state
   useEffect(() => {
     const subscription = bleManager.onStateChange((state) => {
+      console.log("📱 Bluetooth state changed:", state);
       setBluetoothState(state);
       if (state === State.PoweredOn) {
         subscription.remove();
@@ -51,58 +59,68 @@ function useBLE() {
 
   // Request Android 31+ permissions
   const requestAndroid31Permissions = async () => {
-    const bluetoothScanPermission = await PermissionsAndroid.request(
-      PermissionsAndroid.PERMISSIONS.BLUETOOTH_SCAN,
-      {
-        title: "Bluetooth Scan Permission",
-        message: "App needs Bluetooth Scan permission",
-        buttonPositive: "OK",
-      }
-    );
-    const bluetoothConnectPermission = await PermissionsAndroid.request(
-      PermissionsAndroid.PERMISSIONS.BLUETOOTH_CONNECT,
-      {
-        title: "Bluetooth Connect Permission",
-        message: "App needs Bluetooth Connect permission",
-        buttonPositive: "OK",
-      }
-    );
-    const fineLocationPermission = await PermissionsAndroid.request(
-      PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
-      {
-        title: "Location Permission",
-        message: "Bluetooth Low Energy requires Location",
-        buttonPositive: "OK",
-      }
-    );
+    try {
+      const bluetoothScanPermission = await PermissionsAndroid.request(
+        PermissionsAndroid.PERMISSIONS.BLUETOOTH_SCAN,
+        {
+          title: "Bluetooth Scan Permission",
+          message: "App needs Bluetooth Scan permission",
+          buttonPositive: "OK",
+        }
+      );
+      
+      const bluetoothConnectPermission = await PermissionsAndroid.request(
+        PermissionsAndroid.PERMISSIONS.BLUETOOTH_CONNECT,
+        {
+          title: "Bluetooth Connect Permission",
+          message: "App needs Bluetooth Connect permission",
+          buttonPositive: "OK",
+        }
+      );
+      
+      const fineLocationPermission = await PermissionsAndroid.request(
+        PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+        {
+          title: "Location Permission",
+          message: "Bluetooth Low Energy requires Location",
+          buttonPositive: "OK",
+        }
+      );
 
-    return (
-      bluetoothScanPermission === "granted" &&
-      bluetoothConnectPermission === "granted" &&
-      fineLocationPermission === "granted"
-    );
+      return (
+        bluetoothScanPermission === "granted" &&
+        bluetoothConnectPermission === "granted" &&
+        fineLocationPermission === "granted"
+      );
+    } catch (error) {
+      console.error("❌ Permission request error:", error);
+      return false;
+    }
   };
 
   // Request permissions based on platform
   const requestPermissions = async () => {
-    if (Platform.OS === "android") {
-      if ((ExpoDevice.platformApiLevel ?? -1) < 31) {
-        const granted = await PermissionsAndroid.request(
-          PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
-          {
-            title: "Location Permission",
-            message: "Bluetooth Low Energy requires Location",
-            buttonPositive: "OK",
-          }
-        );
-        return granted === PermissionsAndroid.RESULTS.GRANTED;
+    try {
+      if (Platform.OS === "android") {
+        if ((ExpoDevice.platformApiLevel ?? -1) < 31) {
+          const granted = await PermissionsAndroid.request(
+            PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+            {
+              title: "Location Permission",
+              message: "Bluetooth Low Energy requires Location",
+              buttonPositive: "OK",
+            }
+          );
+          return granted === PermissionsAndroid.RESULTS.GRANTED;
+        } else {
+          return await requestAndroid31Permissions();
+        }
       } else {
-        const isAndroid31PermissionsGranted =
-          await requestAndroid31Permissions();
-        return isAndroid31PermissionsGranted;
+        return true;
       }
-    } else {
-      return true;
+    } catch (error) {
+      console.error("❌ Request permissions error:", error);
+      return false;
     }
   };
 
@@ -112,151 +130,173 @@ function useBLE() {
   };
 
   // Scan for BLE devices
-  const scanForDevices = async () => {
-    const hasPermissions = await requestPermissions();
-    if (!hasPermissions) {
-      console.log("Permissions not granted");
-      return;
-    }
-
-    if (bluetoothState !== State.PoweredOn) {
-      console.log("Bluetooth is not powered on");
-      return;
-    }
-
-    setIsScanning(true);
-    setAllDevices([]);
-
-    bleManager.startDeviceScan(null, null, (error, device) => {
-      if (error) {
-        console.error("Scan error:", error);
-        setIsScanning(false);
+  const scanForDevices = useCallback(async () => {
+    try {
+      const hasPermissions = await requestPermissions();
+      if (!hasPermissions) {
+        console.log("❌ Permissions not granted");
         return;
       }
 
-      if (device) {
-        setAllDevices((prevState) => {
-          if (!isDuplicateDevice(prevState, device)) {
-            return [
-              ...prevState,
-              {
-                id: device.id,
-                name: device.name,
-                rssi: device.rssi,
-              },
-            ];
-          }
-          return prevState;
-        });
+      if (bluetoothState !== State.PoweredOn) {
+        console.log("❌ Bluetooth is not powered on");
+        return;
       }
-    });
 
-    // Stop scanning after 10 seconds
-    setTimeout(() => {
-      stopScanning();
-    }, 10000);
-  };
+      setIsScanning(true);
+      setAllDevices([]);
+      setConnectionError(null);
+
+      bleManager.startDeviceScan(null, null, (error, device) => {
+        if (error) {
+          console.error("❌ Scan error:", error);
+          setIsScanning(false);
+          return;
+        }
+
+        if (device) {
+          setAllDevices((prevState) => {
+            if (!isDuplicateDevice(prevState, device)) {
+              console.log("📱 Found device:", device.name || "Unnamed", device.id);
+              return [
+                ...prevState,
+                {
+                  id: device.id,
+                  name: device.name,
+                  rssi: device.rssi,
+                },
+              ];
+            }
+            return prevState;
+          });
+        }
+      });
+
+      // Stop scanning after 15 seconds
+      setTimeout(() => {
+        stopScanning();
+      }, 15000);
+    } catch (error) {
+      console.error("❌ Scan error:", error);
+      setIsScanning(false);
+    }
+  }, [bluetoothState]);
 
   // Stop scanning
-  const stopScanning = () => {
-    bleManager.stopDeviceScan();
-    setIsScanning(false);
-  };
+  const stopScanning = useCallback(() => {
+    try {
+      bleManager.stopDeviceScan();
+      setIsScanning(false);
+    } catch (error) {
+      console.error("❌ Stop scanning error:", error);
+    }
+  }, []);
 
-  // Connect to a device
-  const connectToDevice = async (device: BLEDevice) => {
+  // Connect to a device - VERSÃO MAIS SEGURA
+  const connectToDevice = useCallback(async (device: BLEDevice) => {
     try {
       console.log("🔌 Connecting to device:", device.id);
+      setConnectionError(null);
       
       // Stop any ongoing scan before connecting
       bleManager.stopDeviceScan();
+      setIsScanning(false);
       
-      const deviceConnection = await bleManager.connectToDevice(device.id, {
-        requestMTU: 517,
-        timeout: 10000, // 10 second timeout
-      }).catch((error) => {
-        console.error("Connection failed:", error);
-        // Throw a more descriptive error
-        if (error.message?.includes("Device disconnected") || error.message?.includes("Connection")) {
-          throw new Error("Failed to connect. Device may be out of range or already connected to another device.");
+      // Primeiro tente cancelar qualquer conexão existente
+      if (connectedDevice) {
+        try {
+          await bleManager.cancelDeviceConnection(connectedDevice.id);
+        } catch (cancelError) {
+          // Ignore cancel errors
+          console.log("ℹ️ No previous connection to cancel");
         }
-        throw new Error(`Connection failed: ${error.message || "Unknown error"}`);
+      }
+      
+      // Tente conectar com timeout
+      const connectionPromise = bleManager.connectToDevice(device.id, {
+        requestMTU: 256,
+        timeout: 30000, // 30 segundos timeout
       });
       
-      console.log("✓ Device connected");
+      // Adicionar timeout manual
+      const timeoutPromise = new Promise<Device>((_, reject) => {
+        setTimeout(() => reject(new Error("Connection timeout")), 30000);
+      });
+      
+      // Race entre conexão e timeout
+      const deviceConnection = await Promise.race([connectionPromise, timeoutPromise]);
+      
+      console.log("✅ Device connected:", deviceConnection.id);
       setConnectedDevice(deviceConnection);
       
-      console.log("🔍 Discovering services and characteristics...");
-      // Add a small delay before discovery to ensure device is ready
-      await new Promise(resolve => setTimeout(resolve, 500));
+      // Adicionar pequeno delay antes de descobrir serviços
+      await new Promise(resolve => setTimeout(resolve, 1000));
       
+      // Tentar descobrir serviços
       try {
+        console.log("🔍 Discovering services and characteristics...");
         await deviceConnection.discoverAllServicesAndCharacteristics();
-        console.log("✓ Discovery complete");
+        console.log("✅ Discovery complete");
       } catch (discoveryError) {
         console.warn("⚠️ Service discovery failed:", discoveryError);
-        // Continue anyway, we can try to get services later
+        // Continue mesmo com falha na descoberta
       }
       
-      // Monitor disconnection
-      const disconnectSubscription = bleManager.onDeviceDisconnected(
-        device.id, 
-        (error, disconnectedDevice) => {
-          if (error) {
-            console.error("Disconnection error:", error);
-          }
-          console.log("Device disconnected:", disconnectedDevice?.name);
-          setConnectedDevice(null);
-        }
-      );
-
       return deviceConnection;
+      
     } catch (error: any) {
       console.error("❌ Connection error:", error);
+      setConnectionError(error.message || "Unknown connection error");
       setConnectedDevice(null);
       
-      // Ensure we throw a proper Error object with message
-      if (error instanceof Error) {
-        throw error;
-      } else {
-        throw new Error(error?.message || "Failed to connect to device");
+      // Formatar mensagem de erro amigável
+      let errorMessage = "Failed to connect to device";
+      if (error.message) {
+        if (error.message.includes("Device was disconnected")) {
+          errorMessage = "Device disconnected unexpectedly";
+        } else if (error.message.includes("Connection timeout")) {
+          errorMessage = "Connection timeout - device not responding";
+        } else {
+          errorMessage = error.message;
+        }
       }
+      
+      throw new Error(errorMessage);
     }
-  };
+  }, [connectedDevice]);
 
   // Disconnect from device
-  const disconnectFromDevice = async () => {
+  const disconnectFromDevice = useCallback(async () => {
     if (connectedDevice) {
       try {
         console.log("🔌 Disconnecting from device:", connectedDevice.id);
         await bleManager.cancelDeviceConnection(connectedDevice.id);
-        setConnectedDevice(null);
         console.log("✅ Disconnected successfully");
       } catch (error: any) {
-        console.error("Disconnect error:", error);
-        // Force clear the state even if disconnect fails
+        console.error("⚠️ Disconnect error (may already be disconnected):", error);
+      } finally {
         setConnectedDevice(null);
+        setConnectionError(null);
       }
     }
-  };
+  }, [connectedDevice]);
 
   // Clean up and cancel all connections
-  const cleanup = async () => {
+  const cleanup = useCallback(async () => {
     try {
       console.log("🧹 Cleaning up BLE connections...");
       bleManager.stopDeviceScan();
+      setIsScanning(false);
       
       if (connectedDevice) {
-        await bleManager.cancelDeviceConnection(connectedDevice.id);
+        await disconnectFromDevice();
       }
       
-      setConnectedDevice(null);
-      setIsScanning(false);
       console.log("✅ Cleanup complete");
     } catch (error) {
-      console.error("Cleanup error:", error);
+      console.error("⚠️ Cleanup error:", error);
     }
-  };
+  }, [connectedDevice, disconnectFromDevice]);
 
   // Read from a characteristic
   const readCharacteristic = useCallback(async (
@@ -292,7 +332,7 @@ function useBLE() {
   const writeCharacteristic = useCallback(async (
     serviceUUID: string,
     characteristicUUID: string,
-    value: string, // Agora recebe base64 diretamente
+    value: string,
     withResponse: boolean = true
   ): Promise<void> => {
     if (!connectedDevice) {
@@ -300,29 +340,13 @@ function useBLE() {
     }
 
     try {
-      console.log(`📤 WRITE DEBUG:`);
-      console.log(`   Service: ${serviceUUID}`);
-      console.log(`   Characteristic: ${characteristicUUID}`);
-      console.log(`   Value (base64): ${value}`);
-      console.log(`   With response: ${withResponse}`);
-      
-      // Decodificar base64 para ver bytes originais (apenas debug)
-      try {
-        const binaryString = atob(value);
-        const bytes = [];
-        for (let i = 0; i < binaryString.length; i++) {
-          bytes.push(binaryString.charCodeAt(i));
-        }
-        console.log(`   Bytes: [${bytes.join(', ')}]`);
-      } catch (e) {
-        console.log(`   Não foi possível decodificar bytes para debug`);
-      }
+      console.log(`📤 Writing to characteristic ${characteristicUUID}...`);
       
       if (withResponse) {
         await connectedDevice.writeCharacteristicWithResponseForService(
           serviceUUID,
           characteristicUUID,
-          value // Já está em base64
+          value
         );
       } else {
         await connectedDevice.writeCharacteristicWithoutResponseForService(
@@ -362,11 +386,12 @@ function useBLE() {
           }
 
           if (characteristic?.value) {
-            const decodedValue = Buffer.from(characteristic.value, "base64").toString(
-              "utf-8"
-            );
-            // NÃO fazer log aqui - dispositivo envia dados continuamente
-            callback(decodedValue);
+            try {
+              const decodedValue = Buffer.from(characteristic.value, "base64").toString("utf-8");
+              callback(decodedValue);
+            } catch (decodeError) {
+              console.error("❌ Decode error:", decodeError);
+            }
           }
         }
       );
@@ -380,14 +405,15 @@ function useBLE() {
   }, [connectedDevice]);
 
   // Get services and characteristics of connected device
-  const getServicesAndCharacteristics = async (forceRediscover = false): Promise<ServiceInfo[]> => {
+  const getServicesAndCharacteristics = useCallback(async (forceRediscover = false): Promise<ServiceInfo[]> => {
     if (!connectedDevice) {
       throw new Error("No device connected");
     }
 
     try {
       console.log("📡 Checking device connection status...");
-      // Check if device is still connected
+      
+      // Verificar se o dispositivo ainda está conectado
       const isConnected = await connectedDevice.isConnected();
       console.log("Connection status:", isConnected);
       
@@ -395,11 +421,15 @@ function useBLE() {
         throw new Error("Device is not connected anymore");
       }
 
-      // If force rediscover, do it again
+      // Se forçado, redescobrir
       if (forceRediscover) {
         console.log("🔄 Forcing service rediscovery...");
-        await connectedDevice.discoverAllServicesAndCharacteristics();
-        await new Promise(resolve => setTimeout(resolve, 1000));
+        try {
+          await connectedDevice.discoverAllServicesAndCharacteristics();
+          await new Promise(resolve => setTimeout(resolve, 500));
+        } catch (rediscoverError) {
+          console.warn("⚠️ Rediscovery failed:", rediscoverError);
+        }
       }
 
       console.log("📋 Fetching services...");
@@ -411,29 +441,29 @@ function useBLE() {
         return [];
       }
 
-      const servicesWithCharacteristics = await Promise.all(
-        services.map(async (service) => {
+      const servicesWithCharacteristics: ServiceInfo[] = [];
+      
+      for (const service of services) {
+        try {
           console.log(`  Service UUID: ${service.uuid}`);
           const characteristics = await service.characteristics();
           console.log(`    - ${characteristics.length} characteristic(s)`);
           
-          return {
+          servicesWithCharacteristics.push({
             uuid: service.uuid,
-            characteristics: characteristics.map((char) => {
-              console.log(`      Char UUID: ${char.uuid}`);
-              console.log(`        Read: ${char.isReadable}, Write: ${char.isWritableWithResponse || char.isWritableWithoutResponse}, Notify: ${char.isNotifiable}`);
-              return {
-                uuid: char.uuid,
-                isReadable: char.isReadable,
-                isWritableWithResponse: char.isWritableWithResponse,
-                isWritableWithoutResponse: char.isWritableWithoutResponse,
-                isNotifiable: char.isNotifiable,
-                isIndicatable: char.isIndicatable,
-              };
-            }),
-          };
-        })
-      );
+            characteristics: characteristics.map((char) => ({
+              uuid: char.uuid,
+              isReadable: char.isReadable,
+              isWritableWithResponse: char.isWritableWithResponse,
+              isWritableWithoutResponse: char.isWritableWithoutResponse,
+              isNotifiable: char.isNotifiable,
+              isIndicatable: char.isIndicatable,
+            })),
+          });
+        } catch (serviceError) {
+          console.warn(`⚠️ Error fetching characteristics for service ${service.uuid}:`, serviceError);
+        }
+      }
       
       console.log("✅ Services discovery complete");
       return servicesWithCharacteristics;
@@ -441,7 +471,7 @@ function useBLE() {
       console.error("❌ Get services error:", error);
       throw error;
     }
-  };
+  }, [connectedDevice]);
 
   return {
     // State
@@ -449,6 +479,7 @@ function useBLE() {
     connectedDevice,
     isScanning,
     bluetoothState,
+    connectionError,
     
     // Methods
     scanForDevices,
