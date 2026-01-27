@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback } from "react";
-import { PermissionsAndroid, Platform } from "react-native";
+import { PermissionsAndroid, Platform, Alert } from "react-native";
 import { BleManager, Device, State, Subscription } from "react-native-ble-plx";
 import * as ExpoDevice from "expo-device";
 import { Buffer } from "buffer";
@@ -41,21 +41,60 @@ function useBLE() {
   const [isScanning, setIsScanning] = useState(false);
   const [bluetoothState, setBluetoothState] = useState<State>(State.Unknown);
   const [connectionError, setConnectionError] = useState<string | null>(null);
+  const [isInitialized, setIsInitialized] = useState(false);
 
-  // Monitor Bluetooth state
+  // Monitor Bluetooth state - CORREÇÃO: SEMPRE monitorar, não remover quando ligado
   useEffect(() => {
-    const subscription = bleManager.onStateChange((state) => {
-      console.log("📱 Bluetooth state changed:", state);
-      setBluetoothState(state);
-      if (state === State.PoweredOn) {
+    let subscription: Subscription | null = null;
+    
+    const initializeBluetoothState = async () => {
+      try {
+        // Obter o estado inicial
+        const initialState = await bleManager.state();
+        console.log("📱 Initial Bluetooth state:", initialState);
+        setBluetoothState(initialState);
+        setIsInitialized(true);
+        
+        // Configurar listener para mudanças de estado
+        subscription = bleManager.onStateChange((state) => {
+          console.log("📱 Bluetooth state changed:", state);
+          setBluetoothState(state);
+        }, true); // true = executar callback imediatamente com estado atual
+      } catch (error) {
+        console.error("❌ Error getting initial Bluetooth state:", error);
+        setIsInitialized(true);
+      }
+    };
+    
+    initializeBluetoothState();
+    
+    return () => {
+      if (subscription) {
         subscription.remove();
       }
-    }, true);
-
-    return () => {
-      subscription.remove();
     };
   }, []);
+
+  // Verificar periodicamente o estado do Bluetooth para garantir sincronização
+  useEffect(() => {
+    if (!isInitialized) return;
+    
+    const intervalId = setInterval(async () => {
+      try {
+        const currentState = await bleManager.state();
+        if (currentState !== bluetoothState) {
+          console.log("🔄 Bluetooth state sync:", currentState);
+          setBluetoothState(currentState);
+        }
+      } catch (error) {
+        console.error("❌ Error syncing Bluetooth state:", error);
+      }
+    }, 3000); // Verificar a cada 3 segundos
+    
+    return () => {
+      clearInterval(intervalId);
+    };
+  }, [isInitialized, bluetoothState]);
 
   // Request Android 31+ permissions
   const requestAndroid31Permissions = async () => {
@@ -135,11 +174,13 @@ function useBLE() {
       const hasPermissions = await requestPermissions();
       if (!hasPermissions) {
         console.log("❌ Permissions not granted");
+        Alert.alert("Permissão Necessária", "Precisamos de permissão para acessar o Bluetooth");
         return;
       }
 
       if (bluetoothState !== State.PoweredOn) {
         console.log("❌ Bluetooth is not powered on");
+        Alert.alert("Bluetooth Desligado", "Por favor, ligue o Bluetooth para procurar dispositivos");
         return;
       }
 
@@ -192,7 +233,7 @@ function useBLE() {
     }
   }, []);
 
-  // Connect to a device - VERSÃO MAIS SEGURA
+  // Connect to a device
   const connectToDevice = useCallback(async (device: BLEDevice) => {
     try {
       console.log("🔌 Connecting to device:", device.id);
@@ -207,15 +248,14 @@ function useBLE() {
         try {
           await bleManager.cancelDeviceConnection(connectedDevice.id);
         } catch (cancelError) {
-          // Ignore cancel errors
-          console.log("ℹ️ No previous connection to cancel");
+          console.log("ℹ️ No previous connection to cancel or already disconnected");
         }
       }
       
       // Tente conectar com timeout
       const connectionPromise = bleManager.connectToDevice(device.id, {
         requestMTU: 256,
-        timeout: 30000, // 30 segundos timeout
+        timeout: 30000,
       });
       
       // Adicionar timeout manual
@@ -232,16 +272,6 @@ function useBLE() {
       // Adicionar pequeno delay antes de descobrir serviços
       await new Promise(resolve => setTimeout(resolve, 1000));
       
-      // Tentar descobrir serviços
-      try {
-        console.log("🔍 Discovering services and characteristics...");
-        await deviceConnection.discoverAllServicesAndCharacteristics();
-        console.log("✅ Discovery complete");
-      } catch (discoveryError) {
-        console.warn("⚠️ Service discovery failed:", discoveryError);
-        // Continue mesmo com falha na descoberta
-      }
-      
       return deviceConnection;
       
     } catch (error: any) {
@@ -249,13 +279,14 @@ function useBLE() {
       setConnectionError(error.message || "Unknown connection error");
       setConnectedDevice(null);
       
-      // Formatar mensagem de erro amigável
-      let errorMessage = "Failed to connect to device";
+      let errorMessage = "Falha ao conectar ao dispositivo";
       if (error.message) {
         if (error.message.includes("Device was disconnected")) {
-          errorMessage = "Device disconnected unexpectedly";
+          errorMessage = "Dispositivo desconectou inesperadamente";
         } else if (error.message.includes("Connection timeout")) {
-          errorMessage = "Connection timeout - device not responding";
+          errorMessage = "Tempo limite de conexão - dispositivo não responde";
+        } else if (error.message.includes("Bluetooth is powered off")) {
+          errorMessage = "Bluetooth está desligado";
         } else {
           errorMessage = error.message;
         }
@@ -273,134 +304,11 @@ function useBLE() {
         await bleManager.cancelDeviceConnection(connectedDevice.id);
         console.log("✅ Disconnected successfully");
       } catch (error: any) {
-        console.error("⚠️ Disconnect error (may already be disconnected):", error);
+        console.error("⚠️ Disconnect error:", error);
       } finally {
         setConnectedDevice(null);
         setConnectionError(null);
       }
-    }
-  }, [connectedDevice]);
-
-  // Clean up and cancel all connections
-  const cleanup = useCallback(async () => {
-    try {
-      console.log("🧹 Cleaning up BLE connections...");
-      bleManager.stopDeviceScan();
-      setIsScanning(false);
-      
-      if (connectedDevice) {
-        await disconnectFromDevice();
-      }
-      
-      console.log("✅ Cleanup complete");
-    } catch (error) {
-      console.error("⚠️ Cleanup error:", error);
-    }
-  }, [connectedDevice, disconnectFromDevice]);
-
-  // Read from a characteristic
-  const readCharacteristic = useCallback(async (
-    serviceUUID: string,
-    characteristicUUID: string
-  ): Promise<string> => {
-    if (!connectedDevice) {
-      throw new Error("No device connected");
-    }
-
-    try {
-      console.log(`📖 Reading characteristic ${characteristicUUID}...`);
-      
-      const characteristic = await connectedDevice.readCharacteristicForService(
-        serviceUUID,
-        characteristicUUID
-      );
-
-      if (characteristic.value) {
-        const decodedValue = Buffer.from(characteristic.value, "base64").toString("utf-8");
-        console.log(`✅ Read value: ${decodedValue}`);
-        return decodedValue;
-      }
-      
-      return "";
-    } catch (error) {
-      console.error("❌ Read characteristic error:", error);
-      throw error;
-    }
-  }, [connectedDevice]);
-
-  // Write to a characteristic
-  const writeCharacteristic = useCallback(async (
-    serviceUUID: string,
-    characteristicUUID: string,
-    value: string,
-    withResponse: boolean = true
-  ): Promise<void> => {
-    if (!connectedDevice) {
-      throw new Error("No device connected");
-    }
-
-    try {
-      console.log(`📤 Writing to characteristic ${characteristicUUID}...`);
-      
-      if (withResponse) {
-        await connectedDevice.writeCharacteristicWithResponseForService(
-          serviceUUID,
-          characteristicUUID,
-          value
-        );
-      } else {
-        await connectedDevice.writeCharacteristicWithoutResponseForService(
-          serviceUUID,
-          characteristicUUID,
-          value
-        );
-      }
-      
-      console.log(`✅ Write completed`);
-    } catch (error) {
-      console.error("❌ Write characteristic error:", error);
-      throw error;
-    }
-  }, [connectedDevice]);
-
-  // Subscribe to characteristic notifications
-  const subscribeToCharacteristic = useCallback(async (
-    serviceUUID: string,
-    characteristicUUID: string,
-    callback: (value: string) => void
-  ): Promise<Subscription> => {
-    if (!connectedDevice) {
-      throw new Error("No device connected");
-    }
-
-    try {
-      console.log(`🔔 Subscribing to characteristic ${characteristicUUID}...`);
-      
-      const subscription = connectedDevice.monitorCharacteristicForService(
-        serviceUUID,
-        characteristicUUID,
-        (error, characteristic) => {
-          if (error) {
-            console.error("❌ Notification error:", error);
-            return;
-          }
-
-          if (characteristic?.value) {
-            try {
-              const decodedValue = Buffer.from(characteristic.value, "base64").toString("utf-8");
-              callback(decodedValue);
-            } catch (decodeError) {
-              console.error("❌ Decode error:", decodeError);
-            }
-          }
-        }
-      );
-
-      console.log("✅ Subscription active");
-      return subscription;
-    } catch (error) {
-      console.error("❌ Subscribe error:", error);
-      throw error;
     }
   }, [connectedDevice]);
 
@@ -447,7 +355,6 @@ function useBLE() {
         try {
           console.log(`  Service UUID: ${service.uuid}`);
           const characteristics = await service.characteristics();
-          console.log(`    - ${characteristics.length} characteristic(s)`);
           
           servicesWithCharacteristics.push({
             uuid: service.uuid,
@@ -473,6 +380,19 @@ function useBLE() {
     }
   }, [connectedDevice]);
 
+  // Forçar atualização do estado do Bluetooth
+  const refreshBluetoothState = useCallback(async () => {
+    try {
+      const currentState = await bleManager.state();
+      console.log("🔄 Refreshed Bluetooth state:", currentState);
+      setBluetoothState(currentState);
+      return currentState;
+    } catch (error) {
+      console.error("❌ Error refreshing Bluetooth state:", error);
+      return bluetoothState;
+    }
+  }, []);
+
   return {
     // State
     allDevices,
@@ -480,18 +400,16 @@ function useBLE() {
     isScanning,
     bluetoothState,
     connectionError,
+    isInitialized,
     
     // Methods
     scanForDevices,
     stopScanning,
     connectToDevice,
     disconnectFromDevice,
-    readCharacteristic,
-    writeCharacteristic,
-    subscribeToCharacteristic,
     getServicesAndCharacteristics,
     requestPermissions,
-    cleanup,
+    refreshBluetoothState,
   };
 }
 
