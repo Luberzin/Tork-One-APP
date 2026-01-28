@@ -88,10 +88,10 @@ export default function PasswordField({ ValidationSchema, onSubmiting, isLoading
                         onSubmitEditing={() => handleSubmit()}
                         submitBehavior='submit'
                     />
-                    <View className='h-[18%] w-[85%] self-center mt-8'>
+                    <View className='h-[18%] w-[85%] self-center mt-2'>
                         <BotaoPadrao
                             onPress={() => handleSubmit()}
-                            varianteBackgroundDark='dark-gray'
+                            varianteBackgroundDark='black'
                             varianteBackgroundLight='black'
                             varianteFonte='roboto'
                             varianteTextColor='white'

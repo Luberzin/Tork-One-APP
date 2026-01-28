@@ -71,7 +71,7 @@ export default function Configuracoes() {
                         <Text className='text-lg font-saira-semibold text-tork-dark-gray dark:text-[#999999] mt-2'>
                             {t('Ativar função Auto-Stop (Cruze Turbo)')}
                         </Text>
-                        <View className='w-[20%] mt-1'>
+                        <View className='w-[20%] md:w-[14%] mt-1'>
                             <Toggle 
                             value={autoStop} 
                             onValueChange={setAutoStop} 

@@ -3,7 +3,7 @@ import { useAppTheme } from "@/src/hooks/useTemaTom";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import api from "@/services/axios";
-import { Alert, Keyboard, ScrollView, View } from "react-native";
+import { Alert, Keyboard, KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
 import * as Yup from 'yup';
 import { Formik } from 'formik';
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -14,6 +14,8 @@ import BotaoPadrao from "@/src/components/BotaoPadrao";
 import PasswordField from "@/src/components/PasswordField";
 import PopUp from "@/src/components/Popups/popup";
 import { router } from "expo-router";
+import { Sidebar } from "lucide-react-native";
+import SideBar from "@/src/components/SideBar";
 
 // Esquema de validação
 const ValidationSchemaPassword = Yup.object().shape({
@@ -50,11 +52,6 @@ export default function meuPerfil() {
   //Estados para armazenar os valores da senha
   const [senhaValues, setSenhaValues] = useState<{ senhaAntiga: string; senhaNova: string; confirmarSenha: string } | null>(null);
 
-  const togglePopUpConfirmacao = () => {
-    setIsPopUpConfirmacaoVisible(!isPopUpConfirmacaoVisible);
-    setIsPopUpSenhaVisible(true);
-  }
-
   //Lógica de interação com teclado
   const nomeRef = React.useRef<any>(null);
   const emailRef = React.useRef<any>(null);
@@ -79,7 +76,7 @@ export default function meuPerfil() {
       }, []);
 
   //requisição
-  const { user } = useAuth();
+  const { user, saveUserInfo } = useAuth();
 
   const handleAlterarSenha = async (senhaAntiga: string, senhaNova: string, confirmarSenha: string) => {
     if (!user?.email) {
@@ -89,18 +86,25 @@ export default function meuPerfil() {
 
     setIsLoading(true);
     try {
-      const response = await api.patch('/auth/perfil/alterar-senha', {
+      await api.patch('/auth/perfil/atualizar-senha', {
         email: user.email,
         senhaAntiga: senhaAntiga,
         senha: senhaNova,
         confirmarSenha: confirmarSenha
       });
+      
+      // Fecha o popup de confirmação primeiro
       setIsPopUpConfirmacaoVisible(false);
-      setIsPopUpSenhaVisible(true);
+      
+      // Aguarda um pequeno delay para garantir que a transição seja suave
+      setTimeout(() => {
+        setIsPopUpSenhaVisible(true);
+      }, 500);
 
     } catch (error: any) {
       const mensagem = error.response?.data?.message || "Erro ao alterar senha";
       Alert.alert("Erro", mensagem);
+      setIsPopUpConfirmacaoVisible(false);
     } finally {
       setIsLoading(false);
     }
@@ -113,11 +117,19 @@ export default function meuPerfil() {
     }
     setIsLoading(true);
     try {
-      const response = await api.patch('/auth/perfil/alterar-perfil', {
+      await api.patch('/auth/perfil/atualizar-dados', {
         nome: values.nome,
         email: values.email,
         emailAtual: user.email
       });
+      
+      // Atualiza os dados do usuário no contexto
+      await saveUserInfo({
+        id: user.id,
+        email: values.email,
+        NM_cliente: values.nome
+      });
+      
       setIsPopUpPerfilVisible(true);
     } catch (error: any) {
       const mensagem = error.response?.data?.message || "Erro ao alterar perfil";
@@ -134,13 +146,15 @@ export default function meuPerfil() {
           <ScrollView 
             className='flex-1 bg-tork-bg-light dark:bg-tork-bg-dark px-6'
             showsVerticalScrollIndicator={false}
-            contentContainerStyle={{ flexGrow: 1 }}
+            contentContainerStyle={{ flexGrow: 1, paddingBottom: isKeyboardVisible ? 20 : 0 }}
+            keyboardShouldPersistTaps="handled"
           >
             {/* Formulário de Alteração de Perfil */}
             <Formik 
-              initialValues={{ nome: user?.nome || '', email: user?.email || '' }}
+              initialValues={{ nome: user?.NM_cliente || '', email: user?.email || '' }}
               validationSchema={ValidationSchemaPerfil}
               onSubmit={handleAlterarPerfil}
+              enableReinitialize={true}
               >
               {({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => (
                 <View className =' flex-1 mb-4 '>
@@ -189,17 +203,23 @@ export default function meuPerfil() {
                     </BotaoPadrao>
                   </View>
                   {isPasswordFieldVisible === true ? (
-                    <View className='h-[70%]'>
-                      <PasswordField 
-                        ValidationSchema={ValidationSchemaPassword} 
-                        onSubmiting={(values: any) => {
-                          setSenhaValues({ senhaAntiga: values.senhaAntiga, senhaNova: values.senha, confirmarSenha: values.confirmarSenha });
-                          setIsPopUpConfirmacaoVisible(true);
-                        }} 
-                        isLoading={isLoading} 
-                        onClose={() => setPasswordFieldVisible(!isPasswordFieldVisible)}
-                      />
-                    </View>
+                    <KeyboardAvoidingView 
+                      className='h-[74%]'
+                      behavior={Platform.OS === 'ios' ? 'padding' : 'height'}
+                      keyboardVerticalOffset={Platform.OS === 'ios' ? 0 : 20}
+                    >
+                      <View className='h-[66%]'>
+                        <PasswordField 
+                          ValidationSchema={ValidationSchemaPassword} 
+                          onSubmiting={(values: any) => {
+                            setSenhaValues({ senhaAntiga: values.senhaAntiga, senhaNova: values.senha, confirmarSenha: values.confirmarSenha });
+                            setIsPopUpConfirmacaoVisible(true);
+                          }} 
+                          isLoading={isLoading} 
+                          onClose={() => setPasswordFieldVisible(!isPasswordFieldVisible)}
+                        />
+                      </View>
+                    </KeyboardAvoidingView>
                   ) : (
                     <View className='flex-1 justify-end mb-6'>
                       <View className='h-[13%]'>
@@ -220,8 +240,12 @@ export default function meuPerfil() {
                 </View>
               )}  
               </Formik>
-
+              
           </ScrollView>
+          <SideBar 
+              isVisible={isSidebarVisible}
+              onClose={() => setSidebarVisible(false)}
+          />
       </SafeAreaView>
 
       {/*Popup de salvamento do nome e email*/}
@@ -254,12 +278,22 @@ export default function meuPerfil() {
       {/*Popup de sucesso na alteração da senha*/}
       <PopUp
         isVisible={isPopUpSenhaVisible}
-        toggleModal={() => setIsPopUpSenhaVisible(!isPopUpSenhaVisible)}
+        toggleModal={() => {
+          setIsPopUpSenhaVisible(false);
+          setSenhaValues(null);
+          setPasswordFieldVisible(false);
+        }}
         textoPrincipal={t('Senha alterada com sucesso!')}
         botaoTexto={t('Ok!')}
         botaoVariante='black'
-        onPress={() => setIsPopUpSenhaVisible(!isPopUpSenhaVisible)}
+        onPress={() => {
+          setIsPopUpSenhaVisible(false);
+          setSenhaValues(null);
+          setPasswordFieldVisible(false);
+        }}
       />
+
+      
     </>
   )
 }
