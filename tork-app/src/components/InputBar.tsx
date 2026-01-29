@@ -9,7 +9,7 @@ interface InputProps extends TextInputProps {
 }
 
 const Input = forwardRef<TextInput, InputProps>(({ label, error, touched, className, ...rest }, ref) => {
-  const {theme} = useAppTheme();
+  const {theme = "light"} = useAppTheme();
   const hasError = touched && error;
   let inputClasses = "rounded-xl border font-medium px-4 py-3 text-base bg-white border-tork-red dark:border-tork-md-gray text-black dark:text-tork-light-gray dark:bg-tork-md-gray"
 

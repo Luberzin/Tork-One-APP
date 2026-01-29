@@ -8,7 +8,7 @@ interface ToggleProps {
 }
 
 export function Toggle({ value, onValueChange }: ToggleProps) {
-  const { theme } = useAppTheme();
+  const { theme = "light" } = useAppTheme();
   
   // 0 = desligado, 1 = ligado
   const animatedValue = useRef(new Animated.Value(value ? 1 : 0)).current;

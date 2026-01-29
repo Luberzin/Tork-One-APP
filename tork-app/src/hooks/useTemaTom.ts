@@ -29,7 +29,7 @@ export const useAppTheme = () => {
   };
 
   return {
-    theme: colorScheme,      // 'light' ou 'dark'
+    theme: colorScheme ?? "light",      // 'light' ou 'dark', nunca undefined
     toggleTheme,             // Função que alterna sozinha
     setTheme: setColorScheme // Caso precise forçar um valor específico (opcional)
   };

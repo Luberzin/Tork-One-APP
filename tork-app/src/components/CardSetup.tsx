@@ -70,7 +70,7 @@ export default function CardSetup({ id, titulo, pedalChip, piggyBack, onShowPopu
             </View>
 
             {/* Linha divisória */}
-            <View className='w-full h-[1px] bg-gray-300' />
+            <View className='w-full h-[1px] bg-gray-300 dark:bg-black' />
         </Pressable>
     )
 }

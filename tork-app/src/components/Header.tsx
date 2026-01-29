@@ -25,8 +25,9 @@ export default function Header({
     onInfoPress
 }: HeaderProps) {
     const { signOut } = useAuth();
-    const { theme } = useAppTheme();
-    const iconColor = theme === "dark" ? "#FFFFFF" : "#dc2626";
+    const { colorScheme } = useColorScheme();
+    const { theme = "light" } = useAppTheme();
+    const iconColor = colorScheme === "dark" ? "#FFFFFF" : "#FF0000";
 
     const handlebotaoEsquerdaPress = async () => {
         switch (botaoEsquerda) {

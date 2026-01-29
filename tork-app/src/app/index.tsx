@@ -17,7 +17,7 @@ import { useFavoritos } from '../context/favoritosContext';
 import { useConfiguracoes } from '../context/configuracoesContext';
 
 export default function TestScreen() {
-  const { toggleTheme, theme } = useAppTheme();
+  const { toggleTheme, theme = "light" } = useAppTheme();
   const { toggleLanguage, currentLanguage } = useIdioma();
   const { currentWidget } = useWidget();
   const { autoStop } = useConfiguracoes();
@@ -158,6 +158,17 @@ export default function TestScreen() {
                 varianteTextColor='white'
                 >
                 {t('Abrir Configurações')}
+              </BotaoPadrao>
+            </View>
+            <View className='h-[20%]'>
+              <BotaoPadrao
+                onPress={() => router.push('/(SignIn)/home')}
+                varianteBackgroundDark='dark-gray'
+                varianteBackgroundLight='black'
+                varianteFonte='saira-medium'
+                varianteTextColor='white'
+                >
+                {t('Home')}
               </BotaoPadrao>
             </View>
             <View className='h-[20%]'>

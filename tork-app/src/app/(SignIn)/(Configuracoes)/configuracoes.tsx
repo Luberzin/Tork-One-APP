@@ -16,7 +16,7 @@ import SideBar from "@/src/components/SideBar";
 export default function Configuracoes() {
     const router = useRouter();
      const { t } = useTranslation();
-    const {theme, toggleTheme} = useAppTheme();
+    const {theme = "light", toggleTheme} = useAppTheme();
     const {currentLanguage, toggleLanguage} = useIdioma();
     const {currentWidget, toggleWidget} = useWidget();
     const {autoStop, setAutoStop} = useConfiguracoes();

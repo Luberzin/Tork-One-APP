@@ -27,7 +27,7 @@ export default function Cadastro1() {
   const router = useRouter();
   const {t, i18n} = useTranslation();
   const { currentLanguage } = useIdioma();
-  const { theme } = useAppTheme();
+  const { theme = "light" } = useAppTheme();
   const [isPopUpVisible, setIsPopUpVisible] = useState(false);
   const [emailCadastrado, setEmailCadastrado] = useState('');
   // Referências para os campos de entrada no Formik

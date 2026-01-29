@@ -17,7 +17,7 @@ import { router } from 'expo-router';
 import { useSetups } from '@/src/hooks/useSetups';
 
 export default function MeuSetup() {
-    const { toggleTheme, theme } = useAppTheme();
+    const { toggleTheme, theme = "light" } = useAppTheme();
     const { toggleLanguage, currentLanguage } = useIdioma();
     const {t, i18n} = useTranslation();
 
@@ -66,8 +66,8 @@ export default function MeuSetup() {
                 )}
             </ScrollView>
             
-            <View className='px-5 py-6 bg-[#FAFAFA] dark:bg-tork-bg-dark'>
-                <View className='h-10'>
+            <View className='px-5 py-10 bg-[#FAFAFA] dark:bg-tork-bg-dark'>
+                <View className='h-[50px]'>
                     <BotaoPadrao 
                         onPress={() => router.push('/(SignIn)/(Configuracoes)/criar-setup')}
                         varianteBackgroundDark='dark-gray'
