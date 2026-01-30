@@ -263,5 +263,28 @@ export function getDeviceConfig(deviceName: string) {
   return P_TORK_CONFIG;
 }
 
+/**
+ * Array com todas as configurações suportadas para fácil iteração
+*/
+export const SUPPORTED_DEVICES_CONFIGS = [
+  P_TORK_CONFIG,
+  G_PEDAL_CONFIG
+];
+
+/**
+ * Verifica se o dispositivo encontrado deve ser exibido na lista
+ * Baseado nos prefixos definidos nas configurações
+*/
+export function shouldShowDevice(device: { name: string | null; id: string }): boolean {
+  if (!device.name) return false;
+  
+  // Verifica se o nome do dispositivo contém algum dos prefixos suportados
+  return SUPPORTED_DEVICES_CONFIGS.some(config => 
+    device.name?.toUpperCase().startsWith(config.scanFilter.namePrefix)
+  );
+}
+
 // Exportação default
 export default P_TORK_CONFIG;
+
+
