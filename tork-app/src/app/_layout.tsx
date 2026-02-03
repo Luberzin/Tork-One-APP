@@ -8,6 +8,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import AuthContextProvider from "../context/authContext";
 import { FavoritosProvider } from "../context/favoritosContext";
 import { ConfiguracoesProvider } from "../context/configuracoesContext";
+import { BLEProvider, useBLEContext } from "../context/bleContext";
+import useBLE from "../hooks/useBLE";
 
 // Impede que a splash screen desapareça automaticamente
 SplashScreen.preventAutoHideAsync();
@@ -53,15 +55,17 @@ export default function RootLayout() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthContextProvider>
-        <FavoritosProvider>
-          <ConfiguracoesProvider>
-            <GestureHandlerRootView style={{ flex: 1 }}>
-              <LanguageProvider>
-                <Stack screenOptions={{ headerShown: false }} />
-              </LanguageProvider>
-            </GestureHandlerRootView>
-          </ConfiguracoesProvider>
-        </FavoritosProvider>
+        <BLEProvider useBLEHook={useBLE}>
+          <FavoritosProvider>
+            <ConfiguracoesProvider>
+              <GestureHandlerRootView style={{ flex: 1 }}>
+                <LanguageProvider>
+                  <Stack screenOptions={{ headerShown: false }} />
+                </LanguageProvider>
+              </GestureHandlerRootView>
+            </ConfiguracoesProvider>
+          </FavoritosProvider>
+        </BLEProvider >
       </AuthContextProvider>
     </QueryClientProvider>
   );

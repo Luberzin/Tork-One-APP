@@ -1,9 +1,3 @@
-/**
- * Serviço BLE Melhorado
- * Baseado em boas práticas de gerenciamento de conexões BLE
- * Adaptado do código original para react-native-ble-plx
- */
-
 import { BleManager, Device, Characteristic, Subscription, State } from 'react-native-ble-plx';
 import { Buffer } from 'buffer';
 

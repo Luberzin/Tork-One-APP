@@ -3,7 +3,7 @@ import { PermissionsAndroid, Platform, Alert } from "react-native";
 import { BleManager, Device, State, Subscription } from "react-native-ble-plx";
 import * as ExpoDevice from "expo-device";
 import { Buffer } from "buffer";
-import { shouldShowDevice } from "@/src/constants/PTorkUUIDs"; 
+import { MAIN_SERVICE_UUID, shouldShowDevice } from "@/constants/PTorkUUIDs"; 
 
 // ==========================================
 // INTERFACES
@@ -287,7 +287,7 @@ export default function useBLE() {
   }, []);
 
   // ==========================================
-  // CONNECTION (CRITICAL LOGIC)
+  // CONNECTION 
   // ==========================================
 
   const isDeviceConnected = useCallback((deviceId: string) => {
@@ -328,7 +328,7 @@ export default function useBLE() {
       // HANDSHAKE LÓGICO (Crítico para estabilidade)
       // =====================================================================
       
-      // 4. Wait 500ms
+      // 4. Wait de 500ms
       await new Promise(resolve => setTimeout(resolve, 500));
       
       console.log("🔍 Auto-discovering services...");
@@ -374,7 +374,7 @@ export default function useBLE() {
     } catch (error: any) {
       console.error("❌ Connection error:", error);
       
-      // Tratamento de mensagens de erro amigáveis
+      // Tratamento de mensagens de erro
       let errorMessage = "Falha ao conectar ao dispositivo";
       if (error.message) {
         if (error.message.includes("Device was disconnected")) {
@@ -410,6 +410,23 @@ export default function useBLE() {
     }
   }, [connectedDevices]);
 
+
+  const recuperarDispositivosJaConectados = async () => {
+    try {
+      
+      const YOUR_SERVICE_UUID = [MAIN_SERVICE_UUID]; 
+      // Deixe array vazio [] se quiser tentar pegar tudo (funciona mal no iOS) ou coloque ['UUID_AQUI']
+      
+      const devices = await bleManager.connectedDevices(YOUR_SERVICE_UUID);
+
+      for (const device of devices) {
+        
+        await connectToDevice(device); 
+      }
+    } catch (error) {
+      console.error("Erro ao recuperar conectados:", error);
+    }
+  };
   // ==========================================
   // UTILS & GETTERS
   // ==========================================
@@ -458,6 +475,7 @@ export default function useBLE() {
     disconnectFromDevice,
     getServicesAndCharacteristics,
     clearAllDevices,
-    discoverServicesForDevice
+    discoverServicesForDevice,
+    recuperarDispositivosJaConectados
   };
 }
