@@ -48,6 +48,11 @@ interface BLEContextData {
   loadConnectedDevices: () => Promise<void>;
   clearPersistedDevices: () => Promise<void>;
   getLastConnectedDevice: () => SavedDeviceInfo | null;
+  
+  // Métodos de escrita BLE
+  writeCharacteristic: (serviceUUID: string, characteristicUUID: string, value: string, withResponse?: boolean, deviceId?: string) => Promise<void>;
+  writeByteToDevice: (value: number, deviceId?: string) => Promise<boolean>;
+  writeBytesToDevice: (values: number[], deviceId?: string) => Promise<boolean>;
 }
 
 // Criar o contexto
@@ -329,6 +334,11 @@ export const BLEProvider: React.FC<BLEProviderProps> = ({ children, useBLEHook }
     loadConnectedDevices,
     clearPersistedDevices,
     getLastConnectedDevice,
+    
+    // Métodos de escrita BLE
+    writeCharacteristic: ble.writeCharacteristic || (async () => {}),
+    writeByteToDevice: ble.writeByteToDevice || (async () => false),
+    writeBytesToDevice: ble.writeBytesToDevice || (async () => false),
   };
 
   return (

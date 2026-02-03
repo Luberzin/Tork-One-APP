@@ -3,7 +3,7 @@ import { PermissionsAndroid, Platform, Alert, AppState } from "react-native";
 import { BleManager, Device, State, Subscription } from "react-native-ble-plx";
 import * as ExpoDevice from "expo-device";
 import { Buffer } from "buffer";
-import { MAIN_SERVICE_UUID, shouldShowDevice } from "@/constants/PTorkUUIDs"; 
+import { MAIN_SERVICE_UUID, MAIN_DATA_CHAR, shouldShowDevice } from "@/constants/PTorkUUIDs"; 
 
 // ==========================================
 // INTERFACES
@@ -458,6 +458,175 @@ export default function useBLE() {
 
   const clearAllDevices = useCallback(() => setAllDevices([]), []);
 
+  // ==========================================
+  // ESCRITA DE DADOS BLE
+  // ==========================================
+
+  /**
+   * Escreve em uma característica BLE específica
+   * @param serviceUUID UUID do serviço
+   * @param characteristicUUID UUID da característica
+   * @param value Valor em base64
+   * @param withResponse Se deve aguardar resposta (default: true)
+   * @param deviceId ID do dispositivo (opcional, usa o primeiro conectado)
+   */
+  const writeCharacteristic = useCallback(async (
+    serviceUUID: string,
+    characteristicUUID: string,
+    value: string, // Recebe base64 diretamente
+    withResponse: boolean = true,
+    deviceId?: string
+  ): Promise<void> => {
+    const targetDevice = deviceId 
+      ? connectedDevices.find(d => d.device.id === deviceId)
+      : connectedDevices[0];
+
+    if (!targetDevice) {
+      throw new Error("Nenhum dispositivo conectado");
+    }
+
+    try {
+      console.log(`📤 WRITE DEBUG:`);
+      console.log(`   Service: ${serviceUUID}`);
+      console.log(`   Characteristic: ${characteristicUUID}`);
+      console.log(`   Value (base64): ${value}`);
+      console.log(`   With response: ${withResponse}`);
+      
+      // Decodificar base64 para ver bytes originais (apenas debug)
+      try {
+        const decoded = Buffer.from(value, 'base64');
+        const bytes = Array.from(decoded);
+        console.log(`   Bytes: [${bytes.join(', ')}]`);
+      } catch (e) {
+        console.log(`   Não foi possível decodificar bytes para debug`);
+      }
+      
+      if (withResponse) {
+        await targetDevice.device.writeCharacteristicWithResponseForService(
+          serviceUUID,
+          characteristicUUID,
+          value // Já está em base64
+        );
+      } else {
+        await targetDevice.device.writeCharacteristicWithoutResponseForService(
+          serviceUUID,
+          characteristicUUID,
+          value
+        );
+      }
+      
+      console.log(`✅ Write completed`);
+    } catch (error) {
+      console.error("❌ Write characteristic error:", error);
+      throw error;
+    }
+  }, [connectedDevices]);
+
+  /**
+   * Escreve um byte para o dispositivo BLE conectado (característica principal)
+   * @param value Valor do byte a ser enviado (0-255)
+   * @param deviceId ID do dispositivo (opcional, usa o primeiro conectado)
+   */
+  const writeByteToDevice = useCallback(async (
+    value: number, 
+    deviceId?: string
+  ): Promise<boolean> => {
+    try {
+      // Encontrar o dispositivo
+      const targetDevice = deviceId 
+        ? connectedDevices.find(d => d.device.id === deviceId)
+        : connectedDevices[0];
+
+      if (!targetDevice) {
+        console.error("❌ Nenhum dispositivo conectado para escrita");
+        throw new Error("Nenhum dispositivo conectado");
+      }
+
+      if (!targetDevice.isReady) {
+        console.error("❌ Dispositivo não está pronto para comunicação");
+        throw new Error("Dispositivo não está pronto");
+      }
+
+      // Converter byte para Base64
+      const data = Buffer.from([value]).toString('base64');
+
+      console.log(`📤 WRITE BYTE DEBUG:`);
+      console.log(`   Device: ${targetDevice.device.name || targetDevice.device.id}`);
+      console.log(`   Service: ${MAIN_SERVICE_UUID}`);
+      console.log(`   Characteristic: ${MAIN_DATA_CHAR}`);
+      console.log(`   Byte: ${value}`);
+      console.log(`   Base64: ${data}`);
+
+      // Escrever na característica principal usando o device diretamente
+      await targetDevice.device.writeCharacteristicWithResponseForService(
+        MAIN_SERVICE_UUID,
+        MAIN_DATA_CHAR,
+        data
+      );
+
+      console.log(`✅ Byte ${value} enviado com sucesso`);
+      return true;
+
+    } catch (error: any) {
+      const errorMsg = error?.message || error?.reason || 'Erro desconhecido ao escrever';
+      console.error(`❌ Erro ao escrever byte: ${errorMsg}`);
+      setConnectionError(errorMsg);
+      throw error;
+    }
+  }, [connectedDevices]);
+
+  /**
+   * Escreve múltiplos bytes para o dispositivo BLE conectado
+   * @param values Array de bytes a serem enviados
+   * @param deviceId ID do dispositivo (opcional)
+   */
+  const writeBytesToDevice = useCallback(async (
+    values: number[], 
+    deviceId?: string
+  ): Promise<boolean> => {
+    try {
+      const targetDevice = deviceId 
+        ? connectedDevices.find(d => d.device.id === deviceId)
+        : connectedDevices[0];
+
+      if (!targetDevice) {
+        console.error("❌ Nenhum dispositivo conectado para escrita");
+        throw new Error("Nenhum dispositivo conectado");
+      }
+
+      if (!targetDevice.isReady) {
+        console.error("❌ Dispositivo não está pronto para comunicação");
+        throw new Error("Dispositivo não está pronto");
+      }
+
+      // Converter array de bytes para Base64
+      const data = Buffer.from(values).toString('base64');
+
+      console.log(`📤 WRITE BYTES DEBUG:`);
+      console.log(`   Device: ${targetDevice.device.name || targetDevice.device.id}`);
+      console.log(`   Service: ${MAIN_SERVICE_UUID}`);
+      console.log(`   Characteristic: ${MAIN_DATA_CHAR}`);
+      console.log(`   Bytes: [${values.join(', ')}]`);
+      console.log(`   Base64: ${data}`);
+
+      // Escrever usando o device diretamente
+      await targetDevice.device.writeCharacteristicWithResponseForService(
+        MAIN_SERVICE_UUID,
+        MAIN_DATA_CHAR,
+        data
+      );
+
+      console.log(`✅ Bytes enviados com sucesso`);
+      return true;
+
+    } catch (error: any) {
+      const errorMsg = error?.message || error?.reason || 'Erro desconhecido ao escrever';
+      console.error(`❌ Erro ao escrever bytes: ${errorMsg}`);
+      setConnectionError(errorMsg);
+      throw error;
+    }
+  }, [connectedDevices]);
+
   return {
     // State
     allDevices,
@@ -478,5 +647,10 @@ export default function useBLE() {
     discoverServicesForDevice,
     recuperarDispositivosJaConectados,
     isDeviceConnected,
+    
+    // Write methods
+    writeCharacteristic,
+    writeByteToDevice,
+    writeBytesToDevice,
   };
 }

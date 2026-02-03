@@ -19,6 +19,7 @@ import PopUp from '@/src/components/Popups/popup';
 import { useAppTheme } from '@/src/hooks/useTemaTom';
 import PopUpBlock from '@/src/components/Popups/popupBlock';
 import { useRouter } from 'expo-router';
+import { GtoP } from '@/utils/MapConverter';
 
 interface Carro {
     id: number;
@@ -74,7 +75,33 @@ export default function Home() {
         connectedDevices,
         isConnected,
         connectionStatus,
+        writeByteToDevice,
     } = useBLEContext();
+
+    // Função para enviar comando BLE do mapa selecionado
+    const enviarComandoMapa = useCallback(async (mapNumber: number | null) => {
+        if (!isConnected) {
+            console.log('⚠️ Dispositivo não conectado, comando não enviado');
+            return false;
+        }
+
+        try {
+            if (mapNumber === null || mapNumber === 0) {
+                // Enviar byte 20 para desligar (MAP0/OFF)
+                console.log('📤 Enviando comando OFF (byte 20)');
+                await writeByteToDevice(20);
+            } else {
+                // Converter número do mapa (1-6) para byte (21-26)
+                const bytePedal = GtoP(mapNumber);
+                console.log(`📤 Enviando MAP${mapNumber} (byte ${bytePedal})`);
+                await writeByteToDevice(bytePedal);
+            }
+            return true;
+        } catch (error) {
+            console.error('❌ Erro ao enviar comando BLE:', error);
+            return false;
+        }
+    }, [isConnected, writeByteToDevice]);
 
     // Carregar modos salvos do AsyncStorage ao iniciar
     const carregarModosLocais = useCallback(async () => {
@@ -97,22 +124,30 @@ export default function Home() {
         }
     }, []);
 
-    // Salvar modo do pedalchip no AsyncStorage
+    // Salvar modo do pedalchip no AsyncStorage e enviar comando BLE
     const salvarPedalchipMap = async (map: string | null) => {
         try {
             await AsyncStorage.setItem(STORAGE_KEYS.PEDALCHIP_MAP, map ?? 'null');
             setPedalchipSelecionado(map);
+            
+            // Extrair número do mapa (ex: "MAP3" -> 3) e enviar via BLE
+            const mapNumber = map ? parseInt(map.replace('MAP', '')) : null;
+            await enviarComandoMapa(mapNumber);
         } catch (error) {
             console.error('Erro ao salvar pedalchip map:', error);
             setPedalchipSelecionado(map); // Atualiza estado mesmo se falhar o storage
         }
     };
 
-    // Salvar modo do piggyback no AsyncStorage
+    // Salvar modo do piggyback no AsyncStorage e enviar comando BLE
     const salvarPiggybackMap = async (map: string | null) => {
         try {
             await AsyncStorage.setItem(STORAGE_KEYS.PIGGYBACK_MAP, map ?? 'null');
             setPiggybackSelecionado(map);
+            
+            // Extrair número do mapa e enviar via BLE
+            const mapNumber = map ? parseInt(map.replace('MAP', '')) : null;
+            await enviarComandoMapa(mapNumber);
         } catch (error) {
             console.error('Erro ao salvar piggyback map:', error);
             setPiggybackSelecionado(map);
