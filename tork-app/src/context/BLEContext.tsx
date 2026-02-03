@@ -17,7 +17,7 @@ interface SavedDeviceInfo {
 }
 
 interface ConnectedDeviceInfo {
-  device: any; // Device do react-native-ble-plx
+  device: any;
   services: any[];
   isReady: boolean;
   connectionDate: Date;
@@ -25,16 +25,15 @@ interface ConnectedDeviceInfo {
 }
 
 interface BLEContextData {
-  // Estado (vindo do hook)
+  // Estado
   connectedDevices: ConnectedDeviceInfo[];
   isConnected: boolean;
   currentDevice: any | null;
-  connectionStatus: 'disconnected' | 'connecting' | 'connected' | 'disconnecting' | 'reconnecting';
+  connectionStatus: 'disconnected' | 'connecting' | 'connected' | 'disconnecting';
   connectionError: string | null;
   isScanning: boolean;
   bluetoothState: State;
   allDevices: BLEDevice[];
-  autoReconnect: boolean;
   
   // Métodos
   connectToDevice: (device: BLEDevice) => Promise<void>;
@@ -48,8 +47,7 @@ interface BLEContextData {
   saveConnectedDevices: () => Promise<void>;
   loadConnectedDevices: () => Promise<void>;
   clearPersistedDevices: () => Promise<void>;
-  setAutoReconnect: (enabled: boolean) => void;
-  tryReconnect: () => Promise<void>;
+  getLastConnectedDevice: () => SavedDeviceInfo | null;
 }
 
 // Criar o contexto
@@ -58,16 +56,7 @@ const BLEContext = createContext<BLEContextData | undefined>(undefined);
 // Chaves para AsyncStorage
 const STORAGE_KEYS = {
   CONNECTED_DEVICES: '@ble_connected_devices',
-  AUTO_RECONNECT: '@ble_auto_reconnect',
   LAST_DEVICE: '@ble_last_device',
-};
-
-// Configurações de reconexão
-const RECONNECT_CONFIG = {
-  MAX_ATTEMPTS: 5,
-  INITIAL_DELAY: 1000,
-  MAX_DELAY: 30000,
-  KEEP_ALIVE_INTERVAL: 10000, // Verificar conexão a cada 10 segundos
 };
 
 export const useBLEContext = () => {
@@ -88,173 +77,13 @@ export const BLEProvider: React.FC<BLEProviderProps> = ({ children, useBLEHook }
   const ble = useBLEHook();
   
   // Estado do contexto
-  const [connectionStatus, setConnectionStatus] = useState<'disconnected' | 'connecting' | 'connected' | 'disconnecting' | 'reconnecting'>('disconnected');
+  const [connectionStatus, setConnectionStatus] = useState<'disconnected' | 'connecting' | 'connected' | 'disconnecting'>('disconnected');
   const [connectionError, setConnectionError] = useState<string | null>(null);
   const [savedDeviceIds, setSavedDeviceIds] = useState<string[]>([]);
-  const [autoReconnect, setAutoReconnectState] = useState<boolean>(true);
   const [lastConnectedDevice, setLastConnectedDevice] = useState<SavedDeviceInfo | null>(null);
   
-  // Refs para controle de reconexão e keep-alive
-  const reconnectAttempts = useRef<number>(0);
-  const reconnectTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const keepAliveIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
-  const isReconnectingRef = useRef<boolean>(false);
+  // Refs para controle simples
   const appStateRef = useRef<AppStateStatus>(AppState.currentState);
-  const intentionalDisconnectRef = useRef<boolean>(false);
-  
-  // Refs para funções (evitar dependências circulares)
-  const lastConnectedDeviceRef = useRef<SavedDeviceInfo | null>(null);
-  const autoReconnectRef = useRef<boolean>(true);
-  const bleRef = useRef(ble);
-
-  // Manter refs atualizados
-  useEffect(() => {
-    lastConnectedDeviceRef.current = lastConnectedDevice;
-  }, [lastConnectedDevice]);
-
-  useEffect(() => {
-    autoReconnectRef.current = autoReconnect;
-  }, [autoReconnect]);
-
-  useEffect(() => {
-    bleRef.current = ble;
-  }, [ble]);
-
-  // Funções auxiliares para keep-alive (definidas primeiro para evitar dependências circulares)
-  const stopKeepAlive = useCallback(() => {
-    if (keepAliveIntervalRef.current) {
-      clearInterval(keepAliveIntervalRef.current);
-      keepAliveIntervalRef.current = null;
-    }
-  }, []);
-
-  const clearReconnectTimeout = useCallback(() => {
-    if (reconnectTimeoutRef.current) {
-      clearTimeout(reconnectTimeoutRef.current);
-      reconnectTimeoutRef.current = null;
-    }
-  }, []);
-
-  // Reconexão com backoff exponencial
-  const tryReconnectWithBackoff = useCallback(async () => {
-    const currentLastDevice = lastConnectedDeviceRef.current;
-    const currentAutoReconnect = autoReconnectRef.current;
-    const currentBle = bleRef.current;
-
-    if (!currentLastDevice || !currentAutoReconnect) {
-      isReconnectingRef.current = false;
-      setConnectionStatus('disconnected');
-      return;
-    }
-
-    if (reconnectAttempts.current >= RECONNECT_CONFIG.MAX_ATTEMPTS) {
-      console.log('❌ Máximo de tentativas de reconexão atingido');
-      isReconnectingRef.current = false;
-      setConnectionStatus('disconnected');
-      setConnectionError('Não foi possível reconectar após várias tentativas');
-      
-      Alert.alert(
-        'Conexão Perdida',
-        'Não foi possível reconectar ao dispositivo. Deseja tentar novamente?',
-        [
-          { text: 'Não', style: 'cancel' },
-          { 
-            text: 'Sim', 
-            onPress: () => {
-              reconnectAttempts.current = 0;
-              tryReconnectWithBackoff();
-            }
-          }
-        ]
-      );
-      return;
-    }
-
-    // Calcular delay com backoff exponencial
-    const delay = Math.min(
-      RECONNECT_CONFIG.INITIAL_DELAY * Math.pow(2, reconnectAttempts.current),
-      RECONNECT_CONFIG.MAX_DELAY
-    );
-
-    console.log(`🔄 Tentativa ${reconnectAttempts.current + 1}/${RECONNECT_CONFIG.MAX_ATTEMPTS} em ${delay}ms`);
-
-    reconnectTimeoutRef.current = setTimeout(async () => {
-      try {
-        // Verificar se o Bluetooth está ligado
-        if (currentBle.bluetoothState !== State.PoweredOn) {
-          console.log('⚠️ Bluetooth não está ligado, aguardando...');
-          reconnectAttempts.current++;
-          tryReconnectWithBackoff();
-          return;
-        }
-
-        await currentBle.connectToDevice(currentLastDevice);
-        
-        console.log('✅ Reconexão bem-sucedida!');
-        reconnectAttempts.current = 0;
-        isReconnectingRef.current = false;
-        setConnectionStatus('connected');
-        setConnectionError(null);
-        
-      } catch (error: any) {
-        console.log(`❌ Falha na reconexão: ${error.message}`);
-        reconnectAttempts.current++;
-        tryReconnectWithBackoff();
-      }
-    }, delay);
-  }, []);
-
-  // Lidar com desconexão inesperada
-  const handleUnexpectedDisconnection = useCallback(async () => {
-    if (!autoReconnectRef.current || isReconnectingRef.current) return;
-    
-    console.log('🔄 Iniciando processo de reconexão automática...');
-    setConnectionStatus('reconnecting');
-    isReconnectingRef.current = true;
-    
-    await tryReconnectWithBackoff();
-  }, [tryReconnectWithBackoff]);
-
-  // Verificar e reconectar (usado quando app volta ao foreground)
-  const checkAndReconnect = useCallback(async () => {
-    const currentLastDevice = lastConnectedDeviceRef.current;
-    const currentAutoReconnect = autoReconnectRef.current;
-    const currentBle = bleRef.current;
-
-    if (!currentLastDevice || !currentAutoReconnect) return;
-    if (currentBle.connectedDevices?.length > 0) return; // Já conectado
-    if (isReconnectingRef.current) return; // Já tentando reconectar
-    if (currentBle.bluetoothState !== State.PoweredOn) return; // Bluetooth desligado
-
-    console.log('🔍 Verificando reconexão...');
-    reconnectAttempts.current = 0;
-    handleUnexpectedDisconnection();
-  }, [handleUnexpectedDisconnection]);
-
-  const startKeepAlive = useCallback(() => {
-    stopKeepAlive(); // Limpar intervalo anterior
-    
-    keepAliveIntervalRef.current = setInterval(async () => {
-      const currentBle = bleRef.current;
-      if (currentBle.connectedDevices?.length > 0) {
-        try {
-          // Verificar se o dispositivo ainda está conectado
-          const device = currentBle.connectedDevices[0].device;
-          const isConnected = await device.isConnected();
-          
-          if (!isConnected) {
-            console.log('⚠️ Keep-alive: dispositivo não está mais conectado');
-            handleUnexpectedDisconnection();
-          } else {
-            console.log('💓 Keep-alive: conexão OK');
-          }
-        } catch (error) {
-          console.log('⚠️ Keep-alive: erro ao verificar conexão', error);
-          handleUnexpectedDisconnection();
-        }
-      }
-    }, RECONNECT_CONFIG.KEEP_ALIVE_INTERVAL);
-  }, [stopKeepAlive, handleUnexpectedDisconnection]);
 
   // Monitorar mudanças no estado do hook BLE
   useEffect(() => {
@@ -263,44 +92,26 @@ export const BLEProvider: React.FC<BLEProviderProps> = ({ children, useBLEHook }
     }
   }, [ble.connectionError]);
 
-  // Monitorar estado da conexão e iniciar reconexão se necessário
+  // Monitorar estado da conexão
   useEffect(() => {
-    const wasConnected = connectionStatus === 'connected';
-    const isNowDisconnected = (ble.connectedDevices?.length || 0) === 0;
-    
     if (ble.connectedDevices?.length > 0) {
       setConnectionStatus('connected');
-      reconnectAttempts.current = 0;
-      isReconnectingRef.current = false;
-      
-      // Iniciar keep-alive quando conectado
-      startKeepAlive();
     } else {
-      // Se estava conectado e agora desconectou (não intencional)
-      if (wasConnected && isNowDisconnected && !intentionalDisconnectRef.current) {
-        console.log('🔄 Conexão perdida, tentando reconectar...');
-        handleUnexpectedDisconnection();
-      } else if (!isReconnectingRef.current) {
-        setConnectionStatus('disconnected');
-      }
-      
-      // Parar keep-alive quando desconectado
-      stopKeepAlive();
+      setConnectionStatus('disconnected');
     }
-  }, [ble.connectedDevices, startKeepAlive, stopKeepAlive, handleUnexpectedDisconnection, connectionStatus]);
+  }, [ble.connectedDevices]);
 
-  // Monitorar estado do app (foreground/background)
+  // Monitorar estado do app (apenas para logs)
   useEffect(() => {
     const handleAppStateChange = (nextAppState: AppStateStatus) => {
       console.log(`📱 App state: ${appStateRef.current} -> ${nextAppState}`);
-      
-      if (appStateRef.current.match(/inactive|background/) && nextAppState === 'active') {
-        // App voltou ao foreground
-        console.log('📱 App voltou ao foreground, verificando conexão...');
-        checkAndReconnect();
-      }
-      
       appStateRef.current = nextAppState;
+      
+      // Quando o app vai para background, para o scan
+      if (nextAppState === 'background' || nextAppState === 'inactive') {
+        console.log('⏸️ App em background - parando operações BLE');
+        ble.stopScanning?.();
+      }
     };
 
     const subscription = AppState.addEventListener('change', handleAppStateChange);
@@ -308,23 +119,9 @@ export const BLEProvider: React.FC<BLEProviderProps> = ({ children, useBLEHook }
     return () => {
       subscription?.remove();
     };
-  }, [checkAndReconnect]);
+  }, [ble]);
 
-  // Monitorar estado do Bluetooth
-  useEffect(() => {
-    if (ble.bluetoothState === State.PoweredOn && lastConnectedDevice && autoReconnect) {
-      // Bluetooth ligou, tentar reconectar ao último dispositivo
-      console.log('📶 Bluetooth ligou, verificando reconexão...');
-      checkAndReconnect();
-    } else if (ble.bluetoothState === State.PoweredOff) {
-      // Bluetooth desligou
-      console.log('📴 Bluetooth desligou');
-      stopKeepAlive();
-      clearReconnectTimeout();
-    }
-  }, [ble.bluetoothState, lastConnectedDevice, autoReconnect, checkAndReconnect, stopKeepAlive, clearReconnectTimeout]);
-
-  // Carregar dispositivos salvos ao iniciar
+  // Carregar dispositivos salvos ao iniciar (APENAS PARA EXIBIÇÃO)
   useEffect(() => {
     const loadSavedDevices = async () => {
       try {
@@ -333,7 +130,7 @@ export const BLEProvider: React.FC<BLEProviderProps> = ({ children, useBLEHook }
         if (saved) {
           const parsedIds = JSON.parse(saved);
           setSavedDeviceIds(parsedIds);
-          console.log('📱 Dispositivos salvos carregados:', parsedIds);
+          console.log('📱 Dispositivos salvos carregados (apenas para exibição):', parsedIds);
         }
         
         // Carregar último dispositivo conectado
@@ -341,13 +138,7 @@ export const BLEProvider: React.FC<BLEProviderProps> = ({ children, useBLEHook }
         if (lastDevice) {
           const parsedDevice = JSON.parse(lastDevice);
           setLastConnectedDevice(parsedDevice);
-          console.log('📱 Último dispositivo carregado:', parsedDevice);
-        }
-        
-        // Carregar preferência de auto-reconexão
-        const autoReconnectPref = await AsyncStorage.getItem(STORAGE_KEYS.AUTO_RECONNECT);
-        if (autoReconnectPref !== null) {
-          setAutoReconnectState(JSON.parse(autoReconnectPref));
+          console.log('📱 Último dispositivo salvo:', parsedDevice);
         }
       } catch (error) {
         console.error('❌ Erro ao carregar dispositivos salvos:', error);
@@ -355,48 +146,9 @@ export const BLEProvider: React.FC<BLEProviderProps> = ({ children, useBLEHook }
     };
     
     loadSavedDevices();
-    
-    // Cleanup ao desmontar
-    return () => {
-      stopKeepAlive();
-      clearReconnectTimeout();
-    };
-  }, [stopKeepAlive, clearReconnectTimeout]);
-
-  // Tentar reconectar manualmente
-  const tryReconnect = useCallback(async () => {
-    if (!lastConnectedDevice) {
-      Alert.alert('Aviso', 'Nenhum dispositivo salvo para reconectar');
-      return;
-    }
-    
-    reconnectAttempts.current = 0;
-    isReconnectingRef.current = false;
-    intentionalDisconnectRef.current = false;
-    
-    setConnectionStatus('connecting');
-    
-    try {
-      await ble.connectToDevice(lastConnectedDevice);
-      setConnectionStatus('connected');
-    } catch (error: any) {
-      setConnectionStatus('disconnected');
-      setConnectionError(error.message);
-    }
-  }, [lastConnectedDevice, ble]);
-
-  // Configurar auto-reconexão
-  const setAutoReconnect = useCallback(async (enabled: boolean) => {
-    setAutoReconnectState(enabled);
-    try {
-      await AsyncStorage.setItem(STORAGE_KEYS.AUTO_RECONNECT, JSON.stringify(enabled));
-      console.log(`🔄 Auto-reconexão ${enabled ? 'ativada' : 'desativada'}`);
-    } catch (error) {
-      console.error('❌ Erro ao salvar preferência de auto-reconexão:', error);
-    }
   }, []);
 
-  // Salvar dispositivos conectados para persistência
+  // Salvar dispositivos conectados para persistência (apenas quando desconectar manualmente)
   const saveConnectedDevices = useCallback(async () => {
     try {
       const deviceIds = ble.connectedDevices?.map((info: ConnectedDeviceInfo) => info.device.id) || [];
@@ -406,7 +158,7 @@ export const BLEProvider: React.FC<BLEProviderProps> = ({ children, useBLEHook }
       );
       setSavedDeviceIds(deviceIds);
       
-      // Salvar informações do último dispositivo para reconexão
+      // Salvar informações do último dispositivo (apenas para histórico)
       if (ble.connectedDevices?.length > 0) {
         const lastDevice: SavedDeviceInfo = {
           id: ble.connectedDevices[0].device.id,
@@ -443,12 +195,11 @@ export const BLEProvider: React.FC<BLEProviderProps> = ({ children, useBLEHook }
     try {
       setConnectionStatus('connecting');
       setConnectionError(null);
-      intentionalDisconnectRef.current = false;
 
       // Conectar usando o hook BLE
       await ble.connectToDevice(device);
       
-      // Salvar informações do dispositivo para reconexão futura
+      // Salvar informações do dispositivo para histórico
       const deviceInfo: SavedDeviceInfo = {
         id: device.id,
         name: device.name,
@@ -460,15 +211,17 @@ export const BLEProvider: React.FC<BLEProviderProps> = ({ children, useBLEHook }
       await saveConnectedDevices();
       
       setConnectionStatus('connected');
-      reconnectAttempts.current = 0;
     } catch (error: any) {
       console.error('❌ Erro na conexão:', error);
       setConnectionStatus('disconnected');
-      setConnectionError(error.message || 'Erro desconhecido na conexão');
+      
+      // Tratamento seguro de erro
+      const errorMessage = error?.message || error?.reason || 'Erro desconhecido na conexão';
+      setConnectionError(errorMessage);
       
       Alert.alert(
         'Erro na Conexão',
-        error.message || 'Não foi possível conectar ao dispositivo.',
+        errorMessage,
         [{ text: 'OK' }]
       );
       
@@ -480,12 +233,6 @@ export const BLEProvider: React.FC<BLEProviderProps> = ({ children, useBLEHook }
   const disconnectFromDevice = useCallback(async (deviceId?: string) => {
     try {
       setConnectionStatus('disconnecting');
-      intentionalDisconnectRef.current = true; // Marcar como desconexão intencional
-      
-      // Parar tentativas de reconexão
-      clearReconnectTimeout();
-      stopKeepAlive();
-      isReconnectingRef.current = false;
       
       await ble.disconnectFromDevice(deviceId);
       
@@ -497,7 +244,6 @@ export const BLEProvider: React.FC<BLEProviderProps> = ({ children, useBLEHook }
       console.error('❌ Erro ao desconectar:', error);
       setConnectionError(error.message || 'Erro ao desconectar');
       setConnectionStatus('connected'); // Assume que ainda está conectado
-      intentionalDisconnectRef.current = false;
       
       Alert.alert(
         'Erro',
@@ -507,18 +253,12 @@ export const BLEProvider: React.FC<BLEProviderProps> = ({ children, useBLEHook }
       
       throw error;
     }
-  }, [ble, saveConnectedDevices, clearReconnectTimeout, stopKeepAlive]);
+  }, [ble, saveConnectedDevices]);
 
   // Desconectar todos os dispositivos
   const disconnectAll = useCallback(async () => {
     try {
       setConnectionStatus('disconnecting');
-      intentionalDisconnectRef.current = true; // Marcar como desconexão intencional
-      
-      // Parar tentativas de reconexão
-      clearReconnectTimeout();
-      stopKeepAlive();
-      isReconnectingRef.current = false;
       
       await ble.disconnectFromDevice(); // Sem parâmetro = desconectar todos
       
@@ -536,9 +276,8 @@ export const BLEProvider: React.FC<BLEProviderProps> = ({ children, useBLEHook }
     } catch (error) {
       console.error('❌ Erro ao desconectar todos:', error);
       setConnectionError('Erro ao desconectar todos os dispositivos');
-      intentionalDisconnectRef.current = false;
     }
-  }, [ble, clearReconnectTimeout, stopKeepAlive]);
+  }, [ble]);
 
   // Verificar se um dispositivo está conectado
   const isDeviceConnected = useCallback((deviceId: string) => {
@@ -558,6 +297,11 @@ export const BLEProvider: React.FC<BLEProviderProps> = ({ children, useBLEHook }
     }
   }, []);
 
+  // Obter último dispositivo conectado
+  const getLastConnectedDevice = useCallback(() => {
+    return lastConnectedDevice;
+  }, [lastConnectedDevice]);
+
   // Valor do contexto
   const contextValue: BLEContextData = {
     // Estado (do hook)
@@ -569,7 +313,6 @@ export const BLEProvider: React.FC<BLEProviderProps> = ({ children, useBLEHook }
     isScanning: ble.isScanning,
     bluetoothState: ble.bluetoothState,
     allDevices: ble.allDevices || [],
-    autoReconnect,
     
     // Métodos do hook (repassados)
     scanForDevices: ble.scanForDevices,
@@ -585,8 +328,7 @@ export const BLEProvider: React.FC<BLEProviderProps> = ({ children, useBLEHook }
     saveConnectedDevices,
     loadConnectedDevices,
     clearPersistedDevices,
-    setAutoReconnect,
-    tryReconnect,
+    getLastConnectedDevice,
   };
 
   return (

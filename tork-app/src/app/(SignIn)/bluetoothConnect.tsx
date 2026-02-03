@@ -48,9 +48,6 @@ export default function BluetoothConnection() {
 
     const init = async () => {
       if (bluetoothState === State.PoweredOn) {
-        // Tenta recuperar dispositivos que o sistema operacional diz que já estão conectados
-        await recuperarDispositivosJaConectados();
-
         // Inicia o scan automaticamente para achar novos (se não estiver escaneando)
         if (!isScanning && isMounted) {
           scanForDevices();
@@ -58,10 +55,11 @@ export default function BluetoothConnection() {
       }
     };
 
-    init();
+    const timeout = setTimeout(init, 2000)
 
     return () => {
       isMounted = false;
+      clearTimeout(timeout);
       stopScanning();
     };
   }, [bluetoothState]); 
