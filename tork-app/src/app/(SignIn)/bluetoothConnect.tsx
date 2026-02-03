@@ -16,7 +16,7 @@ import {
 } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { State } from "react-native-ble-plx";
-import { Bluetooth, Users, Wifi, RefreshCw } from "lucide-react-native";
+import { Bluetooth, Users, Wifi } from "lucide-react-native";
 
 export default function BluetoothConnection() {
   const { theme = "light" } = useAppTheme();
@@ -30,19 +30,14 @@ export default function BluetoothConnection() {
   const {
     allDevices,
     connectedDevices,
-    isConnected,
     isScanning,
     bluetoothState,
-    connectionStatus,
-    autoReconnect,
     scanForDevices,
     stopScanning,
     connectToDevice,
     disconnectFromDevice,
     recuperarDispositivosJaConectados,
     isDeviceConnected,
-    setAutoReconnect,
-    tryReconnect,
   } = useBLEContext();
 
   // ==========================================
@@ -268,50 +263,11 @@ export default function BluetoothConnection() {
       >
         {/* Status Simples */}
         <View className="mb-4">
-          <View className="flex-row justify-center items-center mb-2">
+          <View className="flex-row justify-center items-center">
             {bluetoothState !== State.PoweredOn && (
               <Text className="text-red-500 text-sm font-medium">Bluetooth desligado ou sem permissão</Text>
             )}
-            {connectionStatus === 'reconnecting' && (
-              <View className="flex-row items-center">
-                <ActivityIndicator size="small" color={isDark ? "#fbbf24" : "#d97706"} />
-                <Text className={`ml-2 text-sm ${isDark ? "text-yellow-400" : "text-yellow-600"}`}>
-                  Reconectando...
-                </Text>
-              </View>
-            )}
           </View>
-          
-          {/* Toggle Auto-Reconexão */}
-          <View className={`flex-row items-center justify-between p-3 rounded-lg ${isDark ? "bg-gray-800" : "bg-white"}`}>
-            <Text className={`text-sm ${isDark ? "text-gray-300" : "text-gray-700"}`}>
-              Reconexão automática
-            </Text>
-            <TouchableOpacity
-              onPress={() => setAutoReconnect(!autoReconnect)}
-              className={`px-3 py-1 rounded-full ${autoReconnect 
-                ? (isDark ? "bg-green-600" : "bg-green-500") 
-                : (isDark ? "bg-gray-600" : "bg-gray-400")
-              }`}
-            >
-              <Text className="text-white text-xs font-medium">
-                {autoReconnect ? "ON" : "OFF"}
-              </Text>
-            </TouchableOpacity>
-          </View>
-          
-          {/* Botão de Reconexão Manual (se desconectado e tem dispositivo salvo) */}
-          {!isConnected && connectionStatus === 'disconnected' && (
-            <TouchableOpacity
-              onPress={tryReconnect}
-              className={`mt-2 flex-row items-center justify-center p-3 rounded-lg ${isDark ? "bg-yellow-600" : "bg-yellow-500"}`}
-            >
-              <RefreshCw size={16} color="#fff" />
-              <Text className="text-white text-sm font-medium ml-2">
-                Reconectar ao último dispositivo
-              </Text>
-            </TouchableOpacity>
-          )}
         </View>
 
         {/* 1. Lista de Dispositivos Conectados */}

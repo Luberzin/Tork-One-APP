@@ -7,8 +7,9 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAuth } from "@/src/context/authContext";
 import { useFavoritos } from "@/src/context/favoritosContext";
 import { useConfiguracoes } from "@/src/context/configuracoesContext";
+import { useBLEContext } from "@/src/context/bleContext";
 import api from "@/services/axios";
-import { Bluetooth, Zap, Flame, Settings, Trophy, Leaf, KeyRound, LockKeyholeOpen, Power  } from 'lucide-react-native';
+import { Bluetooth, Leaf, KeyRound, LockKeyholeOpen, Power  } from 'lucide-react-native';
 import BottomBar from '@/src/components/BottomBarHome';
 import SideBar from '@/src/components/SideBar';
 import ModosBar, { ModoConfig } from '@/src/components/ModosBar';
@@ -67,6 +68,13 @@ export default function Home() {
     const [ modoSelecionado, setModoSelecionado ] = useState<string | null>("eco");
 
     const { t } = useTranslation();
+
+    // Contexto do Bluetooth
+    const {
+        connectedDevices,
+        isConnected,
+        connectionStatus,
+    } = useBLEContext();
 
     // Carregar modos salvos do AsyncStorage ao iniciar
     const carregarModosLocais = useCallback(async () => {
@@ -309,16 +317,63 @@ export default function Home() {
                                             }
                                         </Text>
                                     </View>
-                                    <TouchableOpacity>
+                                    <TouchableOpacity
+                                        onPress={() => router.push("/(SignIn)/bluetoothConnect")}
+                                        className="relative"
+                                    >
                                         <Bluetooth
-                                            color="#FF0000"
+                                            color={isConnected ? "#10b981" : "#FF0000"}
                                         />
+                                        {isConnected && (
+                                            <View className="absolute -top-1 -right-1 w-3 h-3 bg-green-500 rounded-full border border-white dark:border-tork-bg-dark" />
+                                        )}
                                     </TouchableOpacity>
                                 </View>
                             </View>
                         ))
                     )}
                 </View>
+
+                {/* === SEÇÃO DE DEBUG - DISPOSITIVOS CONECTADOS === */}
+                {connectedDevices.length > 0 && (
+                    <View className="bg-yellow-100 dark:bg-yellow-900/30 p-3 rounded-lg mb-4 border border-yellow-400">
+                        <Text className="text-yellow-800 dark:text-yellow-200 font-bold mb-2">
+                            🔧 DEBUG - Dispositivos Conectados ({connectedDevices.length})
+                        </Text>
+                        {connectedDevices.map((deviceInfo, index) => (
+                            <View 
+                                key={deviceInfo.device.id} 
+                                className="bg-white dark:bg-gray-800 p-2 rounded mb-2"
+                            >
+                                <Text className="text-gray-800 dark:text-gray-200 font-semibold">
+                                    #{index + 1}: {deviceInfo.device.name || "Sem nome"}
+                                </Text>
+                                <Text className="text-gray-600 dark:text-gray-400 text-xs">
+                                    ID: {deviceInfo.device.id}
+                                </Text>
+                                <Text className="text-gray-600 dark:text-gray-400 text-xs">
+                                    Status: {deviceInfo.isReady ? "✅ Pronto" : "⏳ Sincronizando..."}
+                                </Text>
+                                <Text className="text-gray-600 dark:text-gray-400 text-xs">
+                                    Services: {deviceInfo.services?.length || 0} encontrados
+                                </Text>
+                            </View>
+                        ))}
+                        <Text className="text-yellow-700 dark:text-yellow-300 text-xs mt-1">
+                            Status conexão: {connectionStatus}
+                        </Text>
+                    </View>
+                )}
+
+                {/* Indicador quando não há dispositivos */}
+                {connectedDevices.length === 0 && (
+                    <View className="bg-red-100 dark:bg-red-900/30 p-3 rounded-lg mb-4 border border-red-400">
+                        <Text className="text-red-800 dark:text-red-200 text-center">
+                            🔴 Nenhum dispositivo BLE conectado
+                        </Text>
+                    </View>
+                )}
+                {/* === FIM SEÇÃO DE DEBUG === */}
 
                 {/* Barra de setups favoritados */}
                 <View className="items-center mt-3 mb-5">
