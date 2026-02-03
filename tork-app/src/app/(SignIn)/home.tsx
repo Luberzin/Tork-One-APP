@@ -78,30 +78,67 @@ export default function Home() {
         writeByteToDevice,
     } = useBLEContext();
 
+    // Função para encontrar o dispositivo BLE correto baseado no tipo selecionado
+    const encontrarDispositivoBLE = useCallback((tipo: "pedalchip" | "piggyback" | null) => {
+        if (!connectedDevices || connectedDevices.length === 0) {
+            return null;
+        }
+
+        // Mapear nomes de dispositivos para cada tipo
+        // G PEDAL = pedalchip, P TORK = piggyback (ajuste conforme necessário)
+        const nomesPedalchip = ['G PEDAL', 'PEDALCHIP'];
+        const nomesPiggyback = ['P TORK', 'PIGGYBACK'];
+
+        const nomesParaBuscar = tipo === 'pedalchip' ? nomesPedalchip : nomesPiggyback;
+
+        // Procurar dispositivo que corresponda ao tipo selecionado
+        const dispositivo = connectedDevices.find(d => {
+            const nome = d.device.name?.toUpperCase() || '';
+            return nomesParaBuscar.some(prefixo => nome.includes(prefixo));
+        });
+
+        if (dispositivo) {
+            console.log(`🔍 Dispositivo encontrado para ${tipo}: ${dispositivo.device.name} (${dispositivo.device.id})`);
+            return dispositivo.device.id;
+        }
+
+        // Se não encontrou dispositivo específico, usa o primeiro conectado
+        console.log(`⚠️ Dispositivo específico para ${tipo} não encontrado, usando primeiro disponível`);
+        return connectedDevices[0]?.device.id || null;
+    }, [connectedDevices]);
+
     // Função para enviar comando BLE do mapa selecionado
-    const enviarComandoMapa = useCallback(async (mapNumber: number | null) => {
+    const enviarComandoMapa = useCallback(async (mapNumber: number | null, tipo: "pedalchip" | "piggyback" | null) => {
         if (!isConnected) {
             console.log('⚠️ Dispositivo não conectado, comando não enviado');
+            return false;
+        }
+
+        // Encontrar o dispositivo correto baseado no tipo selecionado
+        const deviceId = encontrarDispositivoBLE(tipo);
+        
+        if (!deviceId) {
+            console.log('⚠️ Nenhum dispositivo encontrado para enviar comando');
             return false;
         }
 
         try {
             if (mapNumber === null || mapNumber === 0) {
                 // Enviar byte 20 para desligar (MAP0/OFF)
-                console.log('📤 Enviando comando OFF (byte 20)');
-                await writeByteToDevice(20);
+                console.log(`📤 Enviando comando OFF (byte 20) para ${tipo} (${deviceId})`);
+                await writeByteToDevice(20, deviceId);
             } else {
                 // Converter número do mapa (1-6) para byte (21-26)
                 const bytePedal = GtoP(mapNumber);
-                console.log(`📤 Enviando MAP${mapNumber} (byte ${bytePedal})`);
-                await writeByteToDevice(bytePedal);
+                console.log(`📤 Enviando MAP${mapNumber} (byte ${bytePedal}) para ${tipo} (${deviceId})`);
+                await writeByteToDevice(bytePedal, deviceId);
             }
             return true;
         } catch (error) {
             console.error('❌ Erro ao enviar comando BLE:', error);
             return false;
         }
-    }, [isConnected, writeByteToDevice]);
+    }, [isConnected, writeByteToDevice, encontrarDispositivoBLE]);
 
     // Carregar modos salvos do AsyncStorage ao iniciar
     const carregarModosLocais = useCallback(async () => {
@@ -130,9 +167,9 @@ export default function Home() {
             await AsyncStorage.setItem(STORAGE_KEYS.PEDALCHIP_MAP, map ?? 'null');
             setPedalchipSelecionado(map);
             
-            // Extrair número do mapa (ex: "MAP3" -> 3) e enviar via BLE
+            // Extrair número do mapa (ex: "MAP3" -> 3) e enviar via BLE para o pedalchip
             const mapNumber = map ? parseInt(map.replace('MAP', '')) : null;
-            await enviarComandoMapa(mapNumber);
+            await enviarComandoMapa(mapNumber, 'pedalchip');
         } catch (error) {
             console.error('Erro ao salvar pedalchip map:', error);
             setPedalchipSelecionado(map); // Atualiza estado mesmo se falhar o storage
@@ -145,9 +182,9 @@ export default function Home() {
             await AsyncStorage.setItem(STORAGE_KEYS.PIGGYBACK_MAP, map ?? 'null');
             setPiggybackSelecionado(map);
             
-            // Extrair número do mapa e enviar via BLE
+            // Extrair número do mapa e enviar via BLE para o piggyback
             const mapNumber = map ? parseInt(map.replace('MAP', '')) : null;
-            await enviarComandoMapa(mapNumber);
+            await enviarComandoMapa(mapNumber, 'piggyback');
         } catch (error) {
             console.error('Erro ao salvar piggyback map:', error);
             setPiggybackSelecionado(map);
@@ -179,7 +216,7 @@ export default function Home() {
     // Ir para tela de escolher dispositivo conectado
     const handleButtonBluetooth = async () => {
         console.log("Botão conectar bluetooth clicado")
-        router.push("/(SignIn)/home")
+        router.push("/(SignIn)/bluetoothConnect")
         
     }
 
@@ -397,6 +434,40 @@ export default function Home() {
                         <Text className="text-yellow-700 dark:text-yellow-300 text-xs mt-1">
                             Status conexão: {connectionStatus}
                         </Text>
+                        
+                        {/* Estado atual dos mapas */}
+                        <View className="mt-3 pt-3 border-t border-yellow-400">
+                            <Text className="text-yellow-800 dark:text-yellow-200 font-bold mb-2">
+                                🎛️ Estado Atual dos Mapas
+                            </Text>
+                            <View className="flex-row justify-between">
+                                <View className="flex-1 bg-blue-100 dark:bg-blue-900/40 p-2 rounded mr-1">
+                                    <Text className="text-blue-800 dark:text-blue-200 font-semibold text-xs">
+                                        PEDALCHIP
+                                    </Text>
+                                    <Text className="text-blue-900 dark:text-blue-100 font-bold text-lg">
+                                        {pedalchipSelecionado || 'OFF'}
+                                    </Text>
+                                    <Text className="text-blue-600 dark:text-blue-300 text-xs">
+                                        Byte: {pedalchipSelecionado ? GtoP(parseInt(pedalchipSelecionado.replace('MAP', ''))) : 20}
+                                    </Text>
+                                </View>
+                                <View className="flex-1 bg-purple-100 dark:bg-purple-900/40 p-2 rounded ml-1">
+                                    <Text className="text-purple-800 dark:text-purple-200 font-semibold text-xs">
+                                        PIGGYBACK
+                                    </Text>
+                                    <Text className="text-purple-900 dark:text-purple-100 font-bold text-lg">
+                                        {piggybackSelecionado || 'OFF'}
+                                    </Text>
+                                    <Text className="text-purple-600 dark:text-purple-300 text-xs">
+                                        Byte: {piggybackSelecionado ? GtoP(parseInt(piggybackSelecionado.replace('MAP', ''))) : 20}
+                                    </Text>
+                                </View>
+                            </View>
+                            <Text className="text-yellow-700 dark:text-yellow-300 text-xs mt-2">
+                                Dispositivo ativo: {dispositivoSelecionado?.toUpperCase() || 'Nenhum'}
+                            </Text>
+                        </View>
                     </View>
                 )}
 
