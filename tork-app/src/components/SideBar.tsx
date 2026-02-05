@@ -1,13 +1,14 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { View, Text, TouchableOpacity, useWindowDimensions, StatusBar, Platform } from 'react-native';
 import { Image } from 'expo-image';
 import Modal from 'react-native-modal';
-import { router } from 'expo-router';
+import { router, usePathname } from 'expo-router';
 import { Home, Car, User, Settings, Headset } from 'lucide-react-native';
 import { useColorScheme } from 'nativewind';
 import { useAuth } from '../context/authContext';
 import * as WebBrowser from 'expo-web-browser';
 import { useTranslation } from 'react-i18next';
+
 
 
 interface SideBarProps {
@@ -29,6 +30,8 @@ export default function SideBar({ isVisible, onClose }: SideBarProps) {
 
     const sidebarWidth = screenWidth * 0.6;
     const iconColor = colorScheme === 'dark' ? '#FFFFFF' : '#dc2626';
+    const pathname = usePathname();
+   
 
     const menuItems = useMemo(() => [
         { icon: Home, label: 'Home', route: '/home' },
@@ -101,6 +104,8 @@ export default function SideBar({ isVisible, onClose }: SideBarProps) {
                     <View className="px-4">
                         {menuItems.map((item, index) => {
                             const Icon = item.icon;
+                            const isActive = pathname == item.route;
+                            const currentTextColor = isActive ? 'text-red-600' : 'text-black dark:text-white';
                             return (
                                 <TouchableOpacity
                                     key={index}
@@ -109,7 +114,7 @@ export default function SideBar({ isVisible, onClose }: SideBarProps) {
                                     className="flex-row items-center py-4 px-4 rounded-lg mb-1"
                                 >
                                     <Icon size={24} color={iconColor} />
-                                    <Text className="font-saira-semibold text-lg text-black dark:text-white ml-4">
+                                    <Text className={`font-saira-semibold text-lg ml-4 ${currentTextColor}`}>
                                         {t(item.label)}
                                     </Text>
                                 </TouchableOpacity>

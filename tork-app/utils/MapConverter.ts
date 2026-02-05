@@ -12,8 +12,8 @@
 // TIPOS E INTERFACES
 // ============================================
 
-export type GasMap = 0 | 1 | 2 | 3 | 4 | 5 | 6;
-export type PedalMap = 20 | 21 | 22 | 23 | 24 | 25 | 26;
+export type GasMap = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+export type PedalMap = 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 29;
 export type MapLetter = 'z' | 'a' | 'b' | 'c' | 'd' | 'e' | 'f';
 
 export interface MapInfo {
@@ -173,6 +173,81 @@ export function isValidPedalByte(value: number): value is PedalMap {
 }
 
 // ============================================
+// MODOS ESPECIAIS (PEDALCHIP/GASPEDAL)
+// ============================================
+
+/**
+ * Bytes para modos especiais do Pedalchip
+ */
+export const MODO_BYTES = {
+  VALET: 27,
+  ECO: 28,
+  BLOCK: 29,
+} as const;
+
+/**
+ * Mapeamento de modo string para byte
+ */
+export const MODO_STRING_TO_BYTE: Record<string, number> = {
+  'Valet': 27,
+  'eco': 28,
+  'Block': 29,
+};
+
+/**
+ * Mapeamento de byte para modo string
+ */
+export const BYTE_TO_MODO_STRING: Record<number, string> = {
+  27: 'Valet',
+  28: 'eco',
+  29: 'Block',
+};
+
+export type ModoEspecial = 'Valet' | 'eco' | 'Block';
+
+/**
+ * Converte nome do modo para byte a ser enviado ao dispositivo
+ * 
+ * @param modo Nome do modo (Valet, eco, Block)
+ * @returns Byte correspondente (7, 8, 9) ou null se inválido
+ * 
+ * @example
+ * modoToByte('Valet') // retorna 27
+ * modoToByte('eco')   // retorna 28
+ * modoToByte('Block') // retorna 29
+ */
+export function modoToByte(modo: string): number | null {
+  const map: Record<string, number> = {
+    'valet': MODO_BYTES.VALET,
+    'eco': MODO_BYTES.ECO,
+    'block': MODO_BYTES.BLOCK,
+  };
+  
+  return map[modo.toLowerCase()] ?? null;
+}
+
+/**
+ * Converte byte recebido para nome do modo
+ * 
+ * @param byte Byte recebido (7, 8, 9)
+ * @returns Nome do modo ou null se não for um modo especial
+ * 
+ * @example
+ * byteToModo(27) // retorna 'Valet'
+ * byteToModo(28) // retorna 'eco'
+ * byteToModo(29) // retorna 'Block'
+ */
+export function byteToModo(byte: number): ModoEspecial | null {
+  const map: Record<number, ModoEspecial> = {
+    27: 'Valet',
+    28: 'eco',
+    29: 'Block',
+  };
+  
+  return map[byte] ?? null;
+}
+
+// ============================================
 // TABELA DE REFERÊNCIA
 // ============================================
 /**
@@ -183,7 +258,54 @@ export function isValidPedalByte(value: number): value is PedalMap {
  * Mapa 4 (D) - Amarelo  -> Byte 24
  * Mapa 5 (E) - Laranja  -> Byte 25
  * Mapa 6 (F) - Vermelho -> Byte 26
+ * 
+ * Modo Valet -> Byte 27
+ * Modo Eco   -> Byte 28
+ * Modo Block -> Byte 29
  */
+
+// ============================================
+// CONVERSÃO DE LETRAS ASCII (PIGGYBACK)
+// ============================================
+
+/**
+ * Mapeamento de bytes ASCII para número do mapa
+ * Usado para leitura do Piggyback que retorna letras ASCII
+ * 
+ * z (122) = OFF (MAP 0)
+ * a (97)  = MAP 1
+ * b (98)  = MAP 2
+ * c (99)  = MAP 3
+ * d (100) = MAP 4
+ * e (101) = MAP 5
+ * f (102) = MAP 6
+ */
+export const LETTER_BYTE_TO_MAP: Record<number, number> = {
+  122: 0,  // 'z' = OFF
+  97: 1,   // 'a' = MAP1
+  98: 2,   // 'b' = MAP2
+  99: 3,   // 'c' = MAP3
+  100: 4,  // 'd' = MAP4
+  101: 5,  // 'e' = MAP5
+  102: 6,  // 'f' = MAP6
+};
+
+/**
+ * Verifica se um byte é uma letra ASCII válida para mapa (z, a-f)
+ */
+export function isValidLetterByte(byte: number): boolean {
+  return LETTER_BYTE_TO_MAP[byte] !== undefined;
+}
+
+/**
+ * Converte byte ASCII (letra) para número do mapa
+ * 
+ * @param byte Byte ASCII da letra (97-102 para a-f, 122 para z)
+ * @returns Número do mapa (0-6) ou null se inválido
+ */
+export function letterByteToMap(byte: number): number | null {
+  return LETTER_BYTE_TO_MAP[byte] ?? null;
+}
 
 /**
  * Exportação default com todas as funções
@@ -195,6 +317,18 @@ export default {
   letterToGas,
   gasToLetter,
   letterToPedal,
+  
+  // Modos especiais
+  MODO_BYTES,
+  MODO_STRING_TO_BYTE,
+  BYTE_TO_MODO_STRING,
+  modoToByte,
+  byteToModo,
+  
+  // Letras ASCII (Piggyback)
+  LETTER_BYTE_TO_MAP,
+  isValidLetterByte,
+  letterByteToMap,
   
   // Auxiliares
   getAllMaps,

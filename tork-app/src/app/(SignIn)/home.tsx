@@ -19,7 +19,7 @@ import PopUp from '@/src/components/Popups/popup';
 import { useAppTheme } from '@/src/hooks/useTemaTom';
 import PopUpBlock from '@/src/components/Popups/popupBlock';
 import { useRouter } from 'expo-router';
-import { GtoP, PtoG } from '@/utils/MapConverter';
+import { GtoP, PtoG, MODO_STRING_TO_BYTE, BYTE_TO_MODO_STRING, LETTER_BYTE_TO_MAP, isValidLetterByte } from '@/utils/MapConverter';
 
 interface Carro {
     id: number;
@@ -83,6 +83,9 @@ export default function Home() {
     const [piggybackMapLido, setPiggybackMapLido] = useState<number | null>(null);
     const [isReadingPedalchip, setIsReadingPedalchip] = useState(false);
     const [isReadingPiggyback, setIsReadingPiggyback] = useState(false);
+    
+    // Estado para modos especiais lidos dos dispositivos (Valet, eco, Block)
+    const [pedalchipModoLido, setPedalchipModoLido] = useState<string | null>(null);
     
     // Estado para bytes brutos lidos (debug)
     const [pedalchipBytesLidos, setPedalchipBytesLidos] = useState<number[]>([]);
@@ -189,38 +192,82 @@ export default function Home() {
             }
             
             if (result.bytes.length > 0) {
-                // Tentar encontrar o byte do mapa em diferentes posições
-                // Pedalchip: geralmente byte[0]
-                // Piggyback: pode estar em outra posição
-                
                 let byteRecebido = result.bytes[0];
-                let mapaConvertido = PtoG(byteRecebido);
+                let mapaConvertido: number | null = null;
+                let modoConvertido: string | null = null;
                 
-                // Se o primeiro byte não está no range 20-26, procurar em outros bytes
-                if (byteRecebido < 20 || byteRecebido > 26) {
-                    console.log(`⚠️ ${tipo}: Byte[0]=${byteRecebido} fora do range 20-26, verificando outros bytes...`);
+                if (tipo === 'pedalchip') {
+                    // PEDALCHIP: usa bytes 20-29
+                    // 20 = OFF, 21-26 = MAP1-6, 27 = Valet, 28 = Eco, 29 = Block
+                    const isValidPedalchip = (b: number) => b >= 20 && b <= 29;
                     
-                    // Procurar byte válido em outras posições
-                    for (let i = 0; i < result.bytes.length; i++) {
-                        const b = result.bytes[i];
-                        if (b >= 20 && b <= 26) {
-                            console.log(`✅ ${tipo}: Encontrado byte válido na posição [${i}]: ${b}`);
-                            byteRecebido = b;
-                            mapaConvertido = PtoG(b);
-                            break;
+                    if (!isValidPedalchip(byteRecebido)) {
+                        console.log(`⚠️ ${tipo}: Byte[0]=${byteRecebido} fora do range 20-29, verificando outros bytes...`);
+                        for (let i = 0; i < result.bytes.length; i++) {
+                            if (isValidPedalchip(result.bytes[i])) {
+                                console.log(`✅ ${tipo}: Encontrado byte válido na posição [${i}]: ${result.bytes[i]}`);
+                                byteRecebido = result.bytes[i];
+                                break;
+                            }
+                        }
+                    }
+                    
+                    if (byteRecebido >= 20 && byteRecebido <= 26) {
+                        // É um mapa (20-26 -> MAP 0-6)
+                        mapaConvertido = PtoG(byteRecebido);
+                        console.log(`✅ ${tipo}: Byte ${byteRecebido} -> MAP ${mapaConvertido}`);
+                    } else if (byteRecebido >= 27 && byteRecebido <= 29) {
+                        // É um modo especial (27=Valet, 28=Eco, 29=Block)
+                        modoConvertido = BYTE_TO_MODO_STRING[byteRecebido];
+                        console.log(`✅ ${tipo}: Byte ${byteRecebido} -> Modo ${modoConvertido}`);
+                    } else {
+                        console.log(`⚠️ ${tipo}: Byte ${byteRecebido} não reconhecido`);
+                    }
+                } else {
+                    // PIGGYBACK: pode retornar bytes 20-26 OU letras ASCII (z=OFF, a-f=MAP1-6)
+                    const isValidPiggybackByte = (b: number) => b >= 20 && b <= 26;
+                    
+                    if (isValidLetterByte(byteRecebido)) {
+                        // É uma letra ASCII
+                        mapaConvertido = LETTER_BYTE_TO_MAP[byteRecebido];
+                        const letra = String.fromCharCode(byteRecebido);
+                        console.log(`✅ ${tipo}: Byte ${byteRecebido} ('${letra}') -> MAP ${mapaConvertido}`);
+                    } else if (isValidPiggybackByte(byteRecebido)) {
+                        // É um byte numérico 20-26
+                        mapaConvertido = PtoG(byteRecebido);
+                        console.log(`✅ ${tipo}: Byte ${byteRecebido} -> MAP ${mapaConvertido}`);
+                    } else {
+                        // Procurar em outros bytes
+                        console.log(`⚠️ ${tipo}: Byte[0]=${byteRecebido} não reconhecido, verificando outros bytes...`);
+                        for (let i = 1; i < result.bytes.length; i++) {
+                            const b = result.bytes[i];
+                            if (isValidLetterByte(b)) {
+                                mapaConvertido = LETTER_BYTE_TO_MAP[b];
+                                const letra = String.fromCharCode(b);
+                                console.log(`✅ ${tipo}: Encontrado byte válido na posição [${i}]: ${b} ('${letra}') -> MAP ${mapaConvertido}`);
+                                break;
+                            } else if (isValidPiggybackByte(b)) {
+                                mapaConvertido = PtoG(b);
+                                console.log(`✅ ${tipo}: Encontrado byte válido na posição [${i}]: ${b} -> MAP ${mapaConvertido}`);
+                                break;
+                            }
+                        }
+                        
+                        if (mapaConvertido === null) {
+                            console.log(`⚠️ ${tipo}: Nenhum byte válido encontrado`);
                         }
                     }
                 }
                 
-                console.log(`✅ ${tipo}: Byte final ${byteRecebido} -> MAP ${mapaConvertido}`);
-                
+                // Atualizar estados baseado no tipo
                 if (tipo === 'pedalchip') {
                     setPedalchipMapLido(mapaConvertido);
+                    setPedalchipModoLido(modoConvertido);
                 } else {
                     setPiggybackMapLido(mapaConvertido);
                 }
                 
-                return mapaConvertido;
+                return { mapa: mapaConvertido, modo: modoConvertido };
             }
             
             return null;
@@ -261,15 +308,28 @@ export default function Home() {
         }
 
         try {
-            if (mapNumber === null || mapNumber === 0) {
-                // Enviar byte 20 para desligar (MAP0/OFF)
-                console.log(`📤 Enviando comando OFF (byte 20) para ${tipo} (${deviceId})`);
-                await writeByteToDevice(20, deviceId);
+            if (tipo === 'pedalchip') {
+                // PEDALCHIP: usa bytes 20-26
+                // 20 = OFF, 21-26 = MAP1-6
+                if (mapNumber === null || mapNumber === 0) {
+                    console.log(`📤 Enviando comando OFF (byte 20) para ${tipo} (${deviceId})`);
+                    await writeByteToDevice(20, deviceId);
+                } else {
+                    const bytePedal = GtoP(mapNumber);
+                    console.log(`📤 Enviando MAP${mapNumber} (byte ${bytePedal}) para ${tipo} (${deviceId})`);
+                    await writeByteToDevice(bytePedal, deviceId);
+                }
             } else {
-                // Converter número do mapa (1-6) para byte (21-26)
-                const bytePedal = GtoP(mapNumber);
-                console.log(`📤 Enviando MAP${mapNumber} (byte ${bytePedal}) para ${tipo} (${deviceId})`);
-                await writeByteToDevice(bytePedal, deviceId);
+                // PIGGYBACK: usa bytes 20-26
+                // 20 = OFF, 21-26 = MAP1-6
+                if (mapNumber === null || mapNumber === 0) {
+                    console.log(`📤 Enviando comando OFF (byte 20) para ${tipo} (${deviceId})`);
+                    await writeByteToDevice(20, deviceId);
+                } else {
+                    const bytePedal = GtoP(mapNumber);
+                    console.log(`📤 Enviando MAP${mapNumber} (byte ${bytePedal}) para ${tipo} (${deviceId})`);
+                    await writeByteToDevice(bytePedal, deviceId);
+                }
             }
             return true;
         } catch (error) {
@@ -305,6 +365,12 @@ export default function Home() {
             await AsyncStorage.setItem(STORAGE_KEYS.PEDALCHIP_MAP, map ?? 'null');
             setPedalchipSelecionado(map);
             
+            // Desselecionar modo quando um mapa for selecionado
+            if (modoSelecionado) {
+                await AsyncStorage.setItem(STORAGE_KEYS.MODO_SELECIONADO, 'null');
+                setModoSelecionado(null);
+            }
+            
             // Extrair número do mapa (ex: "MAP3" -> 3) e enviar via BLE para o pedalchip
             const mapNumber = map ? parseInt(map.replace('MAP', '')) : null;
             await enviarComandoMapa(mapNumber, 'pedalchip');
@@ -329,11 +395,23 @@ export default function Home() {
         }
     };
 
-    // Salvar modo especial (eco, valet, block, autostop) no AsyncStorage
+    // Salvar modo especial (eco, valet, block, autostop) no AsyncStorage e enviar comando BLE
     const salvarModoSelecionado = async (modo: string | null) => {
         try {
             await AsyncStorage.setItem(STORAGE_KEYS.MODO_SELECIONADO, modo ?? 'null');
             setModoSelecionado(modo);
+            
+            // Enviar comando BLE para o Pedalchip se for um modo especial
+            if (modo && isConnected) {
+                const deviceId = encontrarDispositivoBLE('pedalchip');
+                if (deviceId) {
+                    const byteModo = MODO_STRING_TO_BYTE[modo];
+                    if (byteModo !== undefined) {
+                        console.log(`📤 Enviando modo ${modo} (byte ${byteModo}) para pedalchip (${deviceId})`);
+                        await writeByteToDevice(byteModo, deviceId);
+                    }
+                }
+            }
         } catch (error) {
             console.error('Erro ao salvar modo selecionado:', error);
             setModoSelecionado(modo);
@@ -372,7 +450,7 @@ export default function Home() {
 
     // Adicionar modo AutoStop se estiver ativo e dispositivo for pedalchip
     if (autoStop && dispositivoSelecionado === "pedalchip") {
-        modos.push({ id: "AutoStop", titulo: "AutoStop", icon: Power, iconColor: "#FF0000" });
+        modos.unshift({ id: "AutoStop", titulo: "AutoStop", icon: Power, iconColor: "#FF0000" });
     }
 
     const handleModoPress = (modoId: string) => {
@@ -390,8 +468,8 @@ export default function Home() {
         }
     };
 
-    const confirmarBlock = () => {
-        salvarModoSelecionado("Block");
+    const confirmarBlock = async () => {
+        await salvarModoSelecionado("Block");
         setShowBlockPopup(false);
     };
 

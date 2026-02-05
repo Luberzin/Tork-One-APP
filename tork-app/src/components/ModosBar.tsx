@@ -37,28 +37,51 @@ export default function ModosBar({
         return isSmallScreen ? "text-[10px]" : "text-xs";
     };
 
-    return (
-        <View className="w-full bg-gray-100 dark:bg-tork-dark-gray rounded-xl p-2">
-            <View className="flex-row justify-between items-center"
+    // Separar AutoStop dos demais modos
+    const autoStopModo = modos.find(m => m.id === "AutoStop");
+    const outrosModos = modos.filter(m => m.id !== "AutoStop");
+
+    // Componente para renderizar um modo
+    const renderModo = (modo: ModoConfig) => {
+        const IconComponent = modo.icon;
+        const isSelected = modoSelecionado === modo.id;
+        const activeColor = modo.iconColor || defaultActiveColor;
+        
+        return (
+            <TouchableOpacity
+                key={modo.id}
+                onPress={() => onModoPress(modo.id)}
+                activeOpacity={0.7}
+                className={`px-4 py-2 rounded-full items-center flex-1`}
             >
-                {modos.length === 0 ? (
-                    <View className="px-6 py-3">
-                        <Text className="text-gray-400 text-sm">
-                            {mensagemVazia}
-                        </Text>
-                    </View>
-                ) : (
-                    modos.map((modo) => {
-                        const IconComponent = modo.icon;
-                        const isSelected = modoSelecionado === modo.id;
-                        const activeColor = modo.iconColor || defaultActiveColor;
+                <IconComponent
+                    size={iconSize}
+                    color={isSelected ? activeColor : inactiveColor}
+                />
+                <Text
+                    className={`mt-1 ${getTextSize()} font-saira-semibold dark:text-tork-light-gray`}
+                >
+                    {modo.titulo}
+                </Text>
+            </TouchableOpacity>
+        );
+    };
+
+    return (
+        <View className="w-full flex-row items-center">
+            {/* AutoStop separado à esquerda */}
+            {autoStopModo && (
+                <View className="bg-gray-100 dark:bg-tork-dark-gray rounded-xl p-2 mr-2">
+                    {(() => {
+                        const IconComponent = autoStopModo.icon;
+                        const isSelected = modoSelecionado === autoStopModo.id;
+                        const activeColor = autoStopModo.iconColor || defaultActiveColor;
                         
                         return (
                             <TouchableOpacity
-                                key={modo.id}
-                                onPress={() => onModoPress(modo.id)}
+                                onPress={() => onModoPress(autoStopModo.id)}
                                 activeOpacity={0.7}
-                                className={`px-4 py-2 rounded-full items-center flex-1`}
+                                className={`px-3 py-2 rounded-full items-center ${isSelected ? 'text-red-500' : ''}`}
                             >
                                 <IconComponent
                                     size={iconSize}
@@ -67,12 +90,27 @@ export default function ModosBar({
                                 <Text
                                     className={`mt-1 ${getTextSize()} font-saira-semibold dark:text-tork-light-gray`}
                                 >
-                                    {modo.titulo}
+                                    {autoStopModo.titulo}
                                 </Text>
                             </TouchableOpacity>
                         );
-                    })
-                )}
+                    })()}
+                </View>
+            )}
+
+            {/* Outros modos */}
+            <View className="flex-1 bg-gray-100 dark:bg-tork-dark-gray rounded-xl p-2">
+                <View className="flex-row justify-between items-center">
+                    {outrosModos.length === 0 ? (
+                        <View className="px-6 py-3 flex-1">
+                            <Text className="text-gray-400 text-sm">
+                                {mensagemVazia}
+                            </Text>
+                        </View>
+                    ) : (
+                        outrosModos.map((modo) => renderModo(modo))
+                    )}
+                </View>
             </View>
         </View>
     );
