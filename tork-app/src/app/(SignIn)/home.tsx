@@ -19,7 +19,7 @@ import PopUp from '@/src/components/Popups/popup';
 import { useAppTheme } from '@/src/hooks/useTemaTom';
 import PopUpBlock from '@/src/components/Popups/popupBlock';
 import { useRouter } from 'expo-router';
-import { GtoP } from '@/utils/MapConverter';
+import { GtoP, PtoG } from '@/utils/MapConverter';
 
 interface Carro {
     id: number;
@@ -68,6 +68,26 @@ export default function Home() {
     // Estado para modo selecionado
     const [ modoSelecionado, setModoSelecionado ] = useState<string | null>("eco");
 
+    // Estado para debug de leitura BLE
+    const [debugData, setDebugData] = useState<{
+        base64: string;
+        text: string;
+        bytes: number[];
+        timestamp: Date;
+    } | null>(null);
+    const [isReading, setIsReading] = useState(false);
+    const [readError, setReadError] = useState<string | null>(null);
+    
+    // Estado para mapas lidos dos dispositivos
+    const [pedalchipMapLido, setPedalchipMapLido] = useState<number | null>(null);
+    const [piggybackMapLido, setPiggybackMapLido] = useState<number | null>(null);
+    const [isReadingPedalchip, setIsReadingPedalchip] = useState(false);
+    const [isReadingPiggyback, setIsReadingPiggyback] = useState(false);
+    
+    // Estado para bytes brutos lidos (debug)
+    const [pedalchipBytesLidos, setPedalchipBytesLidos] = useState<number[]>([]);
+    const [piggybackBytesLidos, setPiggybackBytesLidos] = useState<number[]>([]);
+
     const { t } = useTranslation();
 
     // Contexto do Bluetooth
@@ -76,6 +96,7 @@ export default function Home() {
         isConnected,
         connectionStatus,
         writeByteToDevice,
+        readFromDevice,
     } = useBLEContext();
 
     // Função para encontrar o dispositivo BLE correto baseado no tipo selecionado
@@ -106,6 +127,123 @@ export default function Home() {
         console.log(`⚠️ Dispositivo específico para ${tipo} não encontrado, usando primeiro disponível`);
         return connectedDevices[0]?.device.id || null;
     }, [connectedDevices]);
+
+    // Função para ler dados do dispositivo BLE (debug)
+    const handleReadDebug = useCallback(async (deviceId?: string) => {
+        try {
+            setIsReading(true);
+            setReadError(null);
+            
+            console.log("🔍 DEBUG: Lendo dados do dispositivo...");
+            
+            const result = await readFromDevice(deviceId);
+            
+            setDebugData({
+                ...result,
+                timestamp: new Date(),
+            });
+            
+            console.log("✅ DEBUG: Leitura concluída", result);
+            
+        } catch (error: any) {
+            const errorMsg = error?.message || "Erro ao ler do dispositivo";
+            console.error("❌ DEBUG: Erro na leitura:", errorMsg);
+            setReadError(errorMsg);
+        } finally {
+            setIsReading(false);
+        }
+    }, [readFromDevice]);
+
+    // Função para ler mapa atual de um dispositivo específico
+    const lerMapaDoDispositivo = useCallback(async (tipo: "pedalchip" | "piggyback") => {
+        const deviceId = encontrarDispositivoBLE(tipo);
+        
+        if (!deviceId) {
+            console.log(`⚠️ Nenhum dispositivo ${tipo} encontrado para leitura`);
+            return null;
+        }
+
+        try {
+            if (tipo === 'pedalchip') {
+                setIsReadingPedalchip(true);
+            } else {
+                setIsReadingPiggyback(true);
+            }
+            
+            console.log(`📖 Lendo mapa do ${tipo} (${deviceId})...`);
+            
+            const result = await readFromDevice(deviceId);
+            
+            console.log(`📊 ${tipo} - Resultado completo:`, {
+                bytes: result.bytes,
+                base64: result.base64,
+                text: result.text,
+                bytesLength: result.bytes.length
+            });
+            
+            // Armazenar bytes brutos para debug
+            if (tipo === 'pedalchip') {
+                setPedalchipBytesLidos(result.bytes);
+            } else {
+                setPiggybackBytesLidos(result.bytes);
+            }
+            
+            if (result.bytes.length > 0) {
+                // Tentar encontrar o byte do mapa em diferentes posições
+                // Pedalchip: geralmente byte[0]
+                // Piggyback: pode estar em outra posição
+                
+                let byteRecebido = result.bytes[0];
+                let mapaConvertido = PtoG(byteRecebido);
+                
+                // Se o primeiro byte não está no range 20-26, procurar em outros bytes
+                if (byteRecebido < 20 || byteRecebido > 26) {
+                    console.log(`⚠️ ${tipo}: Byte[0]=${byteRecebido} fora do range 20-26, verificando outros bytes...`);
+                    
+                    // Procurar byte válido em outras posições
+                    for (let i = 0; i < result.bytes.length; i++) {
+                        const b = result.bytes[i];
+                        if (b >= 20 && b <= 26) {
+                            console.log(`✅ ${tipo}: Encontrado byte válido na posição [${i}]: ${b}`);
+                            byteRecebido = b;
+                            mapaConvertido = PtoG(b);
+                            break;
+                        }
+                    }
+                }
+                
+                console.log(`✅ ${tipo}: Byte final ${byteRecebido} -> MAP ${mapaConvertido}`);
+                
+                if (tipo === 'pedalchip') {
+                    setPedalchipMapLido(mapaConvertido);
+                } else {
+                    setPiggybackMapLido(mapaConvertido);
+                }
+                
+                return mapaConvertido;
+            }
+            
+            return null;
+        } catch (error: any) {
+            console.error(`❌ Erro ao ler mapa do ${tipo}:`, error?.message);
+            return null;
+        } finally {
+            if (tipo === 'pedalchip') {
+                setIsReadingPedalchip(false);
+            } else {
+                setIsReadingPiggyback(false);
+            }
+        }
+    }, [encontrarDispositivoBLE, readFromDevice]);
+
+    // Função para ler mapas de ambos os dispositivos
+    const lerTodosMapas = useCallback(async () => {
+        console.log('🔄 Lendo mapas de todos os dispositivos...');
+        await Promise.all([
+            lerMapaDoDispositivo('pedalchip'),
+            lerMapaDoDispositivo('piggyback'),
+        ]);
+    }, [lerMapaDoDispositivo]);
 
     // Função para enviar comando BLE do mapa selecionado
     const enviarComandoMapa = useCallback(async (mapNumber: number | null, tipo: "pedalchip" | "piggyback" | null) => {
@@ -390,7 +528,7 @@ export default function Home() {
                                         </Text>
                                     </View>
                                     <TouchableOpacity
-                                        onPress={() => router.push("/(SignIn)/bluetoothConnect")}
+                                        onPress={() => handleButtonBluetooth()}
                                         className="relative"
                                     >
                                         <Bluetooth
@@ -437,33 +575,127 @@ export default function Home() {
                         
                         {/* Estado atual dos mapas */}
                         <View className="mt-3 pt-3 border-t border-yellow-400">
-                            <Text className="text-yellow-800 dark:text-yellow-200 font-bold mb-2">
-                                🎛️ Estado Atual dos Mapas
-                            </Text>
+                            <View className="flex-row items-center justify-between mb-2">
+                                <Text className="text-yellow-800 dark:text-yellow-200 font-bold">
+                                    🎛️ Estado Atual dos Mapas
+                                </Text>
+                                <TouchableOpacity
+                                    onPress={lerTodosMapas}
+                                    disabled={isReadingPedalchip || isReadingPiggyback}
+                                    className={`px-3 py-1 rounded bg-yellow-500 dark:bg-yellow-600 ${(isReadingPedalchip || isReadingPiggyback) ? 'opacity-50' : ''}`}
+                                >
+                                    {(isReadingPedalchip || isReadingPiggyback) ? (
+                                        <ActivityIndicator size="small" color="#fff" />
+                                    ) : (
+                                        <Text className="text-white text-xs font-bold">ATUALIZAR</Text>
+                                    )}
+                                </TouchableOpacity>
+                            </View>
+                            
                             <View className="flex-row justify-between">
+                                {/* PEDALCHIP */}
                                 <View className="flex-1 bg-blue-100 dark:bg-blue-900/40 p-2 rounded mr-1">
-                                    <Text className="text-blue-800 dark:text-blue-200 font-semibold text-xs">
-                                        PEDALCHIP
-                                    </Text>
-                                    <Text className="text-blue-900 dark:text-blue-100 font-bold text-lg">
-                                        {pedalchipSelecionado || 'OFF'}
-                                    </Text>
-                                    <Text className="text-blue-600 dark:text-blue-300 text-xs">
+                                    <View className="flex-row items-center justify-between">
+                                        <Text className="text-blue-800 dark:text-blue-200 font-semibold text-xs">
+                                            PEDALCHIP
+                                        </Text>
+                                        <TouchableOpacity
+                                            onPress={() => lerMapaDoDispositivo('pedalchip')}
+                                            disabled={isReadingPedalchip}
+                                            className="p-1"
+                                        >
+                                            {isReadingPedalchip ? (
+                                                <ActivityIndicator size="small" color="#3b82f6" />
+                                            ) : (
+                                                <Text className="text-blue-500 text-xs">🔄</Text>
+                                            )}
+                                        </TouchableOpacity>
+                                    </View>
+                                    
+                                    {/* App (o que foi enviado) */}
+                                    <View className="mt-1">
+                                        <Text className="text-blue-600 dark:text-blue-300 text-xs">Enviado:</Text>
+                                        <Text className="text-blue-900 dark:text-blue-100 font-bold text-lg">
+                                            {pedalchipSelecionado || 'OFF'}
+                                        </Text>
+                                    </View>
+                                    
+                                    {/* Dispositivo (o que foi lido) */}
+                                    <View className="mt-1 pt-1 border-t border-blue-300 dark:border-blue-700">
+                                        <Text className="text-blue-600 dark:text-blue-300 text-xs">Dispositivo:</Text>
+                                        <Text className={`font-bold text-lg ${pedalchipMapLido !== null ? 'text-green-600 dark:text-green-400' : 'text-gray-400'}`}>
+                                            {pedalchipMapLido !== null 
+                                                ? (pedalchipMapLido === 0 ? 'OFF' : `MAP${pedalchipMapLido}`)
+                                                : '---'
+                                            }
+                                        </Text>
+                                    </View>
+                                    
+                                    <Text className="text-blue-600 dark:text-blue-300 text-xs mt-1">
                                         Byte: {pedalchipSelecionado ? GtoP(parseInt(pedalchipSelecionado.replace('MAP', ''))) : 20}
+                                        {pedalchipMapLido !== null && ` | Lido: ${GtoP(pedalchipMapLido)}`}
                                     </Text>
+                                    
+                                    {/* Bytes brutos para debug */}
+                                    {pedalchipBytesLidos.length > 0 && (
+                                        <Text className="text-blue-500 dark:text-blue-400 text-xs mt-1 font-mono">
+                                            Raw: [{pedalchipBytesLidos.slice(0, 8).join(', ')}{pedalchipBytesLidos.length > 8 ? '...' : ''}]
+                                        </Text>
+                                    )}
                                 </View>
+                                
+                                {/* PIGGYBACK */}
                                 <View className="flex-1 bg-purple-100 dark:bg-purple-900/40 p-2 rounded ml-1">
-                                    <Text className="text-purple-800 dark:text-purple-200 font-semibold text-xs">
-                                        PIGGYBACK
-                                    </Text>
-                                    <Text className="text-purple-900 dark:text-purple-100 font-bold text-lg">
-                                        {piggybackSelecionado || 'OFF'}
-                                    </Text>
-                                    <Text className="text-purple-600 dark:text-purple-300 text-xs">
+                                    <View className="flex-row items-center justify-between">
+                                        <Text className="text-purple-800 dark:text-purple-200 font-semibold text-xs">
+                                            PIGGYBACK
+                                        </Text>
+                                        <TouchableOpacity
+                                            onPress={() => lerMapaDoDispositivo('piggyback')}
+                                            disabled={isReadingPiggyback}
+                                            className="p-1"
+                                        >
+                                            {isReadingPiggyback ? (
+                                                <ActivityIndicator size="small" color="#9333ea" />
+                                            ) : (
+                                                <Text className="text-purple-500 text-xs">🔄</Text>
+                                            )}
+                                        </TouchableOpacity>
+                                    </View>
+                                    
+                                    {/* App (o que foi enviado) */}
+                                    <View className="mt-1">
+                                        <Text className="text-purple-600 dark:text-purple-300 text-xs">Enviado:</Text>
+                                        <Text className="text-purple-900 dark:text-purple-100 font-bold text-lg">
+                                            {piggybackSelecionado || 'OFF'}
+                                        </Text>
+                                    </View>
+                                    
+                                    {/* Dispositivo (o que foi lido) */}
+                                    <View className="mt-1 pt-1 border-t border-purple-300 dark:border-purple-700">
+                                        <Text className="text-purple-600 dark:text-purple-300 text-xs">Dispositivo:</Text>
+                                        <Text className={`font-bold text-lg ${piggybackMapLido !== null ? 'text-green-600 dark:text-green-400' : 'text-gray-400'}`}>
+                                            {piggybackMapLido !== null 
+                                                ? (piggybackMapLido === 0 ? 'OFF' : `MAP${piggybackMapLido}`)
+                                                : '---'
+                                            }
+                                        </Text>
+                                    </View>
+                                    
+                                    <Text className="text-purple-600 dark:text-purple-300 text-xs mt-1">
                                         Byte: {piggybackSelecionado ? GtoP(parseInt(piggybackSelecionado.replace('MAP', ''))) : 20}
+                                        {piggybackMapLido !== null && ` | Lido: ${GtoP(piggybackMapLido)}`}
                                     </Text>
+                                    
+                                    {/* Bytes brutos para debug */}
+                                    {piggybackBytesLidos.length > 0 && (
+                                        <Text className="text-purple-500 dark:text-purple-400 text-xs mt-1 font-mono">
+                                            Raw: [{piggybackBytesLidos.slice(0, 8).join(', ')}{piggybackBytesLidos.length > 8 ? '...' : ''}]
+                                        </Text>
+                                    )}
                                 </View>
                             </View>
+                            
                             <Text className="text-yellow-700 dark:text-yellow-300 text-xs mt-2">
                                 Dispositivo ativo: {dispositivoSelecionado?.toUpperCase() || 'Nenhum'}
                             </Text>

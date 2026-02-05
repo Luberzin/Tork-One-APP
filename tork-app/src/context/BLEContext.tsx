@@ -53,6 +53,10 @@ interface BLEContextData {
   writeCharacteristic: (serviceUUID: string, characteristicUUID: string, value: string, withResponse?: boolean, deviceId?: string) => Promise<void>;
   writeByteToDevice: (value: number, deviceId?: string) => Promise<boolean>;
   writeBytesToDevice: (values: number[], deviceId?: string) => Promise<boolean>;
+  
+  // Métodos de leitura BLE
+  readCharacteristic: (serviceUUID: string, characteristicUUID: string, deviceId?: string) => Promise<{ base64: string; text: string; bytes: number[] }>;
+  readFromDevice: (deviceId?: string) => Promise<{ base64: string; text: string; bytes: number[] }>;
 }
 
 // Criar o contexto
@@ -339,6 +343,10 @@ export const BLEProvider: React.FC<BLEProviderProps> = ({ children, useBLEHook }
     writeCharacteristic: ble.writeCharacteristic || (async () => {}),
     writeByteToDevice: ble.writeByteToDevice || (async () => false),
     writeBytesToDevice: ble.writeBytesToDevice || (async () => false),
+    
+    // Métodos de leitura BLE
+    readCharacteristic: ble.readCharacteristic || (async () => ({ base64: '', text: '', bytes: [] })),
+    readFromDevice: ble.readFromDevice || (async () => ({ base64: '', text: '', bytes: [] })),
   };
 
   return (

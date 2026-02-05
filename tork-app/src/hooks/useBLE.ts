@@ -627,6 +627,85 @@ export default function useBLE() {
     }
   }, [connectedDevices]);
 
+  // ==========================================
+  // LEITURA DE DADOS BLE
+  // ==========================================
+
+  /**
+   * Lê uma característica BLE específica
+   * @param serviceUUID UUID do serviço
+   * @param characteristicUUID UUID da característica
+   * @param deviceId ID do dispositivo (opcional, usa o primeiro conectado)
+   * @returns Objeto com valor em diferentes formatos (base64, string, bytes)
+   */
+  const readCharacteristic = useCallback(async (
+    serviceUUID: string,
+    characteristicUUID: string,
+    deviceId?: string
+  ): Promise<{ base64: string; text: string; bytes: number[] }> => {
+    const targetDevice = deviceId 
+      ? connectedDevices.find(d => d.device.id === deviceId)
+      : connectedDevices[0];
+
+    if (!targetDevice) {
+      throw new Error("Nenhum dispositivo conectado");
+    }
+
+    if (!targetDevice.isReady) {
+      throw new Error("Dispositivo não está pronto para comunicação");
+    }
+
+    try {
+      console.log(`📖 READ DEBUG:`);
+      console.log(`   Device: ${targetDevice.device.name || targetDevice.device.id}`);
+      console.log(`   Service: ${serviceUUID}`);
+      console.log(`   Characteristic: ${characteristicUUID}`);
+
+      const characteristic = await targetDevice.device.readCharacteristicForService(
+        serviceUUID,
+        characteristicUUID
+      );
+
+      if (characteristic.value) {
+        const base64Value = characteristic.value;
+        const decodedBuffer = Buffer.from(base64Value, 'base64');
+        const bytes = Array.from(decodedBuffer);
+        const textValue = decodedBuffer.toString('utf-8');
+
+        console.log(`✅ Read completed:`);
+        console.log(`   Base64: ${base64Value}`);
+        console.log(`   Bytes: [${bytes.join(', ')}]`);
+        console.log(`   Text: ${textValue}`);
+
+        return {
+          base64: base64Value,
+          text: textValue,
+          bytes: bytes,
+        };
+      }
+
+      console.log(`⚠️ Característica sem valor`);
+      return { base64: '', text: '', bytes: [] };
+
+    } catch (error: any) {
+      const errorMsg = error?.message || error?.reason || 'Erro desconhecido ao ler';
+      console.error(`❌ Read characteristic error: ${errorMsg}`);
+      setConnectionError(errorMsg);
+      throw error;
+    }
+  }, [connectedDevices]);
+
+  /**
+   * Lê o valor da característica principal do dispositivo
+   * @param deviceId ID do dispositivo (opcional)
+   * @returns Objeto com valor em diferentes formatos
+   */
+  const readFromDevice = useCallback(async (
+    deviceId?: string
+  ): Promise<{ base64: string; text: string; bytes: number[] }> => {
+    return readCharacteristic(MAIN_SERVICE_UUID, MAIN_DATA_CHAR, deviceId);
+  }, [readCharacteristic]);
+
   return {
     // State
     allDevices,
@@ -652,5 +731,9 @@ export default function useBLE() {
     writeCharacteristic,
     writeByteToDevice,
     writeBytesToDevice,
+    
+    // Read methods
+    readCharacteristic,
+    readFromDevice,
   };
 }
