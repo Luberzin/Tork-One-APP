@@ -117,6 +117,11 @@ export default function meuPerfil() {
     }
     setIsLoading(true);
     try {
+      if (values.email !== user.email && values.nome=== user.NM_cliente) {
+        setIsLoading(false);
+        return
+      }
+        
       await api.patch('/auth/perfil/atualizar-dados', {
         nome: values.nome,
         email: values.email,

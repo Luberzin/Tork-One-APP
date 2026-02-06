@@ -1,0 +1,152 @@
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import api from '../../services/axios';
+import { useAuth } from '@/src/context/authContext';
+
+interface Foto {
+    id: number;
+    id_cloudinary: number;
+    url: string;
+}
+
+interface Carro {
+    id: number;
+    NM_carro: string;
+    id_usuario: number;
+    foto?: Foto | null;
+}
+
+interface CreateCarroDto {
+    NM_carro: string;
+    id_usuario: number;
+    arquivoFoto?: File; // Arquivo binário da foto (opcional)
+}
+
+interface UpdateCarroDto {
+    NM_carro?: string;
+    arquivoFoto?: File;
+    apagarFoto?: boolean;
+}
+
+export function useCarros() {
+    const { user } = useAuth();
+    const queryClient = useQueryClient();
+
+    // Buscar carros do usuário logado
+    const { data: carros, isLoading, isError, error, refetch } = useQuery<Carro[]>({
+        queryKey: ['carros', user?.id],
+        queryFn: async () => {
+            const response = await api.get('/carro/usuario/meus-carros');
+            return response.data;
+        },
+        enabled: !!user, // Só executa a query se houver usuário logado
+        retry: false,
+    });
+
+    // Criar novo carro
+    const createCarroMutation = useMutation({
+        mutationFn: async (data: CreateCarroDto) => {
+            const { arquivoFoto, ...carroData } = data;
+
+            // Se houver foto, envia como FormData
+            if (arquivoFoto) {
+                const formData = new FormData();
+                formData.append('NM_carro', carroData.NM_carro);
+                formData.append('id_usuario', carroData.id_usuario.toString());
+                formData.append('foto', arquivoFoto);
+
+                const response = await api.post('/carro', formData, {
+                    headers: {
+                        'Content-Type': 'multipart/form-data',
+                    },
+                });
+                return response.data;
+            }
+
+            // Sem foto, envia JSON normal
+            const response = await api.post('/carro', carroData);
+            return response.data;
+        },
+        onSuccess: () => {
+            // Invalida e refaz a query dos carros após criar um novo
+            queryClient.invalidateQueries({ queryKey: ['carros', user?.id] });
+        },
+    });
+
+    // Atualizar carro existente (com ou sem foto)
+    const updateCarroMutation = useMutation({
+        mutationFn: async ({ id, data }: { id: number; data: UpdateCarroDto }) => {
+            const { arquivoFoto, apagarFoto, ...carroData } = data;
+
+            // Se houver foto ou flag de apagar foto, envia como FormData
+            if (arquivoFoto || apagarFoto) {
+                const formData = new FormData();
+                if (carroData.NM_carro) {
+                    formData.append('NM_carro', carroData.NM_carro);
+                }
+                if (arquivoFoto) {
+                    formData.append('foto', arquivoFoto);
+                }
+                if (apagarFoto !== undefined) {
+                    formData.append('apagarFoto', String(apagarFoto));
+                }
+
+                const response = await api.patch(`/carro/${id}`, formData, {
+                    headers: {
+                        'Content-Type': 'multipart/form-data',
+                    },
+                });
+                return response.data;
+            }
+
+            // Sem foto, envia JSON normal
+            const response = await api.patch(`/carro/${id}`, carroData);
+            return response.data;
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['carros', user?.id] });
+        },
+    });
+
+    // Deletar carro
+    const deleteCarroMutation = useMutation({
+        mutationFn: async (id: number) => {
+            const response = await api.delete(`/carro/${id}`);
+            return response.data;
+        },
+        onSuccess: () => {
+            queryClient.invalidateQueries({ queryKey: ['carros', user?.id] });
+        },
+    });
+
+    // Buscar carro por ID
+    const getCarroById = (id: number): Carro | undefined => {
+        return carros?.find(carro => carro.id === id);
+    };
+
+    return {
+        carros: carros || [],
+        isLoading,
+        isError,
+        error,
+        refetch,
+        
+        // CRUD Carros
+        createCarro: createCarroMutation.mutate,
+        createCarroAsync: createCarroMutation.mutateAsync,
+        isCreating: createCarroMutation.isPending,
+        createError: createCarroMutation.error,
+        
+        updateCarro: updateCarroMutation.mutate,
+        updateCarroAsync: updateCarroMutation.mutateAsync,
+        isUpdating: updateCarroMutation.isPending,
+        updateError: updateCarroMutation.error,
+        
+        deleteCarro: deleteCarroMutation.mutate,
+        deleteCarroAsync: deleteCarroMutation.mutateAsync,
+        isDeleting: deleteCarroMutation.isPending,
+        deleteError: deleteCarroMutation.error,
+        
+        // Utilitários
+        getCarroById,
+    };
+}
