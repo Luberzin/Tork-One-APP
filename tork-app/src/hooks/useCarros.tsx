@@ -2,9 +2,19 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import api from '../../services/axios';
 import { useAuth } from '@/src/context/authContext';
 
-interface Foto {
+interface FotoCustomizada {
     id: number;
-    id_cloudinary: number;
+    id_cloudinary: string;
+    url: string;
+    id_carro: number;
+}
+
+interface FotoModelo {
+    id: number;
+    modelo_id: string;
+    nome: string;
+    descricao?: string;
+    id_cloudinary: string;
     url: string;
 }
 
@@ -12,19 +22,31 @@ interface Carro {
     id: number;
     NM_carro: string;
     id_usuario: number;
-    foto?: Foto | null;
+    id_foto_customizada?: number | null;
+    id_foto_modelo?: number | null;
+    fotoCustomizada?: FotoCustomizada | null;
+    fotoModelo?: FotoModelo | null;
 }
+import { ModeloFotoCarroId } from '../constants/modelosFotoCarro';
+
+// Tipo para representar diferentes origens de foto
+export type OrigemFoto = 
+    | { tipo: 'customizada'; arquivo: File }
+    | { tipo: 'modelo'; modeloId: ModeloFotoCarroId }
+    | { tipo: 'remover' };
 
 interface CreateCarroDto {
     NM_carro: string;
     id_usuario: number;
-    arquivoFoto?: File; // Arquivo binário da foto (opcional)
+    arquivoFoto?: File;           // Arquivo binário da foto customizada (opcional)
+    modelo_id?: ModeloFotoCarroId; // ID do modelo pré-definido usando ENUM (opcional)
 }
 
 interface UpdateCarroDto {
     NM_carro?: string;
-    arquivoFoto?: File;
-    apagarFoto?: boolean;
+    arquivoFoto?: File;           // Nova foto customizada
+    modelo_id?: ModeloFotoCarroId; // ID do modelo pré-definido usando ENUM
+    apagarFoto?: boolean;         // Flag para remover foto atual
 }
 
 export function useCarros() {

@@ -173,13 +173,13 @@ export default function TestScreen() {
             </View>
             <View className='h-[20%]'>
               <BotaoPadrao
-                onPress={() => router.push('/(SignIn)/meuPerfil')}
+                onPress={() => router.push('/(SignIn)/(Garagem)/criar-carro')}
                 varianteBackgroundDark='dark-gray'
                 varianteBackgroundLight='black'
                 varianteFonte='saira-medium'
                 varianteTextColor='white'
                 >
-                {t('Abrir Meu Perfil')}
+                {t('Abrir Adicionar Carro')}
               </BotaoPadrao>
             </View>
           </View>
