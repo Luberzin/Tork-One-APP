@@ -97,10 +97,10 @@ export function useCarros() {
     // Atualizar carro existente (com ou sem foto)
     const updateCarroMutation = useMutation({
         mutationFn: async ({ id, data }: { id: number; data: UpdateCarroDto }) => {
-            const { arquivoFoto, apagarFoto, ...carroData } = data;
+            const { arquivoFoto, apagarFoto, modelo_id, ...carroData } = data;
 
-            // Se houver foto ou flag de apagar foto, envia como FormData
-            if (arquivoFoto || apagarFoto) {
+            // Se houver foto, flag de apagar foto ou modelo, envia como FormData
+            if (arquivoFoto || apagarFoto || modelo_id) {
                 const formData = new FormData();
                 if (carroData.NM_carro) {
                     formData.append('NM_carro', carroData.NM_carro);
@@ -110,6 +110,9 @@ export function useCarros() {
                 }
                 if (apagarFoto !== undefined) {
                     formData.append('apagarFoto', String(apagarFoto));
+                }
+                if (modelo_id) {
+                    formData.append('modelo_id', modelo_id);
                 }
 
                 const response = await api.patch(`/carro/${id}`, formData, {

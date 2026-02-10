@@ -114,52 +114,7 @@ export default function TestScreen() {
                 {t('Login')}
               </BotaoPadrao>
             </View>
-            <View className='h-[20%]'>
-              <BotaoPadrao
-                onPress={() => router.push('/(SignIn)/(Configuracoes)/meu-setup')}
-                varianteBackgroundDark='dark-gray'
-                varianteBackgroundLight='black'
-                varianteFonte='roboto'
-                varianteTextColor='white'
-                >
-                {t('Meu Setup')}
-              </BotaoPadrao>
-            </View>
-
-            <View className='h-[20%]'>
-              <BotaoPadrao
-                onPress={handleClearCache}
-                varianteBackgroundDark='dark-gray'
-                varianteBackgroundLight='black'
-                varianteFonte='roboto'
-                varianteTextColor='white'
-                >
-                Limpar Cache Favoritos ({favoritos.length})
-              </BotaoPadrao>
-            </View>
-
-            <View className='h-[20%]'>
-              <BotaoPadrao
-                onPress={togglePopup}
-                varianteBackgroundDark='dark-gray'
-                varianteBackgroundLight='black'
-                varianteFonte='saira-medium'
-                varianteTextColor='white'
-                >
-                {t('Abrir Login (Popup)')}
-              </BotaoPadrao>
-            </View>
-            <View className='h-[20%]'>
-              <BotaoPadrao
-                onPress={() => router.push('/(SignIn)/(Configuracoes)/configuracoes')}
-                varianteBackgroundDark='dark-gray'
-                varianteBackgroundLight='black'
-                varianteFonte='saira-medium'
-                varianteTextColor='white'
-                >
-                {t('Abrir Configurações')}
-              </BotaoPadrao>
-            </View>
+            
             <View className='h-[20%]'>
               <BotaoPadrao
                 onPress={() => router.push('/(SignIn)/home')}
@@ -180,6 +135,17 @@ export default function TestScreen() {
                 varianteTextColor='white'
                 >
                 {t('Abrir Adicionar Carro')}
+              </BotaoPadrao>
+            </View>
+            <View className='h-[20%]'>
+              <BotaoPadrao
+                onPress={() => router.push('/(SignIn)/(Garagem)/editar-carro/10')}
+                varianteBackgroundDark='dark-gray'
+                varianteBackgroundLight='black'
+                varianteFonte='saira-medium'
+                varianteTextColor='white'
+                >
+                {t('Abrir Editar Carro')}
               </BotaoPadrao>
             </View>
           </View>
