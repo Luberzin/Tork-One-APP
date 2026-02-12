@@ -148,6 +148,17 @@ export default function TestScreen() {
                 {t('Abrir Editar Carro')}
               </BotaoPadrao>
             </View>
+            <View className='h-[20%]'>
+              <BotaoPadrao
+                onPress={() => router.push('/(SignIn)/(Garagem)/minha-garagem')}
+                varianteBackgroundDark='dark-gray'
+                varianteBackgroundLight='black'
+                varianteFonte='saira-medium'
+                varianteTextColor='white'
+                >
+                {t('Abrir Meu Carro')}
+              </BotaoPadrao>
+            </View>
           </View>
         </View>
       </ScrollView>
