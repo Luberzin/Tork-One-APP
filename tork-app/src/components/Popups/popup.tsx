@@ -41,14 +41,14 @@ export default function PopUp({
         backdropOpacity={0.5}
         key={theme}
       >
-        <View className="bg-white dark:bg-tork-dark-gray rounded-[10px] px-6 py-6 items-center gap-y-5 justify-center w-full max-w-[450px] self-center">
+        <View className="bg-white dark:bg-tork-dark-gray rounded-[10px] px-6 py-8 items-center  justify-center w-[80%] max-w-[450px] self-center h-[20%]">
           <View className="flex flex-col justify-center items-center w-full">
-            <Text className="font-saira-semibold text-lg text-black dark:text-white text-center leading-6">
+            <Text className="font-saira-semibold text-2xl  text-black dark:text-white text-center ">
               {textoPrincipal}
             </Text>
           </View>
-          <View className="w-full gap-y-4 flex-col">
-            <View className="w-full h-12">
+          <View className="w-full gap-y-4 flex-col items-center justify-center flex">
+            <View className="w-[80%] h-[60%]">
               <BotaoPadrao 
                 onPress={onPress}
                 varianteBackgroundLight='black'
@@ -62,7 +62,7 @@ export default function PopUp({
             </View>
 
             {botaoDoisTexto && (
-              <View className="w-full h-12">
+              <View className="w-[80%] h-[60%]">
                 <BotaoPadrao 
                   onPress={onPressDois}
                   varianteBackgroundDark='red'
