@@ -2,7 +2,7 @@ import React, { useMemo } from 'react';
 import { View, Text, TouchableOpacity, Dimensions } from 'react-native';
 import { Image } from 'expo-image';
 import Modal from 'react-native-modal';
-import { router } from 'expo-router';
+import { router, usePathname } from 'expo-router';
 import { Home, Car, User, Settings, Headset } from 'lucide-react-native';
 import { useColorScheme } from 'nativewind';
 import { useAuth } from '../context/authContext';
@@ -24,17 +24,18 @@ export default function SideBar({ isVisible, onClose }: SideBarProps) {
     const { colorScheme } = useColorScheme();
     const { signOut } = useAuth();
     const { t } = useTranslation();
+    const pathname = usePathname(); // Hook para detectar a rota atual
     
     // Estado para armazenar a rota de destino
     const [pendingRoute, setPendingRoute] = React.useState<string | null>(null);
 
     const sidebarWidth = screenWidth * 0.6;
-    const iconColor = colorScheme === 'dark' ? '#FFFFFF' : '#dc2626';
+    const iconColor = colorScheme === 'dark' ? '#FFFFFF' : '#1A1A1A';
 
     const menuItems = useMemo(() => [
         { icon: Home, label: 'Home', route: '/home' },
-        { icon: Car, label: 'Garagem', route: '/garagem' },
-        { icon: User, label: 'Perfil', route: '/perfil' },
+        { icon: Car, label: 'Garagem', route: '/minha-garagem' },
+        { icon: User, label: 'Perfil', route: '/meu-perfil' },
         { icon: Settings, label: 'Configurações', route: '/configuracoes' },
         { icon: Headset, label: 'Suporte', route: '/suporte' },
     ], []);
@@ -102,16 +103,22 @@ export default function SideBar({ isVisible, onClose }: SideBarProps) {
 
                     <View className="px-4">
                         {menuItems.map((item, index) => {
+                            const isActive = pathname === item.route;
                             const Icon = item.icon;
                             return (
                                 <TouchableOpacity
                                     key={index}
                                     onPress={() => handleNavigation(item.route)}
                                     activeOpacity={0.6}
-                                    className="flex-row items-center py-4 px-4 rounded-lg mb-1"
+                                    className='flex-row items-center py-4 px-4 rounded-lg mb-1 '
                                 >
-                                    <Icon size={24} color={iconColor} />
-                                    <Text className="font-saira-semibold text-lg text-black dark:text-white ml-4">
+                                    <Icon 
+                                        size={24} 
+                                        color={isActive ? '#FF0000' : iconColor} 
+                                    />
+                                    <Text className={`font-saira-semibold text-lg ml-4 ${
+                                        isActive ? 'text-tork-red' : 'text-tork-bg-dark dark:text-white'
+                                    }`}>
                                         {t(item.label)}
                                     </Text>
                                 </TouchableOpacity>
