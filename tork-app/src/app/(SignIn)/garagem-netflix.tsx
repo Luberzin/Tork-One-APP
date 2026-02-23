@@ -11,6 +11,8 @@ import { ScrollView, View, Text, TouchableOpacity } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { getModeloById } from "@/src/constants/modelosFotoCarro";
 import { LogOut } from "lucide-react-native";
+import PopUp from "@/src/components/Popups/popup";
+import { useState, useEffect } from "react";
 
 export default function Garagem() {
     const { theme } = useAppTheme();
@@ -19,24 +21,45 @@ export default function Garagem() {
     const router = useRouter();
     const { signOut } = useAuth();
 
-    //buscar carros do usuário logado
-    const { carros, isLoading, isError } = useCarros();
+    //estado para controle do popup geral e popup logout
+    const [popupVisible, setPopupVisible] = useState(false);
+    const [popupLogoutVisible, setPopupLogoutVisible] = useState(false);
+    const [popupTexto, setPopupTexto] = useState('');
 
-    const handleCarroPress = (carroId: number) => {
-        // Navegar para a tela do carro selecionado
-        router.push(`/(SignIn)/(Garagem)/editar-carro/${carroId}`);
+    const handleClosePopup = () => {
+        setPopupVisible(false);
+        setPopupLogoutVisible(false);
+        setPopupTexto('');
     };
+    
+    //buscar carros do usuário logado
+    const { carros, isLoading, isError, error } = useCarros();
+
+    // useEffect para monitorar erros ao buscar carros
+    useEffect(() => {
+        if (isError && error) {
+            const mensagemErro = error instanceof Error 
+                ? error.message 
+                : t("Erro ao carregar seus veículos. Tente novamente.");
+            setPopupTexto(mensagemErro);
+            setPopupVisible(true);
+        }
+    }, [isError, error, t]);
+
+    const handleCarroPress = (carro: any) => {
+        router.push(`/(SignIn)/home`);
+    }
 
     const handleLogout = async () => {
         await signOut();
-        router.replace('/');
+        router.replace('/(SignOut)/login');
     };
 
     return(
         <SafeAreaView className='flex-1 bg-white dark:bg-tork-bg-dark'>
             {/* Botão de Logout no canto superior direito */}
             <View className='absolute top-16 right-6 z-10 '>
-                <TouchableOpacity onPress={handleLogout}>
+                <TouchableOpacity onPress={() => setPopupLogoutVisible(true)}>
                     <LogOut size={28} color={'#FF0000'} />
                 </TouchableOpacity>
             </View>
@@ -50,7 +73,7 @@ export default function Garagem() {
                 <TorkLogo showChevron={false} />
 
                 {/* Título */}
-                <Text className='text-black dark:text-white text-2xl font-saira-semibold text-center mb-12'>
+                <Text className='text-black dark:text-white text-2xl font-saira-bold text-center mb-12'>
                     {t("Qual carro você vai dirigir hoje?")}
                 </Text>
 
@@ -58,10 +81,6 @@ export default function Garagem() {
                 {isLoading ? (
                     <View className='items-center justify-center py-20'>
                         <LoadingSpinner size="large" color="#FF0000" />
-                    </View>
-                ) : isError ? (
-                    <View className='items-center justify-center py-20'>
-                        <Text className='text-gray-500 dark:text-gray-400'>{t("Erro ao carregar carros")}</Text>
                     </View>
                 ) : (
                     <>
@@ -76,7 +95,7 @@ export default function Garagem() {
                                     return (
                                         <TouchableOpacity 
                                             key={carro.id}
-                                            onPress={() => handleCarroPress(carro.id)}
+                                            onPress={() => handleCarroPress(carro)}
                                             className='items-center'
                                             style={{ width: 140 }}
                                         >
@@ -88,7 +107,7 @@ export default function Garagem() {
                                                     showCamera={false}
                                                 />
                                             </View>
-                                            <Text className='text-black dark:text-white text-lg font-saira-medium mt-3 text-center'>
+                                            <Text className='text-tork-bg-dark dark:text-white text-lg font-saira-medium mt-3 text-center'>
                                                 {carro.NM_carro}
                                             </Text>
                                         </TouchableOpacity>
@@ -107,7 +126,7 @@ export default function Garagem() {
             </ScrollView>
 
             {/* Botão adicionar novo veículo - fixo na parte inferior */}
-            <View className='items-center py-6  dark:border-gray-700'>
+            <View className='items-center py-6 '>
                 <TouchableOpacity 
                     onPress={() => router.push('/(SignIn)/(Garagem)/criar-carro')}
                 >
@@ -116,6 +135,24 @@ export default function Garagem() {
                     </Text>
                 </TouchableOpacity>
             </View>
+            {/*PopUp Geral*/}
+            <PopUp
+                isVisible={popupVisible}
+                toggleModal={handleClosePopup}
+                textoPrincipal={popupTexto}
+                botaoTexto="OK"
+                onPress={handleClosePopup}
+            />
+            {/*PopUp Logout*/}
+            <PopUp
+                isVisible={popupLogoutVisible}
+                toggleModal={handleClosePopup}
+                textoPrincipal={t("Tem certeza que deseja sair?")}
+                botaoTexto={t("Não")}
+                onPress={handleClosePopup}
+                botaoDoisTexto={t("Sim, desejo")}
+                onPressDois={handleLogout}
+            />
         </SafeAreaView>
     )
 }

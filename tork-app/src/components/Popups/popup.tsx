@@ -48,7 +48,7 @@ export default function PopUp({
             </Text>
           </View>
           <View className="w-full gap-y-4 flex-col items-center justify-center flex">
-            <View className="w-[80%] h-[60%]">
+            <View className={`w-[80%] ${botaoDoisTexto ? 'h-[40%]' : 'h-[60%]'}`}>
               <BotaoPadrao 
                 onPress={onPress}
                 varianteBackgroundLight='black'
@@ -62,7 +62,7 @@ export default function PopUp({
             </View>
 
             {botaoDoisTexto && (
-              <View className="w-[80%] h-[60%]">
+              <View className="w-[80%] h-[40%]">
                 <BotaoPadrao 
                   onPress={onPressDois}
                   varianteBackgroundDark='red'
