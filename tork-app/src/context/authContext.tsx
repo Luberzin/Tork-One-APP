@@ -2,7 +2,7 @@ import React, { createContext, useCallback, useEffect, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 
 interface AuthContextData {
-    signIn : (responseData : {access_token : string, payload : {id: number, email: string}}) => Promise<void>;
+    signIn : (responseData : {access_token : string, payload : {id: number, email: string, NM_cliente?: string}}) => Promise<void>;
     signOut : any;
     token : string;
     user : any;
@@ -24,7 +24,7 @@ export default function AuthContextProvider({ children }: any) {
     const [loading, setLoading] = useState(true);
 
 
-    const signIn = useCallback(async (responseData: {access_token: string, payload: {id: number, email: string}}) => {
+    const signIn = useCallback(async (responseData: {access_token: string, payload: {id: number, email: string, NM_cliente?: string}}) => {
         try {
             if (!responseData.access_token || !responseData.payload) {
                 throw new Error("Dados de autenticação inválidos");
@@ -35,7 +35,8 @@ export default function AuthContextProvider({ children }: any) {
             // Converte payload para formato de user
             const userData = {
                 id: responseData.payload.id,
-                email: responseData.payload.email
+                email: responseData.payload.email,
+                NM_cliente: responseData.payload.NM_cliente
             };
             setUser(userData);
             

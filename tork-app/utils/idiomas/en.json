@@ -71,6 +71,15 @@
         "Erro ao realizar login. Tente novamente.": "Error logging in. Please try again.",
         "Erro de Conexão": "Connection Error",
         "Não foi possível conectar ao servidor. Verifique sua internet.": "Unable to connect to the server. Check your internet.",
-        "Ocorreu um erro inesperado. Tente novamente.": "An unexpected error occurred. Please try again."
+        "Ocorreu um erro inesperado. Tente novamente.": "An unexpected error occurred. Please try again.",
+        "Tem certeza que deseja alterar sua senha?":"Are you sure you want to change your password?",
+        "Digite seu novo email":"Enter your new email",
+        "Nova senha":"New password",
+        "Salvar alterações":"Save changes",
+        "Senha antiga":"Old password",
+        "Digite sua senha antiga":"Enter your old password",
+        "Sim, desejo":"Yes, I do",
+        "Não":"No",
+        "Alterações salvas com sucesso!":"Changes saved successfully!"
     }
 }

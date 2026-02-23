@@ -133,7 +133,7 @@ export default function EsqueciMinhaSenha3() {
                             error={errors.senha}
                             touched={touched.senha}
                             secureTextEntry // Esconde a senha
-                            autoCapitalize="none"
+                            autoCapitalize="none"   
                             //função de referência para o proximo componente
                             ref={senhaRef}
                             returnKeyType='next'
@@ -181,16 +181,16 @@ export default function EsqueciMinhaSenha3() {
             </View>
             </ScrollView>
         </SafeAreaView>
-        {isPopUpVisible && (
-            <PopUp 
-            isVisible={isPopUpVisible}
-            toggleModal={togglePopup}
-            textoPrincipal={t('Senha alterada com sucesso!')}
-            botaoTexto={t('Ok!')}
-            botaoVariante='black'
-            onPress={() => router.replace('/(SignOut)/login')}
-            />
-        )}
+
+        <PopUp 
+        isVisible={isPopUpVisible}
+        toggleModal={togglePopup}
+        textoPrincipal={t('Senha alterada com sucesso!')}
+        botaoTexto={t('Ok!')}
+        botaoVariante='black'
+        onPress={() => router.replace('/(SignOut)/login')}
+        />
+
     </>
   );
 }

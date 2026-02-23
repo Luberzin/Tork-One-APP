@@ -68,7 +68,7 @@ export default function Login() {
         password: values.senha,
       });
       await signIn(response.data);
-      router.replace('/');
+      router.replace('/(SignIn)/meuPerfil');
       
     } catch (error: any) {
       let tituloErro = t('Erro');

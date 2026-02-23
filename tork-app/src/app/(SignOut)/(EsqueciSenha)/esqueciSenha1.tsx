@@ -174,17 +174,15 @@ export default function EsqueciMinhaSenha1() {
             </View>
             </ScrollView>
         </SafeAreaView>
-        {isPopUpVisible && (
-            <PopUp 
-            isVisible={isPopUpVisible}
-            toggleModal={togglePopup}
-            textoPrincipal={t('Código enviado para seu email')}
-            botaoTexto={t('Continuar')}
-            botaoVariante='black'
-            onPress={handleContinuarDoPopup}
-            botaoDoisTexto='Ok'
-            />
-        )}
+        <PopUp 
+        isVisible={isPopUpVisible}
+        toggleModal={togglePopup}
+        textoPrincipal={t('Código enviado para seu email')}
+        botaoTexto={t('Continuar')}
+        botaoVariante='black'
+        onPress={handleContinuarDoPopup}
+        botaoDoisTexto='Ok'
+        />
     </>
   );
 }

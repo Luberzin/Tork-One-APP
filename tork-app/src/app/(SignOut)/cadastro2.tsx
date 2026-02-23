@@ -197,16 +197,14 @@ export default function Cadastro2() {
             </View>
             </ScrollView>
         </SafeAreaView>
-        {isPopUpVisible && (
-            <PopUp 
-            isVisible={isPopUpVisible}
-            toggleModal={togglePopup}
-            textoPrincipal={t('Senha cadastrada com sucesso!')}
-            botaoTexto={t('Ok!')}
-            botaoVariante='black'
-            onPress={() => router.replace('/(SignOut)/login')}
-            />
-        )}
+        <PopUp 
+        isVisible={isPopUpVisible}
+        toggleModal={togglePopup}
+        textoPrincipal={t('Senha cadastrada com sucesso!')}
+        botaoTexto={t('Ok!')}
+        botaoVariante='black'
+        onPress={() => router.replace('/(SignOut)/login')}
+        />
     </>
   );
 }

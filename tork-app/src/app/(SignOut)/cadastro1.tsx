@@ -194,15 +194,14 @@ export default function Cadastro1() {
             </ScrollView>
         </SafeAreaView>
 
-        {isPopUpVisible && (
-          <PopUp 
-            isVisible={isPopUpVisible}
-            toggleModal={togglePopup}
-            textoPrincipal={`${t('Email de confirmação enviado para')} ${emailCadastrado.substring(0, 3)}...`}
-            botaoTexto={t('Ok!')}
-            onPress={togglePopup}
-          />
-        )}
+        <PopUp 
+        isVisible={isPopUpVisible}
+        toggleModal={togglePopup}
+        textoPrincipal={`${t('Email de confirmação enviado para')} ${emailCadastrado.substring(0, 3)}...`}
+        botaoTexto={t('Ok!')}
+        onPress={togglePopup}
+        />
+    
     </>
   );
 }
