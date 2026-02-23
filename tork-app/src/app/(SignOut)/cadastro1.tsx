@@ -11,7 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { useIdioma } from '@/src/hooks/useIdioma';
 import PopUp from '@/src/components/Popups/popup'
 import { SafeAreaView } from 'react-native-safe-area-context';
-import TorkLogo from '@/src/components/Cadastro/TorkLogo';
+import TorkLogo from '@/src/components/TorkLogo';
 
 // Esquema de validação
 const ValidationSchema = Yup.object().shape({

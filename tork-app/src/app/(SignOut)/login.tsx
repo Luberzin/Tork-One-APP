@@ -24,7 +24,7 @@ import { useAuth } from '@/src/context/authContext';
 import { useTranslation } from 'react-i18next';
 import { useIdioma } from '@/src/hooks/useIdioma';
 import * as WebBrowser from 'expo-web-browser';
-import TorkLogo from '@/src/components/Cadastro/TorkLogo';
+import TorkLogo from '@/src/components/TorkLogo';
 import { ScrollView } from 'react-native-gesture-handler';
 
 const LoginSchema = Yup.object().shape({
