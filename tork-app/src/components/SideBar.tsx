@@ -36,7 +36,7 @@ export default function SideBar({ isVisible, onClose }: SideBarProps) {
     const menuItems = useMemo(() => [
         { icon: Home, label: 'Home', route: '/home' },
         { icon: Car, label: 'Garagem', route: '/garagem' },
-        { icon: User, label: 'Perfil', route: '/perfil' },
+        { icon: User, label: 'Perfil', route: '/meuPerfil' },
         { icon: Settings, label: 'Configurações', route: '/configuracoes' },
         { icon: Headset, label: 'Suporte', route: '/suporte' },
     ], []);

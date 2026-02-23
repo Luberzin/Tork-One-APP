@@ -12,8 +12,8 @@
 // TIPOS E INTERFACES
 // ============================================
 
-export type GasMap = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
-export type PedalMap = 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 29;
+export type GasMap = 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
+export type PedalMap = 20 | 21 | 22 | 23 | 24 | 25 | 26 | 27 | 28 | 29 | 30;
 export type MapLetter = 'z' | 'a' | 'b' | 'c' | 'd' | 'e' | 'f';
 
 export interface MapInfo {
@@ -183,6 +183,7 @@ export const MODO_BYTES = {
   VALET: 27,
   ECO: 28,
   BLOCK: 29,
+  AUTOSTOP: 30,
 } as const;
 
 /**
@@ -192,6 +193,7 @@ export const MODO_STRING_TO_BYTE: Record<string, number> = {
   'Valet': 27,
   'eco': 28,
   'Block': 29,
+  'Autostop': 30,
 };
 
 /**
@@ -201,9 +203,10 @@ export const BYTE_TO_MODO_STRING: Record<number, string> = {
   27: 'Valet',
   28: 'eco',
   29: 'Block',
+  30: 'Autostop',
 };
 
-export type ModoEspecial = 'Valet' | 'eco' | 'Block';
+export type ModoEspecial = 'Valet' | 'eco' | 'Block' | 'Autostop';
 
 /**
  * Converte nome do modo para byte a ser enviado ao dispositivo
@@ -215,12 +218,14 @@ export type ModoEspecial = 'Valet' | 'eco' | 'Block';
  * modoToByte('Valet') // retorna 27
  * modoToByte('eco')   // retorna 28
  * modoToByte('Block') // retorna 29
+ * modoToByte('Autostop') // retorna 30
  */
 export function modoToByte(modo: string): number | null {
   const map: Record<string, number> = {
     'valet': MODO_BYTES.VALET,
     'eco': MODO_BYTES.ECO,
     'block': MODO_BYTES.BLOCK,
+    'autostop': MODO_BYTES.AUTOSTOP,
   };
   
   return map[modo.toLowerCase()] ?? null;
@@ -236,12 +241,14 @@ export function modoToByte(modo: string): number | null {
  * byteToModo(27) // retorna 'Valet'
  * byteToModo(28) // retorna 'eco'
  * byteToModo(29) // retorna 'Block'
+ * byteToModo(30) // retorna 'Autostop'
  */
 export function byteToModo(byte: number): ModoEspecial | null {
   const map: Record<number, ModoEspecial> = {
     27: 'Valet',
     28: 'eco',
     29: 'Block',
+    30: 'Autostop',
   };
   
   return map[byte] ?? null;
@@ -259,9 +266,10 @@ export function byteToModo(byte: number): ModoEspecial | null {
  * Mapa 5 (E) - Laranja  -> Byte 25
  * Mapa 6 (F) - Vermelho -> Byte 26
  * 
- * Modo Valet -> Byte 27
- * Modo Eco   -> Byte 28
- * Modo Block -> Byte 29
+ * Modo Valet    -> Byte 27
+ * Modo Eco      -> Byte 28
+ * Modo Block    -> Byte 29
+ * Modo Autostop -> Byte 30
  */
 
 // ============================================

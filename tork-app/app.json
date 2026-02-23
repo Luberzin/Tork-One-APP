@@ -1,10 +1,10 @@
 {
   "expo": {
-    "name": "tork-app",
-    "slug": "tork-app",
+    "name": "Tork One",
+    "slug": "Tork One",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/logo-tela-clara.png",
+    "icon": "./assets/images/logo-tela-escura.png",
     "scheme": "torkone",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
