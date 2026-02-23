@@ -104,7 +104,6 @@ export default function SideBar({ isVisible, onClose }: SideBarProps) {
                         {menuItems.map((item, index) => {
                             const isActive = pathname === item.route;
                             const Icon = item.icon;
-                            const isActive = pathname == item.route;
                             const currentTextColor = isActive ? 'text-red-600' : 'text-black dark:text-white';
                             return (
                                 <TouchableOpacity
