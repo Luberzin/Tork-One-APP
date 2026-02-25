@@ -8,6 +8,12 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import AuthContextProvider from "../context/authContext";
 import { FavoritosProvider } from "../context/favoritosContext";
 import { ConfiguracoesProvider } from "../context/configuracoesContext";
+import { useAppTheme } from "../hooks/useTemaTom";
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { View } from 'react-native';
+import { StatusBar } from 'expo-status-bar';
+
+
 
 // Impede que a splash screen desapareça automaticamente
 SplashScreen.preventAutoHideAsync();
@@ -25,6 +31,12 @@ const queryClient = new QueryClient({
 });
 
 export default function RootLayout() {
+  const { theme } = useAppTheme();
+  const insets = useSafeAreaInsets();
+
+  const statusBarBgColor = theme === 'dark' ? '#1A1A1A' : '#FFFFFF';
+  const statusBarStyle = theme === 'dark' ? 'light' : 'dark';
+
   const [loaded, error] = useFonts({
     "SairaStencilOne": require("../../assets/fonts/SairaStencilOne-Regular.ttf"),
     "SairaSemiCondensed-Thin": require("../../assets/fonts/SairaSemiCondensed-Thin.ttf"),
@@ -51,18 +63,37 @@ export default function RootLayout() {
   }
 
   return (
-    <QueryClientProvider client={queryClient}>
-      <AuthContextProvider>
-        <FavoritosProvider>
-          <ConfiguracoesProvider>
-            <GestureHandlerRootView style={{ flex: 1 }}>
-              <LanguageProvider>
-                <Stack screenOptions={{ headerShown: false }} />
-              </LanguageProvider>
-            </GestureHandlerRootView>
-          </ConfiguracoesProvider>
-        </FavoritosProvider>
-      </AuthContextProvider>
-    </QueryClientProvider>
+    <>
+      {/* View para simular o fundo do StatusBar */}
+      <View style={{ 
+        position: 'absolute',
+        top: 0,
+        left: 0,
+        right: 0,
+        height: insets.top, 
+        backgroundColor: statusBarBgColor,
+        zIndex: 9999
+      }} />
+      
+      <StatusBar 
+        style={statusBarStyle} 
+        backgroundColor={statusBarBgColor}
+        translucent={true}
+      />
+
+      <QueryClientProvider client={queryClient}>
+        <AuthContextProvider>
+          <FavoritosProvider>
+            <ConfiguracoesProvider>
+              <GestureHandlerRootView style={{ flex: 1 }}>
+                <LanguageProvider>
+                  <Stack screenOptions={{ headerShown: false }} />
+                </LanguageProvider>
+              </GestureHandlerRootView>
+            </ConfiguracoesProvider>
+          </FavoritosProvider>
+        </AuthContextProvider>
+      </QueryClientProvider>
+    </>
   );
 }

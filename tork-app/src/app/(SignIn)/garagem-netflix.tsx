@@ -56,7 +56,7 @@ export default function Garagem() {
     };
 
     return(
-        <SafeAreaView className='flex-1 bg-white dark:bg-tork-bg-dark'>
+        <SafeAreaView className='flex-1 bg-tork-bg-light dark:bg-tork-bg-dark'>
             {/* Botão de Logout no canto superior direito */}
             <View className='absolute top-16 right-6 z-10 '>
                 <TouchableOpacity onPress={() => setPopupLogoutVisible(true)}>

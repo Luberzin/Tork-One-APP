@@ -75,7 +75,7 @@ export default function Header({
         );
     };
     return (
-        <View className="w-full bg-tork-bg-light dark:bg-tork-bg-dark flex-row items-start justify-between px-5 p-4 " key={theme}>
+        <View className="w-full bg-white dark:bg-tork-bg-dark flex-row items-start justify-between px-5 p-4 " key={theme}>
             {renderbotaoEsquerda()}
             
             {titulo ? (

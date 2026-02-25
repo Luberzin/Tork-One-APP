@@ -249,7 +249,7 @@ export default function Home() {
     };
 
     return (
-        <SafeAreaView key={theme} className="flex-1 bg-white dark:bg-tork-bg-dark">
+        <SafeAreaView key={theme} className="flex-1 bg-tork-bg-light dark:bg-tork-bg-dark">
             <Header titulo="Painel de controle" botaoEsquerda="menu" showInfoButton onMenuPress={() => setSidebarVisible(true)}/>
             <ScrollView className="flex-1 px-4" contentContainerStyle={{ paddingBottom: 100 }}>
                 <View className="mt-6">

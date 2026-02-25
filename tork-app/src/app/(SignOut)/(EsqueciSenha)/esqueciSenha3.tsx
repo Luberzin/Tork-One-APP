@@ -99,7 +99,7 @@ export default function EsqueciMinhaSenha3() {
     <>
         <SafeAreaView 
         key={theme}
-        className = 'flex-1 bg-white dark:bg-tork-bg-dark'>
+        className = 'flex-1 bg-tork-bg-light dark:bg-tork-bg-dark'>
             <ScrollView 
                 scrollEnabled={isKeyboardVisible}
                 contentContainerStyle={{ flexGrow: 1 }}

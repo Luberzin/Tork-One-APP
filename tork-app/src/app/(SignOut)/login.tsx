@@ -68,7 +68,7 @@ export default function Login() {
         password: values.senha,
       });
       await signIn(response.data);
-      router.replace('/(SignIn)/meuPerfil');
+      router.replace('/(SignIn)/garagem-netflix');
       
     } catch (error: any) {
       let tituloErro = t('Erro');
@@ -103,7 +103,7 @@ export default function Login() {
 
   return (
     <>
-      <SafeAreaView key={theme} className='flex-1 bg-white dark:bg-tork-bg-dark'>
+      <SafeAreaView key={theme} className='flex-1 bg-tork-bg-light dark:bg-tork-bg-dark'>
           <ScrollView 
             scrollEnabled={isKeyboardVisible}
             contentContainerStyle={{ flexGrow: 1 }}

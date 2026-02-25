@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "tork-app",
+    "name": "Tork One App",
     "slug": "tork-app",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -16,6 +16,8 @@
       }
     },
     "android": {
+      "package": "com.torkone.app",
+      "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -23,12 +25,7 @@
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
       },
       "edgeToEdgeEnabled": true,
-      "predictiveBackGestureEnabled": false,
-      "permissions": [
-        "CAMERA",
-        "READ_EXTERNAL_STORAGE",
-        "WRITE_EXTERNAL_STORAGE"
-      ]
+      "predictiveBackGestureEnabled": false
     },
     "web": {
       "output": "static",

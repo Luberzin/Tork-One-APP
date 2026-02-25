@@ -13,7 +13,7 @@ module.exports = {
         'tork-dark-gray': '#333333',
         'tork-gray-tertiary': '#E3E3E3',  
         'tork-bg-dark': '#1A1A1A',
-        'tork-bg-light': '#F6F6F6',
+        'tork-bg-light': '#FAFAFA',
         'tork-gray-pannel': '#EEEEEE'
       },
       fontFamily: {

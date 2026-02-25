@@ -34,7 +34,7 @@ export default function MeuSetup() {
     const { setups, isLoading, isError } = useSetups();
 
     return(
-        <SafeAreaView className='flex-1 bg-[#FAFAFA] dark:bg-tork-bg-dark'>
+        <SafeAreaView className='flex-1 bg-tork-bg-light dark:bg-tork-bg-dark'>
             <Header titulo={t("Meu Setup")} botaoEsquerda='back'/>
             
             <ScrollView 
