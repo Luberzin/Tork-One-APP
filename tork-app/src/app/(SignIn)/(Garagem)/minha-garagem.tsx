@@ -45,7 +45,7 @@ export default function MeuCarro() {
     }, [isError, error, t]);
 
     return(
-        <SafeAreaView className='flex-1 bg-[#FAFAFA] dark:bg-tork-bg-dark'>
+        <SafeAreaView className='flex-1 bg-tork-bg-light dark:bg-tork-bg-dark'>
             <Header titulo={t("Minha garagem")} botaoEsquerda='menu' onMenuPress={() => setSidebarVisible(true)} />
             <ScrollView
                 style={{ flex: 1 }}

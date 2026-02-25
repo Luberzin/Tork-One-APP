@@ -103,7 +103,7 @@ export default function Cadastro1() {
         {/* Adicionado px-6 para espaçamento lateral e pt-12 para o topo */}
         <SafeAreaView 
             key={theme}
-            className='flex-1 bg-white dark:bg-tork-bg-dark'
+            className='flex-1 bg-tork-bg-light dark:bg-tork-bg-dark'
         >
             <ScrollView 
                 scrollEnabled={isKeyboardVisible}

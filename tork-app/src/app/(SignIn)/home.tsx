@@ -554,7 +554,7 @@ export default function Home() {
     };
 
     return (
-        <SafeAreaView key={theme} className="flex-1 bg-white dark:bg-tork-bg-dark">
+        <SafeAreaView key={theme} className="flex-1 bg-tork-bg-light dark:bg-tork-bg-dark">
             <Header titulo="Painel de controle" botaoEsquerda="menu" showInfoButton onMenuPress={() => setSidebarVisible(true)}/>
             <ScrollView className="flex-1 px-4" contentContainerStyle={{ paddingBottom: 100 }}>
                 <View className="mt-6">
@@ -605,9 +605,9 @@ export default function Home() {
                                             }
                                         </Text>
                                     </View>
-                                    <TouchableOpacity
-                                        onPress={() => handleButtonBluetooth()}
-                                        className="relative"
+                                    <Pressable
+                                        hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }}
+                                        style={{ zIndex: 99 }}
                                     >
                                         <Bluetooth
                                             color={isConnected ? "#10b981" : "#FF0000"}
@@ -615,7 +615,7 @@ export default function Home() {
                                         {isConnected && (
                                             <View className="absolute -top-1 -right-1 w-3 h-3 bg-green-500 rounded-full border border-white dark:border-tork-bg-dark" />
                                         )}
-                                    </TouchableOpacity>
+                                    </Pressable>
                                 </View>
                             </View>
                         ))

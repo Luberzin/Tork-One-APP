@@ -116,7 +116,7 @@ export default function Cadastro2() {
     <>
         <SafeAreaView 
         key={theme}
-        className='flex-1 bg-white dark:bg-tork-bg-gray'
+        className='flex-1 bg-tork-bg-light dark:bg-tork-bg-dark'
         >
             <ScrollView 
                 scrollEnabled={isKeyboardVisible}

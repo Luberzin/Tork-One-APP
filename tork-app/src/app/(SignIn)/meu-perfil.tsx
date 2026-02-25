@@ -3,7 +3,7 @@ import { useAppTheme } from "@/src/hooks/useTemaTom";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import api from "@/services/axios";
-import { Alert, Keyboard, KeyboardAvoidingView, Platform, ScrollView, View } from "react-native";
+import { Alert, Keyboard, KeyboardAvoidingView, Platform, ScrollView, StatusBar, View } from "react-native";
 import * as Yup from 'yup';
 import { Formik } from 'formik';
 import { SafeAreaView } from "react-native-safe-area-context";

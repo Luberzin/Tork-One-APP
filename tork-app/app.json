@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Tork One",
+    "name": "Tork One App",
     "slug": "tork-app",
     "version": "1.0.0",
     "orientation": "portrait",
@@ -18,6 +18,8 @@
       "bundleIdentifier": "com.torkoneapp"
     },
     "android": {
+      "package": "com.torkone.app",
+      "versionCode": 1,
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/logo-tela-escura.png"
