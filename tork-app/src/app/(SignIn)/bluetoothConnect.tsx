@@ -1,6 +1,6 @@
 import BotaoPadrao from "@/src/components/BotaoPadrao";
 import Header from "@/src/components/Header";
-import { useBLEContext } from "@/src/context/bleContext";
+import { useBLEContext } from "@/src/context/BLEContext";
 import { useAppTheme } from "@/src/hooks/useTemaTom";
 import { useRouter } from "expo-router";
 import { useState, useEffect, useCallback } from "react";

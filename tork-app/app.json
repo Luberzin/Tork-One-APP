@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Tork One",
-    "slug": "Tork One",
+    "slug": "tork-app",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/logo-tela-escura.png",
@@ -15,7 +15,7 @@
         "NSBluetoothPeripheralUsageDescription": "This app uses Bluetooth to connect and communicate with BLE devices.",
         "ITSAppUsesNonExemptEncryption": false
       },
-      "bundleIdentifier": "y"
+      "bundleIdentifier": "com.torkoneapp"
     },
     "android": {
       "adaptiveIcon": {

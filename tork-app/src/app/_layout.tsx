@@ -8,7 +8,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import AuthContextProvider from "../context/authContext";
 import { FavoritosProvider } from "../context/favoritosContext";
 import { ConfiguracoesProvider } from "../context/configuracoesContext";
-import { BLEProvider, useBLEContext } from "../context/bleContext";
+import { BLEProvider, useBLEContext } from "../context/BLEContext";
 import useBLE from "../hooks/useBLE";
 
 // Impede que a splash screen desapareça automaticamente

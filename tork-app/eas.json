@@ -16,6 +16,13 @@
     }
   },
   "submit": {
-    "production": {}
+  "production": {
+    "ios": {
+      "appleId": "taweretawer@gmail.com",
+      "ascAppId": "6759634842",
+      "appleTeamId": "52NM58RC2D"
+    }
   }
+}
+
 }

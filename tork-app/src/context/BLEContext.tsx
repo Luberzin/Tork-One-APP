@@ -1,4 +1,4 @@
-// src/contexts/BLEContext.tsx
+
 import React, { createContext, useContext, useState, useEffect, useCallback, ReactNode, useRef } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Alert, AppState, AppStateStatus } from 'react-native';
