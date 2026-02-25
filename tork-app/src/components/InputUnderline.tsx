@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TextInputProps, TouchableOpacity } from 'react-native';
+import { View, Text, TextInput, TextInputProps, TouchableOpacity, Pressable } from 'react-native';
 import { Pencil, Check } from 'lucide-react-native';
 import { useColorScheme } from 'nativewind';
 
@@ -67,16 +67,20 @@ export default function InputUnderline({ error, touched, className, onChangeText
         </View>
 
         {/* Ícone dentro da mesma View da borda, logo após o input */}
-        <TouchableOpacity 
+        <Pressable 
           onPress={isEditing ? handleDonePress : handleEditPress} 
           className="ml-2"
+          hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }} // Essencial para builds nativas
+          style={({ pressed }) => [
+            { opacity: pressed ? 0.5 : 1, zIndex: 999 } // zIndex alto garante que o botão fique acima do input
+          ]}
         >
           {isEditing ? (
             <Check size={22} color={iconColor} strokeWidth={2.5} />
           ) : (
             <Pencil size={20} color={iconColor} strokeWidth={2} />
           )}
-        </TouchableOpacity>
+        </Pressable>
 
       </View>
 

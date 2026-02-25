@@ -50,13 +50,17 @@ export default function CardSetup({ id, titulo, pedalChip, piggyBack, onShowPopu
             {/* Header com título e estrela */}
             <View className='flex-row justify-between items-center mb-3'>
                 <Text className='text-black dark:text-white text-xl text-base font-saira'>{titulo}</Text>
-                <TouchableOpacity onPress={handleStarPress}>
+                <Pressable 
+                    onPress={handleStarPress}
+                    hitSlop={{top:20, bottom: 20, left: 20, right: 20}}
+                    style={{zIndex: 99}}
+                    >
                     <Star 
                         size={24} 
                         color={starColor} 
                         fill={starFill} 
                     />
-                </TouchableOpacity>
+                </Pressable>
             </View>
             
             {/* Subtítulos lado a lado */}

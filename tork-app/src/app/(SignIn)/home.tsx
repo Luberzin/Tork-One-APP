@@ -300,11 +300,14 @@ export default function Home() {
                                             }
                                         </Text>
                                     </View>
-                                    <TouchableOpacity>
+                                    <Pressable
+                                        hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }}
+                                        style={{ zIndex: 99 }}
+                                    >
                                         <Bluetooth
                                             color="#FF0000"
                                         />
-                                    </TouchableOpacity>
+                                    </Pressable>
                                 </View>
                             </View>
                         ))
