@@ -188,8 +188,29 @@ export default function TestScreen() {
                   </View>
                 </ScrollView>
             </View>
-            {/* --- FIM DA ÁREA DE NAVEGAÇÃO --- */}
-
+            <View className='h-[20%]'>
+              <BotaoPadrao
+                onPress={() => router.push('/(SignIn)/(Garagem)/minha-garagem')}
+                varianteBackgroundDark='dark-gray'
+                varianteBackgroundLight='black'
+                varianteFonte='saira-medium'
+                varianteTextColor='white'
+                >
+                {t('Abrir Meu Carro')}
+              </BotaoPadrao>
+            </View>
+            <View className='h-[20%]'>
+              <BotaoPadrao
+                onPress={() => router.push('/(SignIn)/garagem-netflix')}
+                varianteBackgroundDark='dark-gray'
+                varianteBackgroundLight='black'
+                varianteFonte='saira-medium'
+                varianteTextColor='white'
+                >
+                {t('Abrir Garagem Netflix')}
+              </BotaoPadrao>
+            </View>
+          </View>
         </View>
       </ScrollView>
 

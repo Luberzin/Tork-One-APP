@@ -2,12 +2,12 @@ import Header from "@/src/components/Header";
 import LoadingSpinner from "@/src/components/LoadingSpinner";
 import CardCarro from "@/src/components/MinhaGaragem/CardCarro";
 import SideBar from "@/src/components/SideBar";
-import { useAuth } from "@/src/context/authContext";
+import PopUp from "@/src/components/Popups/popup";
 import { useCarros } from "@/src/hooks/useCarros";
 import { useIdioma } from "@/src/hooks/useIdioma";
 import { useAppTheme } from "@/src/hooks/useTemaTom";
 import { useRouter } from "expo-router";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ScrollView, View, Text } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -17,14 +17,33 @@ export default function MeuCarro() {
     const { theme } = useAppTheme();
     const { currentLanguage } = useIdioma();
     const { t } = useTranslation();
-    const { user } = useAuth();
     const router = useRouter();
 
     //estados gerais
     const [isSidebarVisible, setSidebarVisible] = useState(false);
+    //estado para controle do popup
+    const [popupVisible, setPopupVisible] = useState(false);
+    const [popupTexto, setPopupTexto] = useState('');
+
+    const handleClosePopup = () => {
+        setPopupVisible(false);
+        setPopupTexto('');
+    };
 
     //buscar carros do usuário logado
-    const { carros, isLoading, isError } = useCarros();
+    const { carros, isLoading, isError, error } = useCarros();
+
+    // useEffect para monitorar erros ao buscar carros
+    useEffect(() => {
+        if (isError && error) {
+            const mensagemErro = error instanceof Error 
+                ? error.message 
+                : t("Erro ao carregar seus veículos. Tente novamente.");
+            setPopupTexto(mensagemErro);
+            setPopupVisible(true);
+        }
+    }, [isError, error, t]);
+
     return(
         <SafeAreaView className='flex-1 bg-[#FAFAFA] dark:bg-tork-bg-dark'>
             <Header titulo={t("Minha garagem")} botaoEsquerda='menu' onMenuPress={() => setSidebarVisible(true)} />
@@ -65,6 +84,14 @@ export default function MeuCarro() {
             <SideBar
                 isVisible={isSidebarVisible}
                 onClose={() => setSidebarVisible(false)}
+            />
+            {/*PopUp de erro*/}
+            <PopUp
+                isVisible={popupVisible}
+                toggleModal={handleClosePopup}
+                textoPrincipal={popupTexto}
+                botaoTexto="OK"
+                onPress={handleClosePopup}
             />
         </SafeAreaView>
     )

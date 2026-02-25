@@ -24,13 +24,13 @@ export default function TorkLogo({ showChevron = true }: TorkLogoProps) {
             <View className="items-center justify-center mb-8 w-full">
                 {theme === 'dark' ? (
                     <Image
-                        source={require('../../../assets/images/logo-tela-escura.png')}
+                        source={require('../../assets/images/logo-tela-escura.png')}
                         style={{ width: '100%', height: 90, resizeMode: 'contain' }}
                         
                     />
                 ) : (
                     <Image
-                        source={require('../../../assets/images/logo-tela-clara.png')}
+                        source={require('../../assets/images/logo-tela-clara.png')}
                         style={{ width: '100%', height: 90, resizeMode: 'contain' }}
                     />
                 )}
