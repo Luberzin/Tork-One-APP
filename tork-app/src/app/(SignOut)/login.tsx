@@ -68,7 +68,7 @@ export default function Login() {
         password: values.senha,
       });
       await signIn(response.data);
-      router.replace('/(SignIn)/garagem-netflix');
+      router.replace('./(SignIn)/garagem-netflix');
       
     } catch (error: any) {
       let tituloErro = t('Erro');
