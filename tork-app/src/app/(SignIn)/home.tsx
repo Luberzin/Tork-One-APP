@@ -432,7 +432,7 @@ export default function Home() {
     // Ir para tela de escolher dispositivo conectado
     const handleButtonBluetooth = async () => {
         console.log("Botão conectar bluetooth clicado")
-        router.push("/(SignIn)/bluetoothConnect")
+        router.push({ pathname: "./bluetoothConnect" });
         
     }
 
@@ -608,6 +608,7 @@ export default function Home() {
                                     <Pressable
                                         hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }}
                                         style={{ zIndex: 99 }}
+                                        onPress={handleButtonBluetooth}
                                     >
                                         <Bluetooth
                                             color={isConnected ? "#10b981" : "#FF0000"}
