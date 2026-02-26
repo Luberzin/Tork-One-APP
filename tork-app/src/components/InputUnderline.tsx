@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TextInput, TextInputProps, TouchableOpacity, Pressable } from 'react-native';
+import { View, Text, TextInput, TextInputProps, TouchableOpacity } from 'react-native';
 import { Pencil, Check } from 'lucide-react-native';
 import { useColorScheme } from 'nativewind';
 
@@ -41,7 +41,7 @@ export default function InputUnderline({ error, touched, className, onChangeText
       <View className="flex-row items-center justify-center border-b-2 border-tork-red pb-1 self-center">
         
         {/* Container Relativo para o Input e o Texto Fantasma */}
-        <View className="relative justify-center items-center px-4">
+        <View className="relative justify-center items-center px-4" pointerEvents="box-none">
           
           {/* 1. TEXTO FANTASMA (Invisível) 
               Ele define a largura do container. Deve ter a MESMA fonte e tamanho do Input. 
@@ -55,32 +55,34 @@ export default function InputUnderline({ error, touched, className, onChangeText
 
           {/* 2. INPUT REAL (Absoluto)
               Ele flutua por cima do texto fantasma e ocupa 100% da largura dele.
+              pointerEvents="none" quando não está editando impede que o TextInput
+              intercepte toques destinados ao botão.
           */}
           <TextInput
             value={textValue}
             className={`absolute top-0 bottom-0 left-0 right-0 font-saira-bold text-black text-3xl dark:text-white text-center p-0 ${className}`}
             placeholderTextColor={placeholderColor}
             editable={isEditing}
+            pointerEvents={isEditing ? 'auto' : 'none'}
             onChangeText={handleTextChange}
             {...rest}
           />
         </View>
 
         {/* Ícone dentro da mesma View da borda, logo após o input */}
-        <Pressable 
-          onPress={isEditing ? handleDonePress : handleEditPress} 
-          className="ml-2"
-          hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }} // Essencial para builds nativas
-          style={({ pressed }) => [
-            { opacity: pressed ? 0.5 : 1, zIndex: 999 } // zIndex alto garante que o botão fique acima do input
-          ]}
+        <TouchableOpacity
+          onPress={isEditing ? handleDonePress : handleEditPress}
+          activeOpacity={0.5}
+          className="ml-2 p-2"
+          hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
+          style={{ zIndex: 99, elevation: 5 }}
         >
           {isEditing ? (
             <Check size={22} color={iconColor} strokeWidth={2.5} />
           ) : (
             <Pencil size={20} color={iconColor} strokeWidth={2} />
           )}
-        </Pressable>
+        </TouchableOpacity>
 
       </View>
 

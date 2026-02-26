@@ -47,7 +47,18 @@ export default function Garagem() {
     }, [isError, error, t]);
 
     const handleCarroPress = (carro: any) => {
-        router.push(`/(SignIn)/home`);
+        const fotoUri = carro.fotoCustomizada?.url || null;
+        const fotoModeloId = carro.fotoModelo?.modelo_id || null;
+
+        router.push({
+            pathname: '/(SignIn)/home',
+            params: {
+                carroId: carro.id.toString(),
+                carroNome: carro.NM_carro,
+                ...(fotoUri && { carroFotoUrl: fotoUri }),
+                ...(fotoModeloId && { carroFotoModeloId: fotoModeloId }),
+            },
+        });
     }
 
     const handleLogout = async () => {

@@ -211,7 +211,6 @@ export default function TestScreen() {
               </BotaoPadrao>
             </View>
           </View>
-        </View>
       </ScrollView>
 
       {/* Componentes de Sobreposição (Modais/Sidebar) */}

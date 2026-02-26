@@ -18,8 +18,9 @@ import BotaoPadrao from '@/src/components/BotaoPadrao';
 import PopUp from '@/src/components/Popups/popup';
 import { useAppTheme } from '@/src/hooks/useTemaTom';
 import PopUpBlock from '@/src/components/Popups/popupBlock';
-import { useRouter } from 'expo-router';
+import { useRouter, useLocalSearchParams } from 'expo-router';
 import { GtoP, PtoG, MODO_STRING_TO_BYTE, BYTE_TO_MODO_STRING, LETTER_BYTE_TO_MAP, isValidLetterByte } from '@/utils/MapConverter';
+import { getModeloById, ModeloFotoCarroId } from '@/src/constants/modelosFotoCarro';
 
 interface Carro {
     id: number;
@@ -52,6 +53,19 @@ export default function Home() {
     const { autoStop } = useConfiguracoes();
     const [ carros, setCarros ] = useState<Carro[]>([]);
     const [ loading, setLoading ] = useState(true);
+
+    // Parâmetros do carro selecionado vindo da garagem-netflix
+    const { carroId, carroNome, carroFotoUrl, carroFotoModeloId } = useLocalSearchParams<{
+        carroId?: string;
+        carroNome?: string;
+        carroFotoUrl?: string;
+        carroFotoModeloId?: string;
+    }>();
+
+    
+    const carroSelecionadoFotoSource = carroFotoModeloId
+        ? getModeloById(carroFotoModeloId as ModeloFotoCarroId)?.imagemLocal
+        : undefined;
     const [ setupSelecionado, setSetupSelecionado ] = useState<number | null>(null);
     const [ isSidebarVisible, setSidebarVisible ] = React.useState(false);
     const [ dispositivoSelecionado, setDispositivoSelecionado ] = useState<"pedalchip" | "piggyback" | null>("pedalchip");
@@ -557,8 +571,61 @@ export default function Home() {
         <SafeAreaView key={theme} className="flex-1 bg-tork-bg-light dark:bg-tork-bg-dark">
             <Header titulo="Painel de controle" botaoEsquerda="menu" showInfoButton onMenuPress={() => setSidebarVisible(true)}/>
             <ScrollView className="flex-1 px-4" contentContainerStyle={{ paddingBottom: 100 }}>
+                {/* Exibição do carro selecionado (vindo da garagem-netflix) */}
                 <View className="mt-6">
-                    {loading ? (
+                    {carroId && carroNome ? (
+                        <View className="bg-white dark:bg-tork-bg-dark p-4 mb-4">
+                            <View className="flex-row w-full items-center">
+                                <View className="w-20 h-20 rounded-full overflow-hidden border border-red-600 bg-gray-200 dark:bg-gray-700 items-center justify-center mr-4">
+                                    {carroSelecionadoFotoSource ? (
+                                        <Image
+                                            source={carroSelecionadoFotoSource}
+                                            style={{ width: 80, height: 80 }}
+                                            resizeMode="contain"
+                                        />
+                                    ) : carroFotoUrl ? (
+                                        <Image
+                                            source={{ uri: carroFotoUrl }}
+                                            style={{ width: 80, height: 80 }}
+                                            resizeMode="cover"
+                                        />
+                                    ) : (
+                                        <Ionicons name="car" size={32} color="#666" />
+                                    )}
+                                </View>
+
+                                {/* Nome e descrição do carro */}
+                                <View className="flex-1 mt-3">
+                                    <Text className="text-lg font-bold dark:text-white">
+                                        {dispositivoSelecionado 
+                                            ? dispositivoSelecionado === "pedalchip" 
+                                                ? "Pedalchip" 
+                                                : "Piggyback"
+                                            : carroNome
+                                        }
+                                    </Text>
+                                    <Text className="text-sm text-gray-500 dark:text-gray-400 mt-1">
+                                        {dispositivoSelecionado 
+                                            ? carroNome
+                                            : "Carro cadastrado"
+                                        }
+                                    </Text>
+                                </View>
+                                <Pressable
+                                    hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }}
+                                    style={{ zIndex: 99 }}
+                                    onPress={handleButtonBluetooth}
+                                >
+                                    <Bluetooth
+                                        color={isConnected ? "#10b981" : "#FF0000"}
+                                    />
+                                    {isConnected && (
+                                        <View className="absolute -top-1 -right-1 w-3 h-3 bg-green-500 rounded-full border border-white dark:border-tork-bg-dark" />
+                                    )}
+                                </Pressable>
+                            </View>
+                        </View>
+                    ) : loading ? (
                         <View className="items-center justify-center py-10">
                             <ActivityIndicator size="large" color="#e70606" />
                         </View>
