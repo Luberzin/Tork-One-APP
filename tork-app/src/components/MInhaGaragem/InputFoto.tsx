@@ -34,12 +34,14 @@ export default function InputFoto({ imageUri, imageSource, onPressCameraIcon, sh
                 </View>
             )}
             
-            {/* Ícone da câmera no canto inferior direito */}            {showCamera && (            <TouchableOpacity 
-                onPress={onPressCameraIcon}
-                className='absolute bottom-1 right-1 w-[25%] h-[25%] bg-white dark:bg-tork-bg-dark rounded-full justify-center items-center border border-tork-light-gray dark:border-black'
-            >
-                <Camera size={24} color="#FF0000" />
-            </TouchableOpacity>
+            {/* Ícone da câmera no canto inferior direito */}
+            {showCamera && (
+                <TouchableOpacity 
+                    onPress={onPressCameraIcon}
+                    className='absolute bottom-1 right-1 w-[25%] h-[25%] bg-white dark:bg-tork-bg-dark rounded-full justify-center items-center border border-tork-light-gray dark:border-black'
+                >
+                    <Camera size={24} color="#FF0000" />
+                </TouchableOpacity>
             )}
         </View>
     )

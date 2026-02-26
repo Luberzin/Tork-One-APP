@@ -209,7 +209,7 @@ export default function CriarCarro() {
                         </View>
 
                         {/* Input Nome */}
-                        <View className='w-full mb-6'>
+                        <View className='w-[60%] mb-6'>
                             <InputUnderline
                                 placeholder="Nome"
                                 value={nome}
