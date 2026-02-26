@@ -18,6 +18,7 @@ import { ModeloFotoCarroId, getModeloById } from "@/src/constants/modelosFotoCar
 import { Trash2 } from "lucide-react-native";
 import PopUp from "@/src/components/Popups/popup";
 
+
 export default function EditarCarro() {
     const { theme } = useAppTheme();
     const { currentLanguage } = useIdioma();
@@ -300,7 +301,7 @@ export default function EditarCarro() {
                         </View>
 
                         {/* Input Nome */}
-                        <View className='w-full mb-6'>
+                        <View className='flex w-[60%] items-center mb-6'>
                             <InputUnderline
                                 placeholder="Nome"
                                 value={nome}
