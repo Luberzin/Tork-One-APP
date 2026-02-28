@@ -18,7 +18,7 @@ import BotaoPadrao from '@/src/components/BotaoPadrao';
 import PopUp from '@/src/components/Popups/popup';
 import { useAppTheme } from '@/src/hooks/useTemaTom';
 import PopUpBlock from '@/src/components/Popups/popupBlock';
-import { useRouter, useLocalSearchParams } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { GtoP, PtoG, MODO_STRING_TO_BYTE, BYTE_TO_MODO_STRING, LETTER_BYTE_TO_MAP, isValidLetterByte } from '@/utils/MapConverter';
 import { getModeloById, ModeloFotoCarroId } from '@/src/constants/modelosFotoCarro';
 import { useCarroSelecionado } from '@/src/context/carroSelecionadoContext';
@@ -44,7 +44,7 @@ export default function Home() {
     const { theme = "light" } = useAppTheme();
     const { favoritos } = useFavoritos();
     const { autoStop } = useConfiguracoes();
-    const { carroSelecionado } = useCarroSelecionado();
+    const { carroSelecionado, carregando: carregandoCarro } = useCarroSelecionado();
 
     // Dados do carro selecionado vindos do context
     const carroId = carroSelecionado?.id?.toString();
@@ -545,7 +545,11 @@ export default function Home() {
             <ScrollView className="flex-1 px-4" contentContainerStyle={{ paddingBottom: 100 }}>
                 {/* Exibição do carro selecionado (vindo do context) */}
                 <View className="mt-6">
-                    {carroId && carroNome ? (
+                    {carregandoCarro ? (
+                        <View className="items-center justify-center py-10">
+                            <ActivityIndicator size="large" color="#e70606" />
+                        </View>
+                    ) : carroId && carroNome ? (
                         <View className="bg-white dark:bg-tork-bg-dark p-4 mb-4">
                             <View className="flex-row w-full items-center">
                                 <View className="w-20 h-20 rounded-full overflow-hidden border border-red-600 bg-gray-200 dark:bg-gray-700 items-center justify-center mr-4">

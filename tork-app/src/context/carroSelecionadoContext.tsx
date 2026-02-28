@@ -30,8 +30,11 @@ export function CarroSelecionadoProvider({ children }: { children: React.ReactNo
         (async () => {
             try {
                 const json = await AsyncStorage.getItem(STORAGE_KEY);
+                console.log('🚗 Context: restaurando do AsyncStorage', json);
                 if (json) {
-                    setCarroSelecionado(JSON.parse(json));
+                    const parsed = JSON.parse(json);
+                    console.log('🚗 Context: carro restaurado', parsed);
+                    setCarroSelecionado(parsed);
                 }
             } catch (e) {
                 console.error('Erro ao restaurar carro selecionado:', e);
@@ -42,6 +45,7 @@ export function CarroSelecionadoProvider({ children }: { children: React.ReactNo
     }, []);
 
     const selecionarCarro = useCallback((carro: CarroSelecionado) => {
+        console.log('🚗 Context: selecionarCarro chamado', JSON.stringify(carro));
         setCarroSelecionado(carro);
         AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(carro)).catch((e) =>
             console.error('Erro ao salvar carro selecionado:', e)

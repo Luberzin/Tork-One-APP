@@ -48,7 +48,7 @@ export default function SideBar({ isVisible, onClose }: SideBarProps) {
     const handleModalHide = () => {
         // Só navega quando o modal sumiu TOTALMENTE da hierarquia de visualização
         if (pendingRoute) {
-            router.push(pendingRoute as any);
+            router.navigate(pendingRoute as any);
             setPendingRoute(null);
         }
     };
