@@ -9,6 +9,7 @@ import AuthContextProvider from "../context/authContext";
 import { FavoritosProvider } from "../context/favoritosContext";
 import { ConfiguracoesProvider } from "../context/configuracoesContext";
 import { BLEProvider, useBLEContext } from "../context/BLEContext";
+import { CarroSelecionadoProvider } from "../context/carroSelecionadoContext";
 import useBLE from "../hooks/useBLE";
 import { useAppTheme } from "../hooks/useTemaTom";
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -85,6 +86,7 @@ export default function RootLayout() {
 
       <QueryClientProvider client={queryClient}>
         <AuthContextProvider>
+          <CarroSelecionadoProvider>
           <BLEProvider useBLEHook={useBLE}>
           <FavoritosProvider>
               <ConfiguracoesProvider>
@@ -96,6 +98,7 @@ export default function RootLayout() {
               </ConfiguracoesProvider>
             </FavoritosProvider>
           </BLEProvider >
+          </CarroSelecionadoProvider>
       </AuthContextProvider>
       </QueryClientProvider>
     </>

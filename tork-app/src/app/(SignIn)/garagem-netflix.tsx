@@ -13,6 +13,7 @@ import { getModeloById } from "@/src/constants/modelosFotoCarro";
 import { LogOut } from "lucide-react-native";
 import PopUp from "@/src/components/Popups/popup";
 import { useState, useEffect } from "react";
+import { useCarroSelecionado } from "@/src/context/carroSelecionadoContext";
 
 export default function Garagem() {
     const { theme } = useAppTheme();
@@ -20,6 +21,7 @@ export default function Garagem() {
     const { t } = useTranslation();
     const router = useRouter();
     const { signOut } = useAuth();
+    const { selecionarCarro } = useCarroSelecionado();
 
     //estado para controle do popup geral e popup logout
     const [popupVisible, setPopupVisible] = useState(false);
@@ -50,15 +52,15 @@ export default function Garagem() {
         const fotoUri = carro.fotoCustomizada?.url || null;
         const fotoModeloId = carro.fotoModelo?.modelo_id || null;
 
-        router.push({
-            pathname: '/(SignIn)/home',
-            params: {
-                carroId: carro.id.toString(),
-                carroNome: carro.NM_carro,
-                ...(fotoUri && { carroFotoUrl: fotoUri }),
-                ...(fotoModeloId && { carroFotoModeloId: fotoModeloId }),
-            },
+        // Salvar no context (persiste entre navegações)
+        selecionarCarro({
+            id: carro.id,
+            nome: carro.NM_carro,
+            ...(fotoUri && { fotoUrl: fotoUri }),
+            ...(fotoModeloId && { fotoModeloId }),
         });
+
+        router.push('/(SignIn)/home');
     }
 
     const handleLogout = async () => {
