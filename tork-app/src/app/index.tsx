@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, Alert, ScrollView } from 'react-native';
 import { useAppTheme } from '../hooks/useTemaTom';
 import { useIdioma } from '../hooks/useIdioma';
-import { useWidget } from '../hooks/useWidget';
+import { useWidget } from '@/src/context/widgetContext';
 import { SelectButton } from '../components/Configuracoes/SelectButton';
 import { Moon, Languages, Palette } from 'lucide-react-native';
 import BotaoPadrao from '../components/BotaoPadrao';
@@ -19,7 +19,7 @@ import { useConfiguracoes } from '../context/configuracoesContext';
 export default function TestScreen() {
   const { toggleTheme, theme = "light" } = useAppTheme();
   const { toggleLanguage, currentLanguage } = useIdioma();
-  const { currentWidget } = useWidget();
+  const { currentWidget , isLoading} = useWidget();
   const { autoStop } = useConfiguracoes();
   const [isSidebarVisible, setSidebarVisible] = React.useState(false);
   const { t } = useTranslation();
@@ -90,7 +90,7 @@ export default function TestScreen() {
             {/* Exibição do Widget Atual */}
             <View className="bg-gray-100 dark:bg-gray-700 p-4 rounded-lg">
               <Text className="text-center font-saira-semibold text-black dark:text-white">
-                Widget Selecionado: <Text className="text-red-600 dark:text-red-400">{currentWidget}</Text>
+                Widget Selecionado: <Text className="text-red-600 dark:text-red-400">{isLoading ? 'Carregando...' : currentWidget }</Text>
               </Text>
             </View>
 

@@ -8,6 +8,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import AuthContextProvider from "../context/authContext";
 import { FavoritosProvider } from "../context/favoritosContext";
 import { ConfiguracoesProvider } from "../context/configuracoesContext";
+import { WidgetProvider } from "../context/widgetContext";
+
 import { useAppTheme } from "../hooks/useTemaTom";
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { View } from 'react-native';
@@ -84,15 +86,17 @@ export default function RootLayout() {
       <QueryClientProvider client={queryClient}>
         <AuthContextProvider>
           <FavoritosProvider>
-            <ConfiguracoesProvider>
-              <GestureHandlerRootView style={{ flex: 1 }}>
-                <LanguageProvider>
-                  <Stack screenOptions={{ headerShown: false }} />
-                </LanguageProvider>
-              </GestureHandlerRootView>
-            </ConfiguracoesProvider>
-          </FavoritosProvider>
-        </AuthContextProvider>
+              <ConfiguracoesProvider>
+                <WidgetProvider>
+                  <GestureHandlerRootView style={{ flex: 1 }}>
+                    <LanguageProvider>
+                      <Stack screenOptions={{ headerShown: false }} />
+                    </LanguageProvider>
+                  </GestureHandlerRootView>
+                </WidgetProvider>
+              </ConfiguracoesProvider>
+            </FavoritosProvider>
+      </AuthContextProvider>
       </QueryClientProvider>
     </>
   );
