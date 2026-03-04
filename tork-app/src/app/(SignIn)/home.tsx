@@ -18,17 +18,10 @@ import BotaoPadrao from '@/src/components/BotaoPadrao';
 import PopUp from '@/src/components/Popups/popup';
 import { useAppTheme } from '@/src/hooks/useTemaTom';
 import PopUpBlock from '@/src/components/Popups/popupBlock';
-import { useRouter, useLocalSearchParams } from 'expo-router';
+import { useRouter } from 'expo-router';
 import { GtoP, PtoG, MODO_STRING_TO_BYTE, BYTE_TO_MODO_STRING, LETTER_BYTE_TO_MAP, isValidLetterByte } from '@/utils/MapConverter';
 import { getModeloById, ModeloFotoCarroId } from '@/src/constants/modelosFotoCarro';
-
-interface Carro {
-    id: number;
-    NM_carro: string;
-    foto?: {
-        url: string;
-    };
-}
+import { useCarroSelecionado } from '@/src/context/carroSelecionadoContext';
 
 interface SetupBackend {
     id: number;
@@ -51,18 +44,26 @@ export default function Home() {
     const { theme = "light" } = useAppTheme();
     const { favoritos } = useFavoritos();
     const { autoStop } = useConfiguracoes();
-    const [ carros, setCarros ] = useState<Carro[]>([]);
-    const [ loading, setLoading ] = useState(true);
+    const { carroSelecionado, carregando: carregandoCarro } = useCarroSelecionado();
 
-    // Parâmetros do carro selecionado vindo da garagem-netflix
-    const { carroId, carroNome, carroFotoUrl, carroFotoModeloId } = useLocalSearchParams<{
-        carroId?: string;
-        carroNome?: string;
-        carroFotoUrl?: string;
-        carroFotoModeloId?: string;
-    }>();
+    // Dados do carro selecionado vindos do context
+    const carroId = carroSelecionado?.id?.toString();
+    const carroNome = carroSelecionado?.nome;
+    const carroFotoUrl = carroSelecionado?.fotoUrl;
+    const carroFotoModeloId = carroSelecionado?.fotoModeloId;
 
-    
+    // Log para debug: verificar se o contexto restaurou o carro corretamente
+    useEffect(() => {
+        console.log('🏠 Home: estado do carro selecionado', {
+            carregandoCarro,
+            carroId,
+            carroNome,
+            carroFotoUrl,
+            carroFotoModeloId,
+            carroSelecionadoCompleto: carroSelecionado,
+        });
+    }, [carregandoCarro, carroSelecionado]);
+
     const carroSelecionadoFotoSource = carroFotoModeloId
         ? getModeloById(carroFotoModeloId as ModeloFotoCarroId)?.imagemLocal
         : undefined;
@@ -487,7 +488,6 @@ export default function Home() {
         setShowBlockPopup(false);
     };
 
-    // Buscar setups do backend
     const buscarSetups = useCallback(async () => {
         try {
             setLoadingSetups(true);
@@ -501,7 +501,6 @@ export default function Home() {
     }, []);
 
     useEffect(() => {
-        buscarCarros();
         buscarSetups();
     }, [user, buscarSetups]);
 
@@ -551,29 +550,17 @@ export default function Home() {
         }
     };
 
-    const buscarCarros = async () => {
-        try {
-            setLoading(true);
-            const response = await api.get('/carro');
-            // Filtrar apenas os carros do usuário logado
-            const carrosDoUsuario = response.data.filter(
-                (carro: any) => carro.id_usuario === user?.id
-            );
-            setCarros(carrosDoUsuario);
-        } catch (error) {
-            console.error('Erro ao buscar carros:', error);
-        } finally {
-            setLoading(false);
-        }
-    };
-
     return (
         <SafeAreaView key={theme} className="flex-1 bg-tork-bg-light dark:bg-tork-bg-dark">
             <Header titulo="Painel de controle" botaoEsquerda="menu" showInfoButton onMenuPress={() => setSidebarVisible(true)}/>
             <ScrollView className="flex-1 px-4" contentContainerStyle={{ paddingBottom: 100 }}>
-                {/* Exibição do carro selecionado (vindo da garagem-netflix) */}
+                {/* Exibição do carro selecionado (vindo do context) */}
                 <View className="mt-6">
-                    {carroId && carroNome ? (
+                    {carregandoCarro ? (
+                        <View className="items-center justify-center py-10">
+                            <ActivityIndicator size="large" color="#e70606" />
+                        </View>
+                    ) : carroId && carroNome ? (
                         <View className="bg-white dark:bg-tork-bg-dark p-4 mb-4">
                             <View className="flex-row w-full items-center">
                                 <View className="w-20 h-20 rounded-full overflow-hidden border border-red-600 bg-gray-200 dark:bg-gray-700 items-center justify-center mr-4">
@@ -625,68 +612,20 @@ export default function Home() {
                                 </Pressable>
                             </View>
                         </View>
-                    ) : loading ? (
-                        <View className="items-center justify-center py-10">
-                            <ActivityIndicator size="large" color="#e70606" />
-                        </View>
-                    ) : carros.length === 0 ? (
+                    ) : (
                         <View className="items-center justify-center py-10">
                             <Text className="text-gray-500 dark:text-gray-400">
-                                Carro nao encontrado
+                                Nenhum carro selecionado
                             </Text>
-                        </View>
-                    ) : (
-                        carros.map((carro) => (
-                            <View
-                                key={carro.id}
-                                className="bg-white dark:bg-tork-bg-dark p-4 mb-4"
+                            <Pressable
+                                className="mt-4 bg-tork-red px-6 py-3 rounded-full"
+                                onPress={() => router.push('/(SignIn)/garagem-netflix')}
                             >
-                                {/* Foto do carro em círculo */}
-                                <View className="flex-row w-full items-center">
-                                    <View className="w-20 h-20 rounded-full overflow-hidden border border-red-600 bg-gray-200 dark:bg-gray-700 items-center justify-center mr-4">
-                                        {carro.foto?.url ? (
-                                            <Image
-                                                source={{ uri: carro.foto.url }}
-                                                style={{ width: 80, height: 80 }}
-                                                resizeMode="cover"
-                                            />
-                                        ) : (
-                                            <Ionicons name="car" size={32} color="#666" />
-                                        )}
-                                    </View>
-
-                                    {/* Nome e descrição do carro */}
-                                    <View className="flex-1 mt-3">
-                                        <Text className="text-lg font-bold dark:text-white">
-                                            {dispositivoSelecionado 
-                                                ? dispositivoSelecionado === "pedalchip" 
-                                                    ? "Pedalchip" 
-                                                    : "Piggyback"
-                                                : carro.NM_carro
-                                            }
-                                        </Text>
-                                        <Text className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                                            {dispositivoSelecionado 
-                                                ? carro.NM_carro
-                                                : "Carro cadastrado"
-                                            }
-                                        </Text>
-                                    </View>
-                                    <Pressable
-                                        hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }}
-                                        style={{ zIndex: 99 }}
-                                        onPress={handleButtonBluetooth}
-                                    >
-                                        <Bluetooth
-                                            color={isConnected ? "#10b981" : "#FF0000"}
-                                        />
-                                        {isConnected && (
-                                            <View className="absolute -top-1 -right-1 w-3 h-3 bg-green-500 rounded-full border border-white dark:border-tork-bg-dark" />
-                                        )}
-                                    </Pressable>
-                                </View>
-                            </View>
-                        ))
+                                <Text className="text-white font-saira-semibold">
+                                    Selecionar carro
+                                </Text>
+                            </Pressable>
+                        </View>
                     )}
                 </View>
 
