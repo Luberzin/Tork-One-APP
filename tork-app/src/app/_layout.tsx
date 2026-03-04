@@ -9,7 +9,6 @@ import AuthContextProvider from "../context/authContext";
 import { FavoritosProvider } from "../context/favoritosContext";
 import { ConfiguracoesProvider } from "../context/configuracoesContext";
 import { WidgetProvider } from "../context/widgetContext";
-
 import { useAppTheme } from "../hooks/useTemaTom";
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { View } from 'react-native';
@@ -77,12 +76,12 @@ export default function RootLayout() {
         zIndex: 9999
       }} />
       
+      {/*Os provider que precisam ser compartilhados entre telas devem estar sempre acima do GestureHandlerRootView, para evitar que sejam desmontados e percam o estado ao navegar entre telas.*/}
       <StatusBar 
         style={statusBarStyle} 
         backgroundColor={statusBarBgColor}
         translucent={true}
       />
-
       <QueryClientProvider client={queryClient}>
         <AuthContextProvider>
           <FavoritosProvider>
