@@ -6,6 +6,7 @@ import { router, usePathname } from 'expo-router';
 import { Home, Car, User, Settings, Headset } from 'lucide-react-native';
 import { useColorScheme } from 'nativewind';
 import { useAuth } from '../context/authContext';
+import { useCarroSelecionado } from '../context/carroSelecionadoContext';
 import * as WebBrowser from 'expo-web-browser';
 import { useTranslation } from 'react-i18next';
 
@@ -23,6 +24,7 @@ export default function SideBar({ isVisible, onClose }: SideBarProps) {
     const statusBarHeight = Platform.OS === 'android' ? StatusBar.currentHeight ?? 0 : 0;
     const { colorScheme } = useColorScheme();
     const { signOut } = useAuth();
+    const { limparCarro } = useCarroSelecionado();
     const { t } = useTranslation();
     const pathname = usePathname(); // Hook para detectar a rota atual
     
@@ -138,7 +140,10 @@ export default function SideBar({ isVisible, onClose }: SideBarProps) {
                         <Text className="text-xs text-gray-500 text-center mb-4">Versão 1.0.0</Text>
                         
                         <TouchableOpacity
-                            onPress={signOut}
+                            onPress={async () => {
+                                await limparCarro();
+                                await signOut();
+                            }}
                             className="flex-row items-center justify-center py-4 bg-black dark:bg-zinc-800"
                         >
                             <Text className="font-saira-semibold text-base text-white">{t('Sair')}</Text>

@@ -12,14 +12,27 @@ export interface CarroSelecionado {
 
 interface CarroSelecionadoContextData {
     carroSelecionado: CarroSelecionado | null;
-    selecionarCarro: (carro: CarroSelecionado) => void;
-    limparCarro: () => void;
+    selecionarCarro: (carro: CarroSelecionado) => Promise<void>;
+    limparCarro: () => Promise<void>;
     carregando: boolean;
 }
 
 const CarroSelecionadoContext = createContext<CarroSelecionadoContextData>(
     {} as CarroSelecionadoContextData
 );
+
+/**
+ * Valida se o objeto restaurado do AsyncStorage possui os campos obrigatórios.
+ */
+function isCarroSelecionadoValido(obj: any): obj is CarroSelecionado {
+    return (
+        obj !== null &&
+        typeof obj === 'object' &&
+        typeof obj.id === 'number' &&
+        typeof obj.nome === 'string' &&
+        obj.nome.length > 0
+    );
+}
 
 export function CarroSelecionadoProvider({ children }: { children: React.ReactNode }) {
     const [carroSelecionado, setCarroSelecionado] = useState<CarroSelecionado | null>(null);
@@ -33,30 +46,44 @@ export function CarroSelecionadoProvider({ children }: { children: React.ReactNo
                 console.log('🚗 Context: restaurando do AsyncStorage', json);
                 if (json) {
                     const parsed = JSON.parse(json);
-                    console.log('🚗 Context: carro restaurado', parsed);
-                    setCarroSelecionado(parsed);
+                    if (isCarroSelecionadoValido(parsed)) {
+                        console.log('Context: carro restaurado com sucesso', parsed);
+                        setCarroSelecionado(parsed);
+                    } else {
+                        console.warn('Context: dados inválidos no AsyncStorage, limpando...', parsed);
+                        await AsyncStorage.removeItem(STORAGE_KEY);
+                    }
+                } else {
+                    console.log('Context: nenhum carro salvo no AsyncStorage');
                 }
             } catch (e) {
-                console.error('Erro ao restaurar carro selecionado:', e);
+                console.error('Context: Erro ao restaurar carro selecionado:', e);
             } finally {
                 setCarregando(false);
             }
         })();
     }, []);
 
-    const selecionarCarro = useCallback((carro: CarroSelecionado) => {
+    const selecionarCarro = useCallback(async (carro: CarroSelecionado) => {
         console.log('🚗 Context: selecionarCarro chamado', JSON.stringify(carro));
         setCarroSelecionado(carro);
-        AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(carro)).catch((e) =>
-            console.error('Erro ao salvar carro selecionado:', e)
-        );
+        try {
+            await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(carro));
+            console.log('Context: carro salvo no AsyncStorage com sucesso');
+        } catch (e) {
+            console.error('Context: Erro ao salvar carro selecionado:', e);
+        }
     }, []);
 
-    const limparCarro = useCallback(() => {
+    const limparCarro = useCallback(async () => {
+        console.log('🚗 Context: limparCarro chamado');
         setCarroSelecionado(null);
-        AsyncStorage.removeItem(STORAGE_KEY).catch((e) =>
-            console.error('Erro ao limpar carro selecionado:', e)
-        );
+        try {
+            await AsyncStorage.removeItem(STORAGE_KEY);
+            console.log('Context: carro removido do AsyncStorage');
+        } catch (e) {
+            console.error('Context: Erro ao limpar carro selecionado:', e);
+        }
     }, []);
 
     return (

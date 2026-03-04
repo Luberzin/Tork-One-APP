@@ -52,7 +52,18 @@ export default function Home() {
     const carroFotoUrl = carroSelecionado?.fotoUrl;
     const carroFotoModeloId = carroSelecionado?.fotoModeloId;
 
-    
+    // Log para debug: verificar se o contexto restaurou o carro corretamente
+    useEffect(() => {
+        console.log('🏠 Home: estado do carro selecionado', {
+            carregandoCarro,
+            carroId,
+            carroNome,
+            carroFotoUrl,
+            carroFotoModeloId,
+            carroSelecionadoCompleto: carroSelecionado,
+        });
+    }, [carregandoCarro, carroSelecionado]);
+
     const carroSelecionadoFotoSource = carroFotoModeloId
         ? getModeloById(carroFotoModeloId as ModeloFotoCarroId)?.imagemLocal
         : undefined;

@@ -21,7 +21,7 @@ export default function Garagem() {
     const { t } = useTranslation();
     const router = useRouter();
     const { signOut } = useAuth();
-    const { selecionarCarro } = useCarroSelecionado();
+    const { selecionarCarro, limparCarro } = useCarroSelecionado();
     const navegandoRef = useRef(false);
 
     //estado para controle do popup geral e popup logout
@@ -49,7 +49,7 @@ export default function Garagem() {
         }
     }, [isError, error, t]);
 
-    const handleCarroPress = (carro: any) => {
+    const handleCarroPress = async (carro: any) => {
         // Evitar toque duplo que empilha múltiplas telas
         if (navegandoRef.current) return;
         navegandoRef.current = true;
@@ -57,8 +57,15 @@ export default function Garagem() {
         const fotoUri = carro.fotoCustomizada?.url || null;
         const fotoModeloId = carro.fotoModelo?.modelo_id || null;
 
-        // Salvar no context (persiste entre navegações)
-        selecionarCarro({
+        console.log('🚗 Garagem: selecionando carro', {
+            id: carro.id,
+            nome: carro.NM_carro,
+            fotoUri,
+            fotoModeloId,
+        });
+
+        // Salvar no context e AsyncStorage (aguardar para garantir persistência)
+        await selecionarCarro({
             id: carro.id,
             nome: carro.NM_carro,
             ...(fotoUri && { fotoUrl: fotoUri }),
@@ -69,6 +76,7 @@ export default function Garagem() {
     }
 
     const handleLogout = async () => {
+        await limparCarro();
         await signOut();
         router.replace('/(SignOut)/login');
     };
