@@ -54,7 +54,7 @@ export default function Home() {
 
     // Log para debug: verificar se o contexto restaurou o carro corretamente
     useEffect(() => {
-        console.log('🏠 Home: estado do carro selecionado', {
+        console.log('Home: estado do carro selecionado', {
             carregandoCarro,
             carroId,
             carroNome,
@@ -142,7 +142,7 @@ export default function Home() {
         }
 
         // Se não encontrou dispositivo específico, usa o primeiro conectado
-        console.log(`⚠️ Dispositivo específico para ${tipo} não encontrado, usando primeiro disponível`);
+        console.log(`Dispositivo específico para ${tipo} não encontrado, usando primeiro disponível`);
         return connectedDevices[0]?.device.id || null;
     }, [connectedDevices]);
 
@@ -152,7 +152,7 @@ export default function Home() {
             setIsReading(true);
             setReadError(null);
             
-            console.log("🔍 DEBUG: Lendo dados do dispositivo...");
+            console.log("DEBUG: Lendo dados do dispositivo...");
             
             const result = await readFromDevice(deviceId);
             
@@ -161,11 +161,11 @@ export default function Home() {
                 timestamp: new Date(),
             });
             
-            console.log("✅ DEBUG: Leitura concluída", result);
+            console.log("DEBUG: Leitura concluída", result);
             
         } catch (error: any) {
             const errorMsg = error?.message || "Erro ao ler do dispositivo";
-            console.error("❌ DEBUG: Erro na leitura:", errorMsg);
+            console.error("DEBUG: Erro na leitura:", errorMsg);
             setReadError(errorMsg);
         } finally {
             setIsReading(false);
@@ -177,7 +177,7 @@ export default function Home() {
         const deviceId = encontrarDispositivoBLE(tipo);
         
         if (!deviceId) {
-            console.log(`⚠️ Nenhum dispositivo ${tipo} encontrado para leitura`);
+            console.log(`Nenhum dispositivo ${tipo} encontrado para leitura`);
             return null;
         }
 
@@ -192,7 +192,7 @@ export default function Home() {
             
             const result = await readFromDevice(deviceId);
             
-            console.log(`📊 ${tipo} - Resultado completo:`, {
+            console.log(`${tipo} - Resultado completo:`, {
                 bytes: result.bytes,
                 base64: result.base64,
                 text: result.text,
@@ -217,10 +217,10 @@ export default function Home() {
                     const isValidPedalchip = (b: number) => b >= 20 && b <= 29;
                     
                     if (!isValidPedalchip(byteRecebido)) {
-                        console.log(`⚠️ ${tipo}: Byte[0]=${byteRecebido} fora do range 20-29, verificando outros bytes...`);
+                        console.log(`${tipo}: Byte[0]=${byteRecebido} fora do range 20-29, verificando outros bytes...`);
                         for (let i = 0; i < result.bytes.length; i++) {
                             if (isValidPedalchip(result.bytes[i])) {
-                                console.log(`✅ ${tipo}: Encontrado byte válido na posição [${i}]: ${result.bytes[i]}`);
+                                console.log(`${tipo}: Encontrado byte válido na posição [${i}]: ${result.bytes[i]}`);
                                 byteRecebido = result.bytes[i];
                                 break;
                             }
@@ -230,13 +230,13 @@ export default function Home() {
                     if (byteRecebido >= 20 && byteRecebido <= 26) {
                         // É um mapa (20-26 -> MAP 0-6)
                         mapaConvertido = PtoG(byteRecebido);
-                        console.log(`✅ ${tipo}: Byte ${byteRecebido} -> MAP ${mapaConvertido}`);
+                        console.log(`${tipo}: Byte ${byteRecebido} -> MAP ${mapaConvertido}`);
                     } else if (byteRecebido >= 27 && byteRecebido <= 29) {
                         // É um modo especial (27=Valet, 28=Eco, 29=Block)
                         modoConvertido = BYTE_TO_MODO_STRING[byteRecebido];
-                        console.log(`✅ ${tipo}: Byte ${byteRecebido} -> Modo ${modoConvertido}`);
+                        console.log(`${tipo}: Byte ${byteRecebido} -> Modo ${modoConvertido}`);
                     } else {
-                        console.log(`⚠️ ${tipo}: Byte ${byteRecebido} não reconhecido`);
+                        console.log(`${tipo}: Byte ${byteRecebido} não reconhecido`);
                     }
                 } else {
                     // PIGGYBACK: pode retornar bytes 20-26 OU letras ASCII (z=OFF, a-f=MAP1-6)
@@ -246,30 +246,30 @@ export default function Home() {
                         // É uma letra ASCII
                         mapaConvertido = LETTER_BYTE_TO_MAP[byteRecebido];
                         const letra = String.fromCharCode(byteRecebido);
-                        console.log(`✅ ${tipo}: Byte ${byteRecebido} ('${letra}') -> MAP ${mapaConvertido}`);
+                        console.log(`${tipo}: Byte ${byteRecebido} ('${letra}') -> MAP ${mapaConvertido}`);
                     } else if (isValidPiggybackByte(byteRecebido)) {
                         // É um byte numérico 20-26
                         mapaConvertido = PtoG(byteRecebido);
-                        console.log(`✅ ${tipo}: Byte ${byteRecebido} -> MAP ${mapaConvertido}`);
+                        console.log(`${tipo}: Byte ${byteRecebido} -> MAP ${mapaConvertido}`);
                     } else {
                         // Procurar em outros bytes
-                        console.log(`⚠️ ${tipo}: Byte[0]=${byteRecebido} não reconhecido, verificando outros bytes...`);
+                        console.log(`${tipo}: Byte[0]=${byteRecebido} não reconhecido, verificando outros bytes...`);
                         for (let i = 1; i < result.bytes.length; i++) {
                             const b = result.bytes[i];
                             if (isValidLetterByte(b)) {
                                 mapaConvertido = LETTER_BYTE_TO_MAP[b];
                                 const letra = String.fromCharCode(b);
-                                console.log(`✅ ${tipo}: Encontrado byte válido na posição [${i}]: ${b} ('${letra}') -> MAP ${mapaConvertido}`);
+                                console.log(`${tipo}: Encontrado byte válido na posição [${i}]: ${b} ('${letra}') -> MAP ${mapaConvertido}`);
                                 break;
                             } else if (isValidPiggybackByte(b)) {
                                 mapaConvertido = PtoG(b);
-                                console.log(`✅ ${tipo}: Encontrado byte válido na posição [${i}]: ${b} -> MAP ${mapaConvertido}`);
+                                console.log(`${tipo}: Encontrado byte válido na posição [${i}]: ${b} -> MAP ${mapaConvertido}`);
                                 break;
                             }
                         }
                         
                         if (mapaConvertido === null) {
-                            console.log(`⚠️ ${tipo}: Nenhum byte válido encontrado`);
+                            console.log(`${tipo}: Nenhum byte válido encontrado`);
                         }
                     }
                 }
@@ -287,7 +287,7 @@ export default function Home() {
             
             return null;
         } catch (error: any) {
-            console.error(`❌ Erro ao ler mapa do ${tipo}:`, error?.message);
+            console.error(`Erro ao ler mapa do ${tipo}:`, error?.message);
             return null;
         } finally {
             if (tipo === 'pedalchip') {
@@ -310,7 +310,7 @@ export default function Home() {
     // Função para enviar comando BLE do mapa selecionado
     const enviarComandoMapa = useCallback(async (mapNumber: number | null, tipo: "pedalchip" | "piggyback" | null) => {
         if (!isConnected) {
-            console.log('⚠️ Dispositivo não conectado, comando não enviado');
+            console.log('Dispositivo não conectado, comando não enviado');
             return false;
         }
 
@@ -318,7 +318,7 @@ export default function Home() {
         const deviceId = encontrarDispositivoBLE(tipo);
         
         if (!deviceId) {
-            console.log('⚠️ Nenhum dispositivo encontrado para enviar comando');
+            console.log('Nenhum dispositivo encontrado para enviar comando');
             return false;
         }
 
@@ -327,22 +327,22 @@ export default function Home() {
                 // PEDALCHIP: usa bytes 20-26
                 // 20 = OFF, 21-26 = MAP1-6
                 if (mapNumber === null || mapNumber === 0) {
-                    console.log(`📤 Enviando comando OFF (byte 20) para ${tipo} (${deviceId})`);
+                    console.log(`Enviando comando OFF (byte 20) para ${tipo} (${deviceId})`);
                     await writeByteToDevice(20, deviceId);
                 } else {
                     const bytePedal = GtoP(mapNumber);
-                    console.log(`📤 Enviando MAP${mapNumber} (byte ${bytePedal}) para ${tipo} (${deviceId})`);
+                    console.log(`Enviando MAP${mapNumber} (byte ${bytePedal}) para ${tipo} (${deviceId})`);
                     await writeByteToDevice(bytePedal, deviceId);
                 }
             } else {
                 // PIGGYBACK: usa bytes 20-26
                 // 20 = OFF, 21-26 = MAP1-6
                 if (mapNumber === null || mapNumber === 0) {
-                    console.log(`📤 Enviando comando OFF (byte 20) para ${tipo} (${deviceId})`);
+                    console.log(`Enviando comando OFF (byte 20) para ${tipo} (${deviceId})`);
                     await writeByteToDevice(20, deviceId);
                 } else {
                     const bytePedal = GtoP(mapNumber);
-                    console.log(`📤 Enviando MAP${mapNumber} (byte ${bytePedal}) para ${tipo} (${deviceId})`);
+                    console.log(`Enviando MAP${mapNumber} (byte ${bytePedal}) para ${tipo} (${deviceId})`);
                     await writeByteToDevice(bytePedal, deviceId);
                 }
             }

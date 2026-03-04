@@ -72,7 +72,6 @@
         "Erro de Conexão": "Erro de Conexão",
         "Não foi possível conectar ao servidor. Verifique sua internet.": "Não foi possível conectar ao servidor. Verifique sua internet.",
         "Ocorreu um erro inesperado. Tente novamente.": "Ocorreu um erro inesperado. Tente novamente.",
-        
         "Tem certeza que deseja alterar sua senha?":"Tem certeza que deseja alterar sua senha?",
         "Digite seu novo email":"Digite seu novo email",
         "Nova senha":"Nova senha",
@@ -81,7 +80,7 @@
         "Digite sua senha antiga":"Digite sua senha antiga",
         "Sim, desejo":"Sim, desejo",
         "Não":"Não",
-        "Alterações salvas com sucesso!":"Alterações salvas com sucesso!"
-
+        "Alterações salvas com sucesso!":"Alterações salvas com sucesso!",
+        "Setup atualizado com sucesso!":"Setup atualizado com sucesso!"
     }
 }

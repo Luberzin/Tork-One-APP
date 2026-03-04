@@ -33,6 +33,7 @@ export default function EditarSetup() {
     const [loading, setLoading] = useState(true);
     const [isPopupVisible, setIsPopupVisible] = useState(false);
     const [isSuccessPopupVisible, setIsSuccessPopupVisible] = useState(false);
+    const [isUpdateSuccessPopupVisible, setIsUpdateSuccessPopupVisible] = useState(false);
     
     // NOVO: Estado para controlar se o item foi deletado intencionalmente
     const [isDeleted, setIsDeleted] = useState(false);
@@ -84,8 +85,7 @@ export default function EditarSetup() {
             });
             
             console.log('✅ Setup atualizado:', resultado);
-            Alert.alert(t('Sucesso'), t('Setup atualizado com sucesso!'));
-            router.back();
+            setIsUpdateSuccessPopupVisible(true);
         } catch (error: any) {
             console.log('❌ Erro ao atualizar setup:', error);
             console.log('📦 Response:', error?.response);
@@ -129,7 +129,12 @@ export default function EditarSetup() {
 
     const handleSuccessPopupClose = () => {
         setIsSuccessPopupVisible(false);
-        router.back(); // Só volta para a home agora
+        router.back();
+    };
+
+    const handleUpdateSuccessPopupClose = () => {
+        setIsUpdateSuccessPopupVisible(false);
+        router.back();
     };
 
     // Mostrar loading enquanto carrega os dados
@@ -214,6 +219,15 @@ export default function EditarSetup() {
                 textoPrincipal={t('Setup deletado com sucesso!')}
                 botaoTexto="OK"
                 onPress={handleSuccessPopupClose}
+                botaoVariante="red"
+            />
+
+            <PopUp
+                isVisible={isUpdateSuccessPopupVisible}
+                toggleModal={handleUpdateSuccessPopupClose}
+                textoPrincipal={t('Setup atualizado com sucesso!')}
+                botaoTexto="OK"
+                onPress={handleUpdateSuccessPopupClose}
                 botaoVariante="red"
             />
         </SafeAreaView>
