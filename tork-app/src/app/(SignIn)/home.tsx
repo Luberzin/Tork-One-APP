@@ -7,6 +7,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAuth } from "@/src/context/authContext";
 import { useFavoritos } from "@/src/context/favoritosContext";
 import { useConfiguracoes } from "@/src/context/configuracoesContext";
+import { useWidget } from "@/src/context/widgetContext";
 import { useBLEContext } from "@/src/context/BLEContext";
 import api from "@/services/axios";
 import { Bluetooth, Leaf, KeyRound, LockKeyholeOpen, Power  } from 'lucide-react-native';
@@ -44,6 +45,7 @@ export default function Home() {
     const { theme = "light" } = useAppTheme();
     const { favoritos } = useFavoritos();
     const { autoStop } = useConfiguracoes();
+    const { currentWidget, isLoading: isWidgetLoading } = useWidget();
     const { carroSelecionado, carregando: carregandoCarro } = useCarroSelecionado();
 
     // Dados do carro selecionado vindos do context
@@ -69,7 +71,7 @@ export default function Home() {
         : undefined;
     const [ setupSelecionado, setSetupSelecionado ] = useState<number | null>(null);
     const [ isSidebarVisible, setSidebarVisible ] = React.useState(false);
-    const [ dispositivoSelecionado, setDispositivoSelecionado ] = useState<"pedalchip" | "piggyback" | null>("pedalchip");
+    const [ dispositivoSelecionado, setDispositivoSelecionado ] = useState<"pedalchip" | "piggyback" | null>(null);
     const [ showBlockPopup, setShowBlockPopup ] = useState(false);
     const [ setupsBackend, setSetupsBackend ] = useState<SetupBackend[]>([]);
     const [ loadingSetups, setLoadingSetups ] = useState(false);
@@ -455,6 +457,18 @@ export default function Home() {
     useEffect(() => {
         carregarModosLocais();
     }, [carregarModosLocais]);
+
+    // Sincronizar dispositivo selecionado com o Widget salvo nas configurações
+    useEffect(() => {
+        // Só sincroniza quando o widget terminar de carregar
+        if (isWidgetLoading) return;
+        
+        if (currentWidget === 'Pedal Chip') {
+            setDispositivoSelecionado('pedalchip');
+        } else if (currentWidget === 'Piggyback') {
+            setDispositivoSelecionado('piggyback');
+        }
+    }, [currentWidget, isWidgetLoading]);
 
     // Configuração dos modos disponíveis
     const modos: ModoConfig[] = [

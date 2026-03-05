@@ -11,6 +11,7 @@ import { ConfiguracoesProvider } from "../context/configuracoesContext";
 import { BLEProvider, useBLEContext } from "../context/BLEContext";
 import { CarroSelecionadoProvider } from "../context/carroSelecionadoContext";
 import useBLE from "../hooks/useBLE";
+import { WidgetProvider } from "../context/widgetContext";
 import { useAppTheme } from "../hooks/useTemaTom";
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { View } from 'react-native';
@@ -78,28 +79,30 @@ export default function RootLayout() {
         zIndex: 9999
       }} />
       
+      {/*Os provider que precisam ser compartilhados entre telas devem estar sempre acima do GestureHandlerRootView, para evitar que sejam desmontados e percam o estado ao navegar entre telas.*/}
       <StatusBar 
         style={statusBarStyle} 
         backgroundColor={statusBarBgColor}
         translucent={true}
       />
-
       <QueryClientProvider client={queryClient}>
         <AuthContextProvider>
           <CarroSelecionadoProvider>
           <BLEProvider useBLEHook={useBLE}>
           <FavoritosProvider>
-              <ConfiguracoesProvider>
+            <ConfiguracoesProvider>
+              <WidgetProvider>
                 <GestureHandlerRootView style={{ flex: 1 }}>
                   <LanguageProvider>
                     <Stack screenOptions={{ headerShown: false }} />
                   </LanguageProvider>
                 </GestureHandlerRootView>
-              </ConfiguracoesProvider>
-            </FavoritosProvider>
-          </BLEProvider >
+              </WidgetProvider>
+            </ConfiguracoesProvider>
+          </FavoritosProvider>
+          </BLEProvider>
           </CarroSelecionadoProvider>
-      </AuthContextProvider>
+        </AuthContextProvider>
       </QueryClientProvider>
     </>
   );

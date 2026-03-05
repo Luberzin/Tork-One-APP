@@ -3,7 +3,7 @@ import { Toggle } from "@/src/components/Configuracoes/Toggle";
 import Header from "@/src/components/Header";
 import { useIdioma } from "@/src/hooks/useIdioma";
 import { useAppTheme } from "@/src/hooks/useTemaTom";
-import { useWidget } from "@/src/hooks/useWidget";
+import { useWidget } from "@/src/context/widgetContext";
 import { useConfiguracoes } from "@/src/context/configuracoesContext";
 import { useRouter } from "expo-router";
 import { AppWindow, ArrowUpDown, FileText, Globe, Languages, SunMoon } from "lucide-react-native"; //ArrowUpDown, SunMoon, Globe, AppWindow,FileText
