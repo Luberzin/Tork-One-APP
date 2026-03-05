@@ -46,7 +46,7 @@ export default function Home() {
     const { favoritos } = useFavoritos();
     const { autoStop } = useConfiguracoes();
     const { currentWidget, isLoading: isWidgetLoading } = useWidget();
-    const { carroSelecionado, carregando: carregandoCarro } = useCarroSelecionado();
+    const { carroSelecionado, carregando: carregandoCarro, limparCarro } = useCarroSelecionado();
 
     // Dados do carro selecionado vindos do context
     const carroId = carroSelecionado?.id?.toString();
@@ -453,6 +453,11 @@ export default function Home() {
         
     }
 
+    //Ir para a tela de garagem netflix
+    const handleNetflix = async () => {
+        router.push({ pathname: "./garagem-netflix" });
+    }
+
     // Carregar modos ao montar o componente
     useEffect(() => {
         carregarModosLocais();
@@ -577,24 +582,29 @@ export default function Home() {
                     ) : carroId && carroNome ? (
                         <View className="bg-white dark:bg-tork-bg-dark p-4 mb-4">
                             <View className="flex-row w-full items-center">
-                                <View className="w-20 h-20 rounded-full overflow-hidden border border-red-600 bg-gray-200 dark:bg-gray-700 items-center justify-center mr-4">
-                                    {carroSelecionadoFotoSource ? (
-                                        <Image
-                                            source={carroSelecionadoFotoSource}
-                                            style={{ width: 80, height: 80 }}
-                                            resizeMode="contain"
-                                        />
-                                    ) : carroFotoUrl ? (
-                                        <Image
-                                            source={{ uri: carroFotoUrl }}
-                                            style={{ width: 80, height: 80 }}
-                                            resizeMode="cover"
-                                        />
-                                    ) : (
-                                        <Ionicons name="car" size={32} color="#666" />
-                                    )}
-                                </View>
-
+                                <Pressable
+                                    onPress={handleNetflix}
+                                    className="mr-4"
+                                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                                >    
+                                    <View className="w-20 h-20 rounded-full overflow-hidden border border-red-600 bg-gray-200 dark:bg-gray-700 items-center justify-center mr-4">
+                                        {carroSelecionadoFotoSource ? (
+                                            <Image
+                                                source={carroSelecionadoFotoSource}
+                                                style={{ width: 80, height: 80 }}
+                                                resizeMode="contain"
+                                            />
+                                        ) : carroFotoUrl ? (
+                                            <Image
+                                                source={{ uri: carroFotoUrl }}
+                                                style={{ width: 80, height: 80 }}
+                                                resizeMode="cover"
+                                            />
+                                        ) : (
+                                            <Ionicons name="car" size={32} color="#666" />
+                                        )}
+                                    </View>
+                                </Pressable>
                                 {/* Nome e descrição do carro */}
                                 <View className="flex-1 mt-3">
                                     <Text className="text-lg font-bold dark:text-white">
