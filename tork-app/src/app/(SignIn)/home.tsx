@@ -9,7 +9,6 @@ import { useFavoritos } from "@/src/context/favoritosContext";
 import { useConfiguracoes } from "@/src/context/configuracoesContext";
 import { useWidget } from "@/src/context/widgetContext";
 import { useBLEContext } from "@/src/context/BLEContext";
-import api from "@/services/axios";
 import { Bluetooth, Leaf, KeyRound, LockKeyholeOpen, Power  } from 'lucide-react-native';
 import BottomBar from '@/src/components/BottomBarHome';
 import SideBar from '@/src/components/SideBar';
@@ -23,14 +22,6 @@ import { useRouter } from 'expo-router';
 import { GtoP, PtoG, MODO_STRING_TO_BYTE, BYTE_TO_MODO_STRING, LETTER_BYTE_TO_MAP, isValidLetterByte } from '@/utils/MapConverter';
 import { getModeloById, ModeloFotoCarroId } from '@/src/constants/modelosFotoCarro';
 import { useCarroSelecionado } from '@/src/context/carroSelecionadoContext';
-
-interface SetupBackend {
-    id: number;
-    NM_setup: string;
-    map_piggyback: number;
-    map_pedalchip: number;
-    id_usuario: number;
-}
 
 // Chaves do AsyncStorage para persistência local dos modos
 const STORAGE_KEYS = {
@@ -73,8 +64,6 @@ export default function Home() {
     const [ isSidebarVisible, setSidebarVisible ] = React.useState(false);
     const [ dispositivoSelecionado, setDispositivoSelecionado ] = useState<"pedalchip" | "piggyback" | null>(null);
     const [ showBlockPopup, setShowBlockPopup ] = useState(false);
-    const [ setupsBackend, setSetupsBackend ] = useState<SetupBackend[]>([]);
-    const [ loadingSetups, setLoadingSetups ] = useState(false);
     const router = useRouter()
 
     // Estados para botão selecionado de cada dispositivo
@@ -507,53 +496,19 @@ export default function Home() {
         setShowBlockPopup(false);
     };
 
-    const buscarSetups = useCallback(async () => {
-        try {
-            setLoadingSetups(true);
-            const response = await api.get('/setup/usuario/meus-setups');
-            setSetupsBackend(response.data);
-        } catch (error) {
-            console.error('Erro ao buscar setups:', error);
-        } finally {
-            setLoadingSetups(false);
-        }
-    }, []);
-
-    useEffect(() => {
-        buscarSetups();
-    }, [user, buscarSetups]);
-
-    // Aplicar mapa do setup selecionado
+    // Aplicar mapa do setup selecionado a partir dos favoritos
     const aplicarSetup = async (setupId: number) => {
-        // Primeiro, verificar nos setups do backend
-        const setupBackend = setupsBackend.find(s => s.id === setupId);
-        
-        if (setupBackend) {
-            // Converter valor do mapa para string "MAP1", "MAP2", etc.
-            const mapPedalchip = setupBackend.map_pedalchip > 0 
-                ? `MAP${setupBackend.map_pedalchip}` 
+        const favorito = favoritos.find(f => f.id === setupId);
+        if (favorito) {
+            const mapPedalchip = favorito.pedalChip > 0 
+                ? `MAP${favorito.pedalChip}` 
                 : null;
-            const mapPiggyback = setupBackend.map_piggyback > 0 
-                ? `MAP${setupBackend.map_piggyback}` 
+            const mapPiggyback = favorito.piggyBack > 0 
+                ? `MAP${favorito.piggyBack}` 
                 : null;
             
-            // Aplicar os mapas correspondentes e salvar no AsyncStorage
             await salvarPedalchipMap(mapPedalchip);
             await salvarPiggybackMap(mapPiggyback);
-        } else {
-            // Fallback: verificar nos favoritos locais
-            const favorito = favoritos.find(f => f.id === setupId);
-            if (favorito) {
-                const mapPedalchip = favorito.pedalChip > 0 
-                    ? `MAP${favorito.pedalChip}` 
-                    : null;
-                const mapPiggyback = favorito.piggyBack > 0 
-                    ? `MAP${favorito.piggyBack}` 
-                    : null;
-                
-                await salvarPedalchipMap(mapPedalchip);
-                await salvarPiggybackMap(mapPiggyback);
-            }
         }
     };
 
@@ -663,11 +618,7 @@ export default function Home() {
                         contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}
                     >
                         <View className="flex-row bg-tork-gray-pannel dark:bg-tork-dark-gray rounded-full px-1.5 py-1.5">
-                            {loadingSetups ? (
-                                <View className="px-4 py-2">
-                                    <ActivityIndicator size="small" color="#e70606" />
-                                </View>
-                            ) : favoritos.length === 0 ? (
+                            {favoritos.length === 0 ? (
                                 <View className="px-4 py-2">
                                     <Text className="text-gray-400 text-sm">
                                         Nenhum setup favoritado
