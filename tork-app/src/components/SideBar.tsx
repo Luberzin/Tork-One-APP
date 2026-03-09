@@ -1,17 +1,16 @@
-import React, { useMemo } from 'react';
-import { View, Text, TouchableOpacity, Dimensions } from 'react-native';
+import React, { useMemo, useState } from 'react';
+import { View, Text, TouchableOpacity, useWindowDimensions, StatusBar, Platform } from 'react-native';
 import { Image } from 'expo-image';
 import Modal from 'react-native-modal';
 import { router, usePathname } from 'expo-router';
 import { Home, Car, User, Settings, Headset } from 'lucide-react-native';
 import { useColorScheme } from 'nativewind';
 import { useAuth } from '../context/authContext';
+import { useCarroSelecionado } from '../context/carroSelecionadoContext';
 import * as WebBrowser from 'expo-web-browser';
 import { useTranslation } from 'react-i18next';
-import { SafeAreaView } from 'react-native-safe-area-context';
 
-// Pegamos as dimensões fora do componente para não recalcular
-const { width: screenWidth, height: screenHeight } = Dimensions.get('window');
+
 
 interface SideBarProps {
     isVisible: boolean;
@@ -21,8 +20,11 @@ interface SideBarProps {
 // ... seus imports
 
 export default function SideBar({ isVisible, onClose }: SideBarProps) {
+    const { width: screenWidth, height: screenHeight } = useWindowDimensions();
+    const statusBarHeight = Platform.OS === 'android' ? StatusBar.currentHeight ?? 0 : 0;
     const { colorScheme } = useColorScheme();
     const { signOut } = useAuth();
+    const { limparCarro } = useCarroSelecionado();
     const { t } = useTranslation();
     const pathname = usePathname(); // Hook para detectar a rota atual
     
@@ -48,7 +50,7 @@ export default function SideBar({ isVisible, onClose }: SideBarProps) {
     const handleModalHide = () => {
         // Só navega quando o modal sumiu TOTALMENTE da hierarquia de visualização
         if (pendingRoute) {
-            router.push(pendingRoute as any);
+            router.navigate(pendingRoute as any);
             setPendingRoute(null);
         }
     };
@@ -58,32 +60,31 @@ export default function SideBar({ isVisible, onClose }: SideBarProps) {
             isVisible={isVisible}
             onBackdropPress={onClose}
             onBackButtonPress={onClose}
-            onModalHide={handleModalHide} // <--- CHAVE PARA O FIM DAS PISCADAS
-            
+            onModalHide={handleModalHide}
+
             animationIn="slideInLeft"
             animationOut="slideOutLeft"
-            animationInTiming={300}
-            animationOutTiming={300}
-            useNativeDriver={true}
-            useNativeDriverForBackdrop={true}
-            
-            // Aumentar levemente para evitar o snap do fundo
-            backdropTransitionInTiming={300}
-            backdropTransitionOutTiming={300}
-            
-            deviceHeight={screenHeight}
+            animationInTiming={280}
+            animationOutTiming={280}
+
+            useNativeDriver
+            useNativeDriverForBackdrop
+
+            deviceHeight={screenHeight + statusBarHeight}
             deviceWidth={screenWidth}
-            
-            // Se o conteúdo "sumir" antes da hora, mude para true
+
             hideModalContentWhileAnimating={false}
+            backdropTransitionInTiming={280}
+            backdropTransitionOutTiming={280}
+
+            coverScreen={true}
 
             style={{ margin: 0, justifyContent: 'flex-start' }}
-            statusBarTranslucent
-        >
+            >
             <View 
                 style={{ 
                     width: sidebarWidth,
-                    height: '100%',
+                    height: screenHeight + statusBarHeight,
                     backgroundColor: colorScheme === 'dark' ? '#1e1e1e' : '#F5F5F5' 
                 }}
             >
@@ -105,6 +106,7 @@ export default function SideBar({ isVisible, onClose }: SideBarProps) {
                         {menuItems.map((item, index) => {
                             const isActive = pathname === item.route;
                             const Icon = item.icon;
+                            const currentTextColor = isActive ? 'text-red-600' : 'text-black dark:text-white';
                             return (
                                 <TouchableOpacity
                                     key={index}
@@ -138,7 +140,10 @@ export default function SideBar({ isVisible, onClose }: SideBarProps) {
                         <Text className="text-xs text-gray-500 text-center mb-4">Versão 1.0.0</Text>
                         
                         <TouchableOpacity
-                            onPress={signOut}
+                            onPress={async () => {
+                                await limparCarro();
+                                await signOut();
+                            }}
                             className="flex-row items-center justify-center py-4 bg-black dark:bg-zinc-800"
                         >
                             <Text className="font-saira-semibold text-base text-white">{t('Sair')}</Text>

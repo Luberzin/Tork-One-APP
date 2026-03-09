@@ -8,6 +8,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import AuthContextProvider from "../context/authContext";
 import { FavoritosProvider } from "../context/favoritosContext";
 import { ConfiguracoesProvider } from "../context/configuracoesContext";
+import { BLEProvider, useBLEContext } from "../context/BLEContext";
+import { CarroSelecionadoProvider } from "../context/carroSelecionadoContext";
+import useBLE from "../hooks/useBLE";
 import { WidgetProvider } from "../context/widgetContext";
 import { useAppTheme } from "../hooks/useTemaTom";
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -84,18 +87,22 @@ export default function RootLayout() {
       />
       <QueryClientProvider client={queryClient}>
         <AuthContextProvider>
+          <CarroSelecionadoProvider>
+          <BLEProvider useBLEHook={useBLE}>
           <FavoritosProvider>
-              <ConfiguracoesProvider>
-                <WidgetProvider>
-                  <GestureHandlerRootView style={{ flex: 1 }}>
-                    <LanguageProvider>
-                      <Stack screenOptions={{ headerShown: false }} />
-                    </LanguageProvider>
-                  </GestureHandlerRootView>
-                </WidgetProvider>
-              </ConfiguracoesProvider>
-            </FavoritosProvider>
-      </AuthContextProvider>
+            <ConfiguracoesProvider>
+              <WidgetProvider>
+                <GestureHandlerRootView style={{ flex: 1 }}>
+                  <LanguageProvider>
+                    <Stack screenOptions={{ headerShown: false }} />
+                  </LanguageProvider>
+                </GestureHandlerRootView>
+              </WidgetProvider>
+            </ConfiguracoesProvider>
+          </FavoritosProvider>
+          </BLEProvider>
+          </CarroSelecionadoProvider>
+        </AuthContextProvider>
       </QueryClientProvider>
     </>
   );

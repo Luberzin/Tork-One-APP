@@ -12,7 +12,8 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { getModeloById } from "@/src/constants/modelosFotoCarro";
 import { LogOut } from "lucide-react-native";
 import PopUp from "@/src/components/Popups/popup";
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
+import { useCarroSelecionado } from "@/src/context/carroSelecionadoContext";
 
 export default function Garagem() {
     const { theme } = useAppTheme();
@@ -20,6 +21,8 @@ export default function Garagem() {
     const { t } = useTranslation();
     const router = useRouter();
     const { signOut } = useAuth();
+    const { selecionarCarro, limparCarro } = useCarroSelecionado();
+    const navegandoRef = useRef(false);
 
     //estado para controle do popup geral e popup logout
     const [popupVisible, setPopupVisible] = useState(false);
@@ -46,11 +49,34 @@ export default function Garagem() {
         }
     }, [isError, error, t]);
 
-    const handleCarroPress = (carro: any) => {
-        router.push(`/(SignIn)/home`);
+    const handleCarroPress = async (carro: any) => {
+        // Evitar toque duplo que empilha múltiplas telas
+        if (navegandoRef.current) return;
+        navegandoRef.current = true;
+
+        const fotoUri = carro.fotoCustomizada?.url || null;
+        const fotoModeloId = carro.fotoModelo?.modelo_id || null;
+
+        console.log('🚗 Garagem: selecionando carro', {
+            id: carro.id,
+            nome: carro.NM_carro,
+            fotoUri,
+            fotoModeloId,
+        });
+
+        // Salvar no context e AsyncStorage (aguardar para garantir persistência)
+        await selecionarCarro({
+            id: carro.id,
+            nome: carro.NM_carro,
+            ...(fotoUri && { fotoUrl: fotoUri }),
+            ...(fotoModeloId && { fotoModeloId }),
+        });
+
+        router.replace('/(SignIn)/home');
     }
 
     const handleLogout = async () => {
+        await limparCarro();
         await signOut();
         router.replace('/(SignOut)/login');
     };

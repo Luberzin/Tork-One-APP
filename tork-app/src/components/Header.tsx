@@ -69,17 +69,21 @@ export default function Header({
         }
 
         return (
+            // Margem mt-2 removida daqui
             <TouchableOpacity onPress={handlebotaoEsquerdaPress}>
                 {icon}
             </TouchableOpacity>
         );
     };
+
     return (
-        <View className="w-full bg-white dark:bg-tork-bg-dark flex-row items-start justify-between px-5 p-4 " key={theme}>
+        // Alterado de items-start para items-center e ajustado o padding para py-4
+        <View className="w-full bg-white dark:bg-tork-bg-dark flex-row items-center justify-between px-5 py-4" key={theme}>
             {renderbotaoEsquerda()}
             
             {titulo ? (
-                <Text className="font-saira-stencil text-3xl text-tork-red dark:text-white">
+                // Adicionado text-center para garantir centralização interna caso a fonte precise
+                <Text className="font-saira-stencil text-3xl text-tork-red dark:text-white text-center">
                     {titulo}
                 </Text>
             ) : (
@@ -88,7 +92,8 @@ export default function Header({
             
             {/* Botão de informação no canto direito */}
             {showInfoButton ? (
-                <TouchableOpacity onPress={onInfoPress} className="mt-[1.1px]">
+                // Margem mt-[1.1px] removida daqui
+                <TouchableOpacity onPress={onInfoPress}>
                     <Info size={26} color={iconColor} />
                 </TouchableOpacity>
             ) : (

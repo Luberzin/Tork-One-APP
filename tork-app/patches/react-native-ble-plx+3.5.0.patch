@@ -1,0 +1,70 @@
+diff --git a/node_modules/react-native-ble-plx/android/src/main/java/com/bleplx/utils/SafePromise.java b/node_modules/react-native-ble-plx/android/src/main/java/com/bleplx/utils/SafePromise.java
+index 0203473..e71fbcc 100644
+--- a/node_modules/react-native-ble-plx/android/src/main/java/com/bleplx/utils/SafePromise.java
++++ b/node_modules/react-native-ble-plx/android/src/main/java/com/bleplx/utils/SafePromise.java
+@@ -10,6 +10,9 @@ public class SafePromise {
+   private Promise promise;
+   private AtomicBoolean isFinished = new AtomicBoolean();
+   
++  private static final String DEFAULT_ERROR_CODE = "BLE_ERROR";
++  private static final String DEFAULT_ERROR_MESSAGE = "Unknown BLE error";
++
+   public SafePromise(Promise promise) {
+     this.promise = promise;
+   }
+@@ -22,32 +25,50 @@ public class SafePromise {
+ 
+   public void reject(String code, String message) {
+     if (isFinished.compareAndSet(false, true)) {
+-      promise.reject(code, message);
++      // Protect against null code or message
++      String safeCode = (code != null && !code.isEmpty()) ? code : DEFAULT_ERROR_CODE;
++      String safeMessage = (message != null) ? message : DEFAULT_ERROR_MESSAGE;
++      promise.reject(safeCode, safeMessage);
+     }
+   }
+ 
+   public void reject(String code, Throwable e) {
+     if (isFinished.compareAndSet(false, true)) {
+-      promise.reject(code, e);
++      // Protect against null code
++      String safeCode = (code != null && !code.isEmpty()) ? code : DEFAULT_ERROR_CODE;
++      if (e != null) {
++        promise.reject(safeCode, e);
++      } else {
++        promise.reject(safeCode, DEFAULT_ERROR_MESSAGE);
++      }
+     }
+   }
+ 
+   public void reject(String code, String message, Throwable e) {
+     if (isFinished.compareAndSet(false, true)) {
+-      promise.reject(code, message, e);
++      // Protect against null code or message
++      String safeCode = (code != null && !code.isEmpty()) ? code : DEFAULT_ERROR_CODE;
++      String safeMessage = (message != null) ? message : DEFAULT_ERROR_MESSAGE;
++      promise.reject(safeCode, safeMessage, e);
+     }
+   }
+ 
+   @Deprecated
+   public void reject(String message) {
+     if (isFinished.compareAndSet(false, true)) {
+-      promise.reject(message);
++      // Protect against null message - use default code
++      String safeMessage = (message != null && !message.isEmpty()) ? message : DEFAULT_ERROR_MESSAGE;
++      promise.reject(DEFAULT_ERROR_CODE, safeMessage);
+     }
+   }
+ 
+   public void reject(Throwable reason) {
+     if (isFinished.compareAndSet(false, true)) {
+-      promise.reject(reason);
++      if (reason != null) {
++        promise.reject(DEFAULT_ERROR_CODE, reason.getMessage() != null ? reason.getMessage() : DEFAULT_ERROR_MESSAGE, reason);
++      } else {
++        promise.reject(DEFAULT_ERROR_CODE, DEFAULT_ERROR_MESSAGE);
++      }
+     }
+   }
+ }

@@ -2,34 +2,48 @@
   "expo": {
     "name": "Tork One App",
     "slug": "tork-app",
-    "version": "1.0.0",
+    "version": "1.2.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/images/logo-tela-escura.png",
     "scheme": "torkone",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
       "infoPlist": {
-        "NSCameraUsageDescription": "Este aplicativo precisa de acesso à câmera para tirar fotos do seu veículo.",
-        "NSPhotoLibraryUsageDescription": "Este aplicativo precisa de acesso à galeria para selecionar fotos do seu veículo."
-      }
+        "NSBluetoothAlwaysUsageDescription": "This app uses Bluetooth to connect and communicate with BLE devices.",
+        "NSBluetoothPeripheralUsageDescription": "This app uses Bluetooth to connect and communicate with BLE devices.",
+        "ITSAppUsesNonExemptEncryption": false
+      },
+      "bundleIdentifier": "com.torkoneapp"
     },
     "android": {
       "package": "com.torkone.app",
       "versionCode": 2,
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/android-icon-foreground.png",
-        "backgroundImage": "./assets/images/android-icon-background.png",
-        "monochromeImage": "./assets/images/android-icon-monochrome.png"
+        "foregroundImage": "./assets/images/logo-tela-escura.png"
       },
+      "permissions": [
+        "BLUETOOTH",
+        "BLUETOOTH_ADMIN",
+        "BLUETOOTH_SCAN",
+        "BLUETOOTH_CONNECT",
+        "ACCESS_FINE_LOCATION",
+        "ACCESS_COARSE_LOCATION",
+        "android.permission.BLUETOOTH",
+        "android.permission.BLUETOOTH_ADMIN",
+        "android.permission.BLUETOOTH_CONNECT",
+        "CAMERA",
+        "READ_EXTERNAL_STORAGE",
+        "WRITE_EXTERNAL_STORAGE"
+      ],
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false
     },
     "web": {
       "output": "static",
-      "favicon": "./assets/images/favicon.png",
+      "favicon": "./assets/images/logo-tela-clara.png",
       "bundler": "metro"
     },
     "plugins": [
@@ -52,11 +66,28 @@
           "photosPermission": "O aplicativo precisa acessar suas fotos para permitir que você adicione imagens dos seus veículos.",
           "cameraPermission": "O aplicativo precisa acessar sua câmera para permitir que você tire fotos dos seus veículos."
         }
+      ],
+      [
+        "react-native-ble-plx",
+        {
+          "isBackgroundEnabled": true,
+          "modes": [
+            "peripheral",
+            "central"
+          ],
+          "bluetoothAlwaysPermission": "Permitir $(PRODUCT_NAME) conecte com dispositivos bluetooths"
+        }
       ]
     ],
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "router": {},
+      "eas": {
+        "projectId": "c996f37e-f923-409f-82c1-665be93409d5"
+      }
     }
   }
 }

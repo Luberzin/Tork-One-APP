@@ -41,7 +41,6 @@ export function FavoritosProvider({ children }: { children: ReactNode }) {
                     setFavoritos(parsed);
                 } else {
                     // Limpar storage antigo com formato incorreto
-                    console.log('Limpando favoritos antigos com formato incorreto');
                     await AsyncStorage.removeItem(STORAGE_KEY);
                     setFavoritos([]);
                 }

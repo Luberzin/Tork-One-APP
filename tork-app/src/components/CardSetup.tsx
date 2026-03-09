@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { View, Text, TouchableOpacity, Pressable, useColorScheme } from 'react-native';
+import { View, Text, TouchableOpacity, useColorScheme } from 'react-native';
 import { Star } from 'lucide-react-native';
 import { useFavoritos } from '../context/favoritosContext';
 import { router } from 'expo-router';
@@ -46,21 +46,23 @@ export default function CardSetup({ id, titulo, pedalChip, piggyBack, onShowPopu
     };
     
     return(
-        <Pressable onPress={handleCardPress} className='w-full bg-white dark:bg-tork-dark-gray rounded-2xl p-4 px-6 shadow-md'>
+        <TouchableOpacity activeOpacity={0.7} onPress={handleCardPress} className='w-full bg-white dark:bg-tork-dark-gray rounded-2xl p-4 px-6 shadow-md'>
             {/* Header com título e estrela */}
             <View className='flex-row justify-between items-center mb-3'>
                 <Text className='text-black dark:text-white text-xl text-base font-saira'>{titulo}</Text>
-                <Pressable 
+                <TouchableOpacity 
                     onPress={handleStarPress}
+                    activeOpacity={0.5}
+                    className='p-2'
                     hitSlop={{top:20, bottom: 20, left: 20, right: 20}}
-                    style={{zIndex: 99}}
+                    style={{zIndex: 99, elevation: 5}}
                     >
                     <Star 
                         size={24} 
                         color={starColor} 
                         fill={starFill} 
                     />
-                </Pressable>
+                </TouchableOpacity>
             </View>
             
             {/* Subtítulos lado a lado */}
@@ -75,6 +77,6 @@ export default function CardSetup({ id, titulo, pedalChip, piggyBack, onShowPopu
 
             {/* Linha divisória */}
             <View className='w-full h-[1px] bg-gray-300 dark:bg-black' />
-        </Pressable>
+        </TouchableOpacity>
     )
 }

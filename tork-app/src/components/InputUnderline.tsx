@@ -83,6 +83,7 @@ const InputUnderline = forwardRef<TextInput, InputUnderlineProps>(({ error, touc
           onPress={isEditing ? handleDonePress : handleContainerPress} 
           className=""
           hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+          style={{ zIndex: 99, elevation: 5 }}
         >
           {isEditing ? (
             <Check size={22} color={iconColor} strokeWidth={2.5} />
