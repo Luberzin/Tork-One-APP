@@ -1,4 +1,4 @@
-import { TouchableOpacity, View, Text } from "react-native";
+import { TouchableOpacity, View, Text, Platform } from "react-native";
 import Entypo from '@expo/vector-icons/Entypo';
 import { Ionicons } from '@expo/vector-icons';
 import { router } from "expo-router";
@@ -82,8 +82,14 @@ export default function Header({
             {renderbotaoEsquerda()}
             
             {titulo ? (
-                // Adicionado text-center para garantir centralização interna caso a fonte precise
-                <Text className="font-saira-stencil text-3xl text-tork-red dark:text-white text-center">
+                <Text 
+                    className="font-saira-stencil text-3xl text-tork-red dark:text-white text-center"
+                    style={{
+                        lineHeight: Platform.OS === 'ios' ? 36 : undefined,
+                        includeFontPadding: false,
+                        textAlignVertical: 'center'
+                    }}
+                >
                     {titulo}
                 </Text>
             ) : (
