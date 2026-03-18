@@ -22,7 +22,6 @@ interface Carro {
     id: number;
     NM_carro: string;
     id_usuario: number;
-    id_foto_customizada?: number | null;
     id_foto_modelo?: number | null;
     fotoCustomizada?: FotoCustomizada | null;
     fotoModelo?: FotoModelo | null;
