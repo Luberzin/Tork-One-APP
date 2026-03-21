@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, TouchableOpacity, Alert, StatusBar, Pressable, Image, Keyboard, Platform, KeyboardAvoidingView } from 'react-native';
+import { View, Text, TouchableOpacity, Alert, StatusBar, Pressable, Image, Keyboard, ScrollView} from 'react-native';
 import {  useLocalSearchParams, useRouter } from 'expo-router';
 import { Formik } from 'formik';
 import * as Yup from 'yup';
@@ -13,7 +13,7 @@ import { useIdioma } from '@/src/hooks/useIdioma';
 import PopUp from '@/src/components/Popups/popup';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import TorkLogo from '@/src/components/TorkLogo';
-import { ScrollView } from 'react-native-gesture-handler';
+
 
 // Esquema de validação
 const ValidationSchema = Yup.object().shape({

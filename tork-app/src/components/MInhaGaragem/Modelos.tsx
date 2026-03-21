@@ -1,7 +1,8 @@
-import { View, Text, TouchableOpacity, Modal, Pressable, Image } from "react-native";
+import { View, Text, TouchableOpacity, Modal, Pressable, Image, Platform } from "react-native";
 import { useAppTheme } from "@/src/hooks/useTemaTom";
 import { useTranslation } from "react-i18next";
 import { MODELOS_FOTO_CARRO, ModeloFotoCarroId } from "@/src/constants/modelosFotoCarro";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 interface ModelosProps {
     visible: boolean;
@@ -12,6 +13,9 @@ interface ModelosProps {
 export default function Modelos({ visible, onClose, onSelectModelo }: ModelosProps) {
     const { theme } = useAppTheme();
     const { t } = useTranslation();
+    const insets = useSafeAreaInsets();
+     const androidBottomInset = Platform.OS === 'android' ? Math.max(insets.bottom, 16) : 0;
+    
 
     const handleSelectModelo = (modeloId: ModeloFotoCarroId) => {
         onSelectModelo(modeloId);
@@ -31,7 +35,10 @@ export default function Modelos({ visible, onClose, onSelectModelo }: ModelosPro
             >
                 <View className='flex-1 justify-end'>
                     <Pressable onPress={(e: any) => e.stopPropagation()}>
-                        <View className='bg-white dark:bg-tork-dark-gray rounded-t-3xl pb-8'>
+                        <View 
+                            className='bg-white dark:bg-tork-dark-gray rounded-t-3xl pb-8'
+                            style={{ paddingBottom: 32 + androidBottomInset }}
+                        >
                             {/* Handle */}
                             <TouchableOpacity className='w-full items-center py-4' onPress={onClose}>
                                 <View className='w-[100px] h-1 bg-gray-300 dark:bg-gray-600 rounded-full' />

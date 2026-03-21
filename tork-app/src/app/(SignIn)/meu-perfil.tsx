@@ -13,8 +13,6 @@ import React from "react";
 import BotaoPadrao from "@/src/components/BotaoPadrao";
 import PasswordField from "@/src/components/PasswordField";
 import PopUp from "@/src/components/Popups/popup";
-import { router } from "expo-router";
-import { Sidebar } from "lucide-react-native";
 import SideBar from "@/src/components/SideBar";
 
 // Esquema de validação
@@ -162,7 +160,7 @@ export default function meuPerfil() {
               enableReinitialize={true}
               >
               {({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => (
-                <View className =' flex-1 mb-4 '>
+                <View className =' flex-1 mb-4 mt-2 '>
                   {/* --- NOME --- */}
                   <InputBar 
                     label={t("Nome completo")}

@@ -1,7 +1,8 @@
-import { View, Text, TouchableOpacity, Modal, Pressable } from "react-native";
+import { View, Text, TouchableOpacity, Modal, Pressable, Platform } from "react-native";
 import { useAppTheme } from "@/src/hooks/useTemaTom";
 import { useTranslation } from "react-i18next";
 import { Upload, Images, Trash2 } from "lucide-react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 interface FrameUploadImagensProps {
     visible: boolean;
@@ -22,6 +23,8 @@ export default function FrameUploadImagens({
 }: FrameUploadImagensProps) {
     const { theme } = useAppTheme();
     const { t } = useTranslation();
+    const insets = useSafeAreaInsets();
+    const androidBottomInset = Platform.OS === 'android' ? Math.max(insets.bottom, 16) : 0;
 
     return (
         <Modal
@@ -36,7 +39,10 @@ export default function FrameUploadImagens({
             >
                 <View className='flex-1 justify-end'>
                     <Pressable onPress={(e: any) => e.stopPropagation()}>
-                        <View className='bg-white dark:bg-tork-dark-gray rounded-t-3xl pb-8'>
+                        <View
+                            className='bg-white dark:bg-tork-dark-gray rounded-t-3xl pb-8'
+                            style={{ paddingBottom: 32 + androidBottomInset }}
+                        >
                             {/* Handle */}
                             <TouchableOpacity className='w-full items-center py-4' onPress={onClose}>
                                 <View className='w-[100px] h-1 bg-[#A1A1A1] rounded-full' />

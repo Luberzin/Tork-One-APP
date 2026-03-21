@@ -327,6 +327,9 @@ export default function EditarCarro() {
                             {isDeleting ? t('Deletando...') : t('Deletar Veículo')}
                         </Text>
                     </TouchableOpacity>
+                    <Text className='text-center text-gray-500 text-xs mt-1'>
+                        {t('Ao deletar um veículo, todos os dados relacionados a ele serão perdidos.')}
+                    </Text>
                 </View>
 
                 {/* Botão Salvar */}

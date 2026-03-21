@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Text, TouchableOpacity } from 'react-native';
 import { useAppTheme } from '../hooks/useTemaTom';
 import LoadingSpinner from './LoadingSpinner';
+import { useIdioma } from '../hooks/useIdioma';
 
 interface ButtonProps {
   children: React.ReactNode;  
@@ -34,6 +35,7 @@ export default function BotaoPadrao({
   
   // Define estilos baseados no variant
   const { theme = "light" } = useAppTheme();
+  const { currentLanguage } = useIdioma()
 
   const handlePress = async () => {
     if (onPress && !isPressed && !disabled && !isLoading) {
@@ -102,7 +104,7 @@ export default function BotaoPadrao({
       onPress={handlePress}
       disabled={isButtonDisabled}
       activeOpacity={0.7}
-      key={theme}
+      key={ currentLanguage }
       className={`flex items-center justify-center rounded-2xl w-full h-full ${variantBorder} ${variantBorderBlack} ${disabledStyles} ${variantBgLight} ${variantBgDark} `}
     >
       {/* Espaço reservado para o componente de loading */}

@@ -54,7 +54,7 @@ const InputUnderline = forwardRef<TextInput, InputUnderlineProps>(({ error, touc
         onPress={handleContainerPress}
         activeOpacity={0.5}
         hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-        className="flex-row items-center justify-center border-b-2 border-tork-red "
+        className="flex-row items-center justify-center border-b-2 border-tork-red dark:border-red-800 "
         style={{ minHeight: 50 }}
       >
         {/* Input centralizado */}

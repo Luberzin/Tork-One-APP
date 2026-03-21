@@ -8,7 +8,7 @@ import { useAppTheme } from "@/src/hooks/useTemaTom";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { ScrollView, View, Text, TouchableOpacity } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { getModeloById } from "@/src/constants/modelosFotoCarro";
 import { LogOut } from "lucide-react-native";
 import PopUp from "@/src/components/Popups/popup";
@@ -16,6 +16,7 @@ import { useState, useEffect, useRef } from "react";
 import { useCarroSelecionado } from "@/src/context/carroSelecionadoContext";
 
 export default function Garagem() {
+    const insets = useSafeAreaInsets();
     const { theme } = useAppTheme();
     const { currentLanguage } = useIdioma();
     const { t } = useTranslation();
@@ -84,15 +85,24 @@ export default function Garagem() {
     return(
         <SafeAreaView className='flex-1 bg-tork-bg-light dark:bg-tork-bg-dark'>
             {/* Botão de Logout no canto superior direito */}
-            <View className='absolute top-16 right-6 z-10 '>
-                <TouchableOpacity onPress={() => setPopupLogoutVisible(true)}>
+            <View
+                pointerEvents="box-none"
+                className='absolute right-6 z-50'
+                style={{ top: insets.top + 8 }}
+            >
+                <TouchableOpacity
+                    onPress={() => setPopupLogoutVisible(true)}
+                    hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
+                    activeOpacity={0.7}
+                    className='p-2'
+                >
                     <LogOut size={28} color={'#FF0000'} />
                 </TouchableOpacity>
             </View>
 
             <ScrollView
                 style={{ flex: 1 }}
-                contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 50, paddingBottom: 20 }}
+                contentContainerStyle={{ paddingHorizontal: 20, paddingTop: 64, paddingBottom: 20 }}
                 showsVerticalScrollIndicator={false}
             >
                 {/* Logo */}

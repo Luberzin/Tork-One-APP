@@ -35,6 +35,8 @@ export default function PopUp({
     const { width: screenWidth, height: screenHeight } = useWindowDimensions();
     const { theme = "light" } = useAppTheme();
     const statusBarHeight = Platform.OS === 'android' ? StatusBar.currentHeight ?? 0 : 0;
+  const isTextoLongo = (textoPrincipal?.trim().length ?? 0) >= 90;
+  const popupPaddingY = isTextoLongo ? 'py-10' : 'py-8';
 
     return (
       <Modal
@@ -48,7 +50,7 @@ export default function PopUp({
         deviceWidth={screenWidth}
         coverScreen={true}
       >
-        <View className="bg-white dark:bg-tork-dark-gray rounded-[10px] px-6 py-8 items-center  justify-center w-[80%] max-w-[450px] self-center h-[20%]">
+        <View className={`bg-white dark:bg-tork-dark-gray rounded-[10px] px-6 ${popupPaddingY} items-center justify-center w-[80%] max-w-[450px] self-center h-[20%]`}>
           <View className="flex flex-col justify-center items-center w-full">
             <Text className="font-saira-semibold text-2xl  text-black dark:text-white text-center ">
               {textoPrincipal}

@@ -9,6 +9,9 @@ import { useAuth } from '../context/authContext';
 import { useCarroSelecionado } from '../context/carroSelecionadoContext';
 import * as WebBrowser from 'expo-web-browser';
 import { useTranslation } from 'react-i18next';
+import facebook from '@/assets/images/facebook.png';
+import insta from '@/assets/images/instagram.png';
+import tiktok from '@/assets/images/tiktok.png';
 
 
 
@@ -17,7 +20,6 @@ interface SideBarProps {
     onClose: () => void;
 }
 
-// ... seus imports
 
 export default function SideBar({ isVisible, onClose }: SideBarProps) {
     const { width: screenWidth, height: screenHeight } = useWindowDimensions();
@@ -54,6 +56,11 @@ export default function SideBar({ isVisible, onClose }: SideBarProps) {
             setPendingRoute(null);
         }
     };
+
+    const handleSignOut = async () => {
+        await signOut();
+        router.replace('/login');
+    }
 
     return (
         <Modal
@@ -132,9 +139,15 @@ export default function SideBar({ isVisible, onClose }: SideBarProps) {
 
                     <View className="pb-4">
                         <View className="flex-row justify-center items-center gap-6 mb-6">
-                            <SocialIcon icon={require('./../../assets/images/facebook.png')} url="https://facebook.com" />
-                            <SocialIcon icon={require('./../../assets/images/instagram.png')} url="https://instagram.com" />
-                            <SocialIcon icon={require('./../../assets/images/tiktok.png')} url="https://tiktok.com" />
+                        <TouchableOpacity onPress={() => WebBrowser.openBrowserAsync("https://www.facebook.com/Torkoneoficial")}>
+                            <Image source={facebook} style={{ width: 28, height: 28, resizeMode: "contain" }} />
+                          </TouchableOpacity>
+                          <TouchableOpacity onPress={() => WebBrowser.openBrowserAsync("https://www.instagram.com/tork_one_oficial/")}>
+                            <Image source={insta} style={{ width: 28, height: 28, resizeMode: "contain" }} />
+                          </TouchableOpacity>
+                          <TouchableOpacity onPress={() => WebBrowser.openBrowserAsync("https://www.tiktok.com/@tork_one")}>
+                            <Image source={tiktok} style={{ width: 28, height: 28, resizeMode: "contain" }} />
+                          </TouchableOpacity>
                         </View>
 
                         <Text className="text-xs text-gray-500 text-center mb-4">Versão 1.0.0</Text>
@@ -143,6 +156,7 @@ export default function SideBar({ isVisible, onClose }: SideBarProps) {
                             onPress={async () => {
                                 await limparCarro();
                                 await signOut();
+                                router.replace('/login');
                             }}
                             className="flex-row items-center justify-center py-4 bg-black dark:bg-zinc-800"
                         >
@@ -155,11 +169,3 @@ export default function SideBar({ isVisible, onClose }: SideBarProps) {
     );
 }
 
-// Sub-componente pequeno para não poluir o render principal
-function SocialIcon({ icon, url }: { icon: any, url: string }) {
-    return (
-        <TouchableOpacity onPress={() => WebBrowser.openBrowserAsync(url)}>
-            <Image source={icon} style={{ width: 28, height: 28 }} contentFit="contain" />
-        </TouchableOpacity>
-    );
-}
