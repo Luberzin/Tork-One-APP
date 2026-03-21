@@ -17,6 +17,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { State } from "react-native-ble-plx";
 import { Bluetooth, Users, Wifi } from "lucide-react-native";
+import { t } from "i18next";
 
 export default function BluetoothConnection() {
   const { theme = "light" } = useAppTheme();
@@ -225,7 +226,7 @@ export default function BluetoothConnection() {
                 </View>
                 
                 <Text className={`text-xs ${isDark ? "text-gray-500" : "text-gray-500"} mb-3`}>
-                   {isDeviceReady ? "Conectado e Pronto" : "Sincronizando..."}
+                   {isDeviceReady ? t('Conectado e pronto') : t('Sincronizando...')}
                 </Text>
 
                 <TouchableOpacity
@@ -233,7 +234,7 @@ export default function BluetoothConnection() {
                   className="mt-auto px-2 py-2 rounded bg-red-100 dark:bg-red-900/30 flex-row justify-center items-center"
                 >
                   <Text className="text-red-600 dark:text-red-400 text-xs font-bold">
-                    DESCONECTAR
+                    {t('DESCONECTAR')}
                   </Text>
                 </TouchableOpacity>
               </View>
@@ -246,7 +247,7 @@ export default function BluetoothConnection() {
 
   return (
     <SafeAreaView className={`flex-1 ${isDark ? "bg-gray-900" : "bg-gray-50"}`} key={theme}>
-      <Header titulo="Gerenciar Dispositivos" botaoEsquerda="back" />
+      <Header titulo={t('Gerenciar dispositivos')} botaoEsquerda="back" />
 
       <ScrollView 
         className="flex-1 p-4"
@@ -263,7 +264,7 @@ export default function BluetoothConnection() {
         <View className="mb-4">
           <View className="flex-row justify-center items-center">
             {bluetoothState !== State.PoweredOn && (
-              <Text className="text-red-500 text-sm font-medium">Bluetooth desligado ou sem permissão</Text>
+              <Text className="text-red-500 text-sm font-medium">{t('Bluetooth desligado ou sem permissão')}</Text>
             )}
           </View>
         </View>
@@ -284,12 +285,12 @@ export default function BluetoothConnection() {
           {isScanning ? (
             <>
               <ActivityIndicator color="#fff" size="small" />
-              <Text className="text-white font-semibold text-base">Parar Busca</Text>
+              <Text className="text-white font-semibold text-base">{t('Parar busca')}</Text>
             </>
           ) : (
             <>
               <Bluetooth size={20} color="#fff" />
-              <Text className="text-white font-semibold text-base">Buscar Novos Dispositivos</Text>
+              <Text className="text-white font-semibold text-base">{t('Buscar novos dispositivos')}</Text>
             </>
           )}
         </TouchableOpacity>
@@ -298,7 +299,7 @@ export default function BluetoothConnection() {
         <View className={`flex-1 rounded-xl p-4 mb-6 ${isDark ? "bg-gray-800" : "bg-white"}`}>
           <View className="flex-row items-center justify-between mb-4">
             <Text className={`text-base font-semibold ${isDark ? "text-gray-200" : "text-gray-700"}`}>
-              Disponíveis
+              {t('Disponíveis')}
             </Text>
             {isScanning && <ActivityIndicator size="small" color={isDark ? "#9ca3af" : "#6b7280"} />}
           </View>
@@ -314,8 +315,8 @@ export default function BluetoothConnection() {
             <View className="py-8 items-center">
               <Text className={`text-center text-sm ${isDark ? "text-gray-500" : "text-gray-400"}`}>
                 {isScanning 
-                  ? "Procurando..." 
-                  : "Nenhum dispositivo novo encontrado."}
+                  ? t('Procurando...') 
+                  : t('Nenhum dispositivo novo encontrado')}
               </Text>
             </View>
           )}

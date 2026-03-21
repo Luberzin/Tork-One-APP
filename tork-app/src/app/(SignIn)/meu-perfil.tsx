@@ -147,7 +147,7 @@ export default function meuPerfil() {
       <SafeAreaView className='flex-1 bg-tork-bg-light dark:bg-tork-bg-dark' key={theme}>
         <Header titulo={t("Perfil")} botaoEsquerda="menu" onMenuPress={() => setSidebarVisible(true)} />
           <ScrollView 
-            className='flex-1 bg-tork-bg-light dark:bg-tork-bg-dark px-6'
+            className='flex-1 bg-tork-bg-light dark:bg-tork-bg-dark px-6 mt-4'
             showsVerticalScrollIndicator={false}
             contentContainerStyle={{ flexGrow: 1, paddingBottom: isKeyboardVisible ? 20 : 0 }}
             keyboardShouldPersistTaps="handled"
@@ -160,7 +160,7 @@ export default function meuPerfil() {
               enableReinitialize={true}
               >
               {({ handleChange, handleBlur, handleSubmit, values, errors, touched }) => (
-                <View className =' flex-1 mb-4 mt-2 '>
+                <View className =' flex-1 mb-4 '>
                   {/* --- NOME --- */}
                   <InputBar 
                     label={t("Nome completo")}
@@ -202,7 +202,7 @@ export default function meuPerfil() {
                         varianteTextColor='white'
                         isLoading={isLoading}
                         >
-                        {t('Nova Senha')}
+                        {t('Nova senha')}
                     </BotaoPadrao>
                   </View>
                   {isPasswordFieldVisible === true ? (
@@ -234,7 +234,7 @@ export default function meuPerfil() {
                         varianteTextColor='white'
                         isLoading={isLoading}
                       >
-                        {t('Salvar Alterações')}
+                        {t('Salvar alterações')}
                       </BotaoPadrao>
                       </View>
                     </View>

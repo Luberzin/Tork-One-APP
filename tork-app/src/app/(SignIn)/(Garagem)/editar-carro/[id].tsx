@@ -163,18 +163,18 @@ export default function EditarCarro() {
         // Mostra opções de câmera ou galeria
         Alert.alert(
             t('Fazer upload de foto'),
-            t('Escolha uma opção'),
+            t('Escolha uma opção:'),
             [
                 {
-                    text: t('Câmera'),
+                    text: t('CÂMERA'),
                     onPress: takePicture,
                 },
                 {
-                    text: t('Galeria'),
+                    text: t('GALERIA'),
                     onPress: pickImage,
                 },
                 {
-                    text: t('Cancelar'),
+                    text: t('CANCELAR'),
                     style: 'cancel',
                 },
             ]
@@ -214,7 +214,7 @@ export default function EditarCarro() {
         try{
             setIsDeleted(true); // Marca como deletado para evitar efeitos colaterais
             await deleteCarroAsync(carroId);
-            showPopup(t('Veículo deletado com sucesso'), () => {
+            showPopup(t('Veículo deletado com sucesso!'), () => {
                 router.back();
             });
         } catch (error: any) {
@@ -303,7 +303,7 @@ export default function EditarCarro() {
                         {/* Input Nome */}
                         <View className='flex w-[60%] items-center mb-6'>
                             <InputUnderline
-                                placeholder="Nome"
+                                placeholder={t('Nome')}
                                 value={nome}
                                 onChangeText={setNome}
                             />
@@ -324,7 +324,7 @@ export default function EditarCarro() {
                         >
                         <Trash2 size={18} color={'#FF0000'}/>
                         <Text className='text-tork-red font-saira-medium text-xl ml-1 pt-1'>
-                            {isDeleting ? t('Deletando...') : t('Deletar Veículo')}
+                            {isDeleting ? t('Deletando...') : t('Deletar veículo')}
                         </Text>
                     </TouchableOpacity>
                     <Text className='text-center text-gray-500 text-xs mt-1'>

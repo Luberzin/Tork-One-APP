@@ -1,7 +1,7 @@
 import { useIdioma } from "@/src/hooks/useIdioma";
 import { useAppTheme } from "@/src/hooks/useTemaTom";
 import Header from "@/src/components/Header";
-import { View, Text, Alert, ActivityIndicator, TouchableOpacity } from "react-native";
+import { View, Text, ActivityIndicator, TouchableOpacity } from "react-native";
 import { useTranslation } from "react-i18next";
 import { SafeAreaView } from "react-native-safe-area-context";
 import InputUnderline from "@/src/components/InputUnderline";
@@ -35,8 +35,25 @@ export default function EditarSetup() {
     const [isSuccessPopupVisible, setIsSuccessPopupVisible] = useState(false);
     const [isUpdateSuccessPopupVisible, setIsUpdateSuccessPopupVisible] = useState(false);
     
+    //Estados para PopUp
+    const [popupVisible, setPopupVisible] = useState(false);
+    const [popupTexto, setPopupTexto] = useState("");
+    const [popupCallback, setPopupCallback] = useState<(() => void) | null>(null);
+    
     // NOVO: Estado para controlar se o item foi deletado intencionalmente
     const [isDeleted, setIsDeleted] = useState(false);
+
+    const showPopup = (texto: string, callback?: () => void) => {
+        setPopupTexto(texto);
+        setPopupCallback(() => callback || null);
+        setPopupVisible(true);
+    };
+    const handleClosePopup = () => {
+        setPopupVisible(false);
+        if (popupCallback) {
+            popupCallback();
+        }
+    };
 
     // Carregar os dados do setup quando o componente montar
     useEffect(() => {
@@ -52,8 +69,7 @@ export default function EditarSetup() {
                 setLoading(false);
             } else {
                 // Só executa o back automático se NÃO for um processo de deleção
-                Alert.alert(t('Erro'), t('Setup não encontrado'));
-                router.back();
+                showPopup(t('Setup não encontrado'), () => router.back());
             }
         }
     }, [setupId, setups, isDeleted]); // Adicionado isDeleted nas dependências
@@ -64,12 +80,12 @@ export default function EditarSetup() {
         
         // Validação
         if (!nome.trim()) {
-            Alert.alert(t('Erro'), t('Por favor, insira um nome para o setup'));
+            showPopup(t('Por favor, insira um nome para o setup'));
             return;
         }
 
         if (!setupId) {
-            Alert.alert(t('Erro'), t('ID do setup não encontrado'));
+            showPopup(t('ID do setup não encontrado'));
             return;
         }
 
@@ -89,10 +105,7 @@ export default function EditarSetup() {
         } catch (error: any) {
             console.log('❌ Erro ao atualizar setup:', error);
             console.log('📦 Response:', error?.response);
-            Alert.alert(
-                t('Erro'), 
-                error?.response?.data?.message || error?.message || t('Erro ao atualizar setup')
-            );
+            showPopup(error?.response?.data?.message || error?.message || t('Erro ao atualizar setup'));
         }
     };
 
@@ -120,10 +133,7 @@ export default function EditarSetup() {
         } catch (error: any) {
             setIsDeleted(false); // Reseta caso dê erro
             console.log('❌ Erro ao deletar setup:', error);
-            Alert.alert(
-                t('Erro'),
-                error?.response?.data?.message || error?.message || t('Erro ao deletar setup')
-            );
+            showPopup(error?.response?.data?.message || error?.message || t('Erro ao deletar setup'));
         }
     };
 
@@ -154,7 +164,7 @@ export default function EditarSetup() {
                 <View className='flex flex-col justify-start bg-white dark:bg-tork-dark-gray m-7 px-[25px] py-[32px] rounded-2xl w-[90%]'>
                     <View className='w-[60%] mb-10 mx-auto'>
                         <InputUnderline 
-                            placeholder="Nome"
+                            placeholder={t("Nome")}
                             value={nome}
                             onChangeText={setNome}
                         />
@@ -181,7 +191,7 @@ export default function EditarSetup() {
                 >
                     <Trash2 size={20} color="#dc2626" />
                     <Text className="text-red-600 ml-2 text-base font-saira">
-                        {isDeleting ? t('Deletando...') : t('Deletar Setup')}
+                        {isDeleting ? t('Deletando...') : t('Deletar setup')}
                     </Text>
                 </TouchableOpacity>
             </View>
@@ -195,7 +205,7 @@ export default function EditarSetup() {
                         varianteFonte='saira-medium'
                         varianteTextColor='white'
                     >
-                        {isUpdating ? <ActivityIndicator color="#FFF" /> : t('Confirmar Edição')}
+                        {isUpdating ? <ActivityIndicator color="#FFF" /> : t('Confirmar edição')}
                     </BotaoPadrao>
                 </View>
             </View>
@@ -203,7 +213,7 @@ export default function EditarSetup() {
             <PopUp
                 isVisible={isPopupVisible}
                 toggleModal={() => setIsPopupVisible(false)}
-                textoPrincipal={t('Tem certeza que deseja deletar?')}
+                textoPrincipal={t('Tem certeza que deseja deletar este setup?')}
                 botaoTexto={t('Cancelar')}
                 botaoDoisTexto={t('Deletar')}
                 onPress={() => setIsPopupVisible(false)}
@@ -229,6 +239,14 @@ export default function EditarSetup() {
                 botaoTexto="OK"
                 onPress={handleUpdateSuccessPopupClose}
                 botaoVariante="red"
+            />
+
+            <PopUp
+                isVisible={popupVisible}
+                toggleModal={handleClosePopup}
+                textoPrincipal={popupTexto}
+                botaoTexto="OK"
+                onPress={handleClosePopup}
             />
         </SafeAreaView>
     )
