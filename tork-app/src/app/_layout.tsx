@@ -86,23 +86,23 @@ export default function RootLayout() {
         translucent={true}
       />
       <QueryClientProvider client={queryClient}>
-        <AuthContextProvider>
-          <CarroSelecionadoProvider>
-          <BLEProvider useBLEHook={useBLE}>
-          <FavoritosProvider>
-            <ConfiguracoesProvider>
-              <WidgetProvider>
-                <GestureHandlerRootView style={{ flex: 1 }}>
-                  <LanguageProvider>
-                    <Stack screenOptions={{ headerShown: false }} />
-                  </LanguageProvider>
-                </GestureHandlerRootView>
-              </WidgetProvider>
-            </ConfiguracoesProvider>
-          </FavoritosProvider>
-          </BLEProvider>
-          </CarroSelecionadoProvider>
-        </AuthContextProvider>
+        <LanguageProvider> {/* 🌍 MOVIDO PARA CÁ: Agora todos abaixo dele podem ser traduzidos */}
+          <AuthContextProvider>
+            <CarroSelecionadoProvider>
+              <BLEProvider useBLEHook={useBLE}>
+                <FavoritosProvider>
+                  <ConfiguracoesProvider>
+                    <WidgetProvider>
+                      <GestureHandlerRootView style={{ flex: 1 }}>
+                        <Stack screenOptions={{ headerShown: false }} />
+                      </GestureHandlerRootView>
+                    </WidgetProvider>
+                  </ConfiguracoesProvider>
+                </FavoritosProvider>
+              </BLEProvider>
+            </CarroSelecionadoProvider>
+          </AuthContextProvider>
+        </LanguageProvider>
       </QueryClientProvider>
     </>
   );
