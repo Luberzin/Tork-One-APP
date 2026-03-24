@@ -26,6 +26,7 @@ import { useIdioma } from '@/src/hooks/useIdioma';
 import * as WebBrowser from 'expo-web-browser';
 import TorkLogo from '@/src/components/TorkLogo';
 import { ScrollView } from 'react-native-gesture-handler';
+import { usePreventBackNavigation } from '@/src/hooks/usePreventBackNavigation';
 
 const LoginSchema = Yup.object().shape({
   email: Yup.string().email('Digite um email válido').required('Email é obrigatório'),
@@ -39,6 +40,9 @@ export default function Login() {
   const { signIn } = useAuth();
   const emailRef = React.useRef<any>(null);
   const senhaRef = React.useRef<any>(null);
+
+  // Impede navegação para trás nesta tela
+  usePreventBackNavigation();
 
   // --- LÓGICA PARA DETECTAR TECLADO ---
   const [isKeyboardVisible, setKeyboardVisible] = useState(false);

@@ -79,7 +79,8 @@ export default function Garagem() {
     const handleLogout = async () => {
         await limparCarro();
         await signOut();
-        router.replace('/(SignOut)/login');
+        // Usar replace para o index primeiro, que vai redirecionar para login
+        router.replace('/');
     };
 
     return(

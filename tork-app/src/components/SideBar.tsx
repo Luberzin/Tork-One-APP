@@ -12,6 +12,7 @@ import { useTranslation } from 'react-i18next';
 import facebook from '@/assets/images/facebook.png';
 import insta from '@/assets/images/instagram.png';
 import tiktok from '@/assets/images/tiktok.png';
+import PopUp from './Popups/popup';
 
 
 
@@ -32,6 +33,7 @@ export default function SideBar({ isVisible, onClose }: SideBarProps) {
     
     // Estado para armazenar a rota de destino
     const [pendingRoute, setPendingRoute] = React.useState<string | null>(null);
+    const [isPopUpOpen, setIsPopUpOpen] = useState(false);
 
     const sidebarWidth = screenWidth * 0.6;
     const iconColor = colorScheme === 'dark' ? '#FFFFFF' : '#1A1A1A';
@@ -58,8 +60,10 @@ export default function SideBar({ isVisible, onClose }: SideBarProps) {
     };
 
     const handleSignOut = async () => {
+        await limparCarro();
         await signOut();
-        router.replace('/login');
+        // Usar replace para o index primeiro, que vai redirecionar para login
+        router.replace('/');
     }
 
     return (
@@ -153,11 +157,7 @@ export default function SideBar({ isVisible, onClose }: SideBarProps) {
                         <Text className="text-xs text-gray-500 text-center mb-4">Versão 1.0.0</Text>
                         
                         <TouchableOpacity
-                            onPress={async () => {
-                                await limparCarro();
-                                await signOut();
-                                router.replace('/login');
-                            }}
+                            onPress={() => setIsPopUpOpen(true)}
                             className="flex-row items-center justify-center py-4 bg-black dark:bg-zinc-800"
                         >
                             <Text className="font-saira-semibold text-base text-white">{t('Sair')}</Text>
@@ -165,6 +165,17 @@ export default function SideBar({ isVisible, onClose }: SideBarProps) {
                     </View>
                 </View>
             </View>
+             {/*PopUp Logout*/}
+            <PopUp
+                isVisible={isPopUpOpen}
+                toggleModal={() => setIsPopUpOpen(false)}
+                textoPrincipal={t("Tem certeza que deseja sair?")}
+                botaoTexto={t("Não")}
+                onPress={() => setIsPopUpOpen(false)}
+                botaoDoisTexto={t("Sim, desejo")}
+                onPressDois={handleSignOut}
+            />
+
         </Modal>
     );
 }
