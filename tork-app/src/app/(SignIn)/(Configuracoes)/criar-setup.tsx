@@ -88,7 +88,7 @@ export default function CriarSetup() {
                 <View className='flex flex-col items-center justify-start bg-white dark:bg-tork-dark-gray m-5 px-[25px] py-[32px] rounded-2xl w-[90%]'>
                     <View className='w-[60%] mb-10'>
                         <InputUnderline 
-                            placeholder="Nome"
+                            placeholder={t("Nome")}
                             value={nome}
                             onChangeText={setNome}
                         />
@@ -119,7 +119,7 @@ export default function CriarSetup() {
                         varianteTextColor='white'
                         disabled={isCreating}
                     >
-                        {isCreating ? t('Criando...') : t('Criar Setup')}
+                        {isCreating ? t('Criando...') : t('Criar setup')}
                     </BotaoPadrao>
                 </View>
             </View>

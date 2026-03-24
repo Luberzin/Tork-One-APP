@@ -526,7 +526,7 @@ export default function Home() {
 
     return (
         <SafeAreaView key={theme} className="flex-1 bg-tork-bg-light dark:bg-tork-bg-dark">
-            <Header titulo="Painel de controle" botaoEsquerda="menu" showInfoButton onMenuPress={() => setSidebarVisible(true)}/>
+            <Header titulo={t('Painel De Controle')} botaoEsquerda="menu" showInfoButton onMenuPress={() => setSidebarVisible(true)}/>
             <ScrollView className="flex-1 px-4" contentContainerStyle={{ paddingBottom: 100 }}>
                 {/* Exibição do carro selecionado (vindo do context) */}
                 <View className="mt-6">
@@ -573,7 +573,7 @@ export default function Home() {
                                     <Text className="text-sm text-gray-500 dark:text-gray-400 mt-1">
                                         {dispositivoSelecionado 
                                             ? carroNome
-                                            : "Carro cadastrado"
+                                            : t('Carro selecionado')
                                         }
                                     </Text>
                                 </View>
@@ -594,14 +594,14 @@ export default function Home() {
                     ) : (
                         <View className="items-center justify-center py-10">
                             <Text className="text-gray-500 dark:text-gray-400">
-                                Nenhum carro selecionado
+                                {t('Nenhum carro selecionado')}
                             </Text>
                             <Pressable
                                 className="mt-4 bg-tork-red px-6 py-3 rounded-full"
                                 onPress={() => router.push('/(SignIn)/garagem-netflix')}
                             >
                                 <Text className="text-white font-saira-semibold">
-                                    Selecionar carro
+                                    {t('Selecionar carro')}
                                 </Text>
                             </Pressable>
                         </View>
@@ -621,7 +621,7 @@ export default function Home() {
                             {favoritos.length === 0 ? (
                                 <View className="px-4 py-2">
                                     <Text className="text-gray-400 text-sm">
-                                        Nenhum setup favoritado
+                                        {t('Nenhum setup favoritado')}
                                     </Text>
                                 </View>
                             ) : (
@@ -751,9 +751,9 @@ export default function Home() {
             <PopUpBlock
                 isVisible={showBlockPopup}
                 toggleModal={() => setShowBlockPopup(false)}
-                textoPrincipal="Importante! Ao ativar essa função, o pedal do acelerador será desabilitado, impossibilitando a condução do veículo. Nunca ative com o veículo em movimento"
-                botaoTexto="Cancelar"
-                botaoDoisTexto="Ativar"
+                textoPrincipal={t("Importante! Ao ativar essa função, o pedal do acelerador será desabilitado, impossibilitando a condução do veículo. Nunca ative com o veículo em movimento")}
+                botaoTexto={t("Cancelar")}
+                botaoDoisTexto={t("Ativar")}
                 onPress={() => setShowBlockPopup(false)}
                 onPressDois={confirmarBlock}
             />

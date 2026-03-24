@@ -154,7 +154,7 @@ export default function SideBar({ isVisible, onClose }: SideBarProps) {
                           </TouchableOpacity>
                         </View>
 
-                        <Text className="text-xs text-gray-500 text-center mb-4">Versão 1.0.0</Text>
+                        <Text className="text-xs text-gray-500 text-center mb-4">{t('Versão')} 1.0.0</Text>
                         
                         <TouchableOpacity
                             onPress={() => setIsPopUpOpen(true)}

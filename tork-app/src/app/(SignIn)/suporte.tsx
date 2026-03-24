@@ -7,6 +7,7 @@ import { Mail, Phone, MessageCircle } from "lucide-react-native";
 import Header from "@/src/components/Header";
 import ContactCard from "@/src/components/ContactCard";
 import SideBar from "@/src/components/SideBar";
+import { t } from "i18next";
 
 
 export default function Suporte() {
@@ -21,7 +22,7 @@ export default function Suporte() {
       <SafeAreaView edges={["top"]} className="bg-white" />
 
       <Header 
-        titulo="Suporte" 
+        titulo={t("Suporte")}
         botaoEsquerda="menu"
         onMenuPress={() => setSidebarVisible(true)}
          />
@@ -35,13 +36,13 @@ export default function Suporte() {
       {/* Conteúdo */}
       <View className="flex-1 px-5 pt-6 gap-4">
         <ContactCard
-          title="Email"
+          title={t("Email")}
           value={email}
           icon={<Mail size={28} color="#dc2626" />}
         />
 
         <ContactCard
-          title="Telefone"
+          title={t("Telefone")}
           value={telefone}
           icon={<Phone size={28} color="#dc2626" />}
         />
@@ -54,13 +55,13 @@ export default function Suporte() {
 
         <View className="items-center mt-6">
           <Text className="text-xl font-saira-semibold text-tork-red font-inter">
-            Horário de atendimento
+            {t("Horário de atendimento")}
           </Text>
           <Text className="text-[10px] text-gray-400 mt-1 font-inter">
-            SEGUNDA A SEXTA
+            {t("SEGUNDA A SEXTA")}
           </Text>
           <Text className="text-[10px] text-gray-400 font-inter">
-            9:00 AS 17:30
+            {t("9:00 AS 17:30")}
           </Text>
         </View>
       </View>

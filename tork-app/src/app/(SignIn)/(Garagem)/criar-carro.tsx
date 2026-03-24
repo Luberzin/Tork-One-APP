@@ -62,7 +62,7 @@ export default function CriarCarro() {
             const { status } = await ImagePicker.requestMediaLibraryPermissionsAsync();
             
             if (status !== 'granted') {
-                showPopup(t('Precisamos de permissão para acessar suas fotos'));
+                showPopup(t('Precisamos de permissão para acessar a galeria'));
                 return;
             }
 
@@ -79,7 +79,6 @@ export default function CriarCarro() {
                 setShowFrameUpload(false);
             }
         } catch (error) {
-            console.error('Erro ao selecionar imagem:', error);
             showPopup(t('Erro ao acessar a galeria'));
         }
     };
@@ -106,7 +105,6 @@ export default function CriarCarro() {
                 setShowFrameUpload(false);
             }
         } catch (error) {
-            console.error('Erro ao tirar foto:', error);
             showPopup(t('Erro ao acessar a câmera'));
         }
     };
@@ -119,15 +117,15 @@ export default function CriarCarro() {
             t('Escolha uma opção'),
             [
                 {
-                    text: t('Câmera'),
+                    text: t('CÂMERA'),
                     onPress: takePicture,
                 },
                 {
-                    text: t('Galeria'),
+                    text: t('GALERIA'),
                     onPress: pickImage,
                 },
                 {
-                    text: t('Cancelar'),
+                    text: t('CANCELAR'),
                     style: 'cancel',
                 },
             ]
@@ -193,7 +191,7 @@ export default function CriarCarro() {
 
     return(
         <SafeAreaView className='flex-1 bg-[#FAFAFA] dark:bg-tork-bg-dark'>
-            <Header titulo={t('Adicionar veículo')} botaoEsquerda="back" />
+            <Header titulo={t('Adicionar Veículo')} botaoEsquerda="back" />
             <View className='flex flex-1 flex-col justify-between items-center px-6 py-8'>
                 <View className='gap-2 w-full'>
 
@@ -211,7 +209,7 @@ export default function CriarCarro() {
                         {/* Input Nome */}
                         <View className='w-[60%] mb-6'>
                             <InputUnderline
-                                placeholder="Nome"
+                                placeholder={t('Nome')}
                                 value={nome}
                                 onChangeText={setNome}
                             />
@@ -225,7 +223,7 @@ export default function CriarCarro() {
                             
                         </View>
                     </View>
-                    <TouchableOpacity className='flex flex-row justify-center items-center mt-2'>
+                    <TouchableOpacity className='flex flex-row justify-center items-center mt-2' onPress={()=> router.push('/(SignIn)/bluetoothConnect')}>
                         <Bluetooth size={18} color={'#FF0000'}/>
                         <Text className='text-tork-red font-saira-medium text-xl ml-1 pt-1'>
                             {t('Conectar Bluetooth')}

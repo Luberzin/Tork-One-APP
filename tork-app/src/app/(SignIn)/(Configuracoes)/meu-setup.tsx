@@ -75,7 +75,7 @@ export default function MeuSetup() {
                         varianteFonte='saira-medium'
                         varianteTextColor='white'
                     >
-                        {t('Criar Setup')}
+                        {t('Criar setup')}
                     </BotaoPadrao>
                 </View>
             </View>

@@ -35,8 +35,8 @@ export default function PopUp({
     const { width: screenWidth, height: screenHeight } = useWindowDimensions();
     const { theme = "light" } = useAppTheme();
     const statusBarHeight = Platform.OS === 'android' ? StatusBar.currentHeight ?? 0 : 0;
-  const isTextoLongo = (textoPrincipal?.trim().length ?? 0) >= 90;
-  const popupPaddingY = isTextoLongo ? 'py-10' : 'py-8';
+  const isTextoLongo = (textoPrincipal?.trim().length ?? 0) >= 42;
+  const popupPaddingY = isTextoLongo ? 'py-12' : 'py-8';
 
     return (
       <Modal
