@@ -53,7 +53,7 @@ export default function Configuracoes() {
                                 {theme === 'light' ? t('Claro') : t('Escuro')}
                             </SelectButton>  
                         </View>
-                        <Text className='text-lg font-saira-semibold text-tork-dark-gray dark:text-white '>
+                        <Text className='text-lg font-saira-semibold text-tork-dark-gray dark:text-white mb-2'>
                             {t('Idioma')}
                         </Text>
                         <View className='w-[60%]'>
