@@ -8,6 +8,7 @@ interface NumberSelectProps {
   onValueChange: (value: number) => void;
   min?: number;
   max?: number;
+  isPedalChip?: boolean;
 }
 
 export default function NumberSelect({ 
@@ -15,11 +16,23 @@ export default function NumberSelect({
   value, 
   onValueChange,
   min = 0,
-  max = 6 
+  max = 6,
+  isPedalChip = false,
 }: NumberSelectProps) {
   const [isOpen, setIsOpen] = useState(false);
 
   const numbers = Array.from({ length: max - min + 1 }, (_, i) => min + i);
+
+  const options = isPedalChip
+    ? [
+        ...numbers.map((num) => ({ value: num, label: num.toString() })),
+        { value: 7, label: 'Eco' },
+        { value: 8, label: 'Valet' },
+      ]
+    : numbers.map((num) => ({ value: num, label: num.toString() }));
+
+  const selectedOption = options.find((option) => option.value === value);
+  const selectedLabel = selectedOption?.label ?? value.toString();
 
   const handleSelect = (num: number) => {
     onValueChange(num);
@@ -37,7 +50,7 @@ export default function NumberSelect({
         className="flex-row items-center justify-center bg-tork-gray-tertiary dark:bg-tork-dark-gray border border-tork-gray-tertiary dark:border-black rounded-full px-3 py-1 min-w-[60px]"
       >
         <Text className="text-black dark:text-white font-bold text-2xl mx-2 mb-1">
-          {value}
+          {selectedLabel}
         </Text>
         <ChevronDown size={18} color="#000000" strokeWidth={2} className="ml-1" />
       </TouchableOpacity>
@@ -55,17 +68,17 @@ export default function NumberSelect({
         >
           <View className="bg-white dark:bg-tork-md-gray rounded-xl p-4 w-32">
             <FlatList
-              data={numbers}
-              keyExtractor={(item) => item.toString()}
+              data={options}
+              keyExtractor={(item) => item.value.toString()}
               renderItem={({ item }) => (
                 <TouchableOpacity
-                  onPress={() => handleSelect(item)}
+                  onPress={() => handleSelect(item.value)}
                   className={`py-3 border-b border-gray-200 dark:border-gray-700 ${
-                    item === value ? 'bg-gray-100 dark:bg-gray-800' : ''
+                    item.value === value ? 'bg-gray-100 dark:bg-gray-800' : ''
                   }`}
                 >
                   <Text className="text-black dark:text-white text-center text-xl font-semibold">
-                    {item}
+                    {item.label}
                   </Text>
                 </TouchableOpacity>
               )}

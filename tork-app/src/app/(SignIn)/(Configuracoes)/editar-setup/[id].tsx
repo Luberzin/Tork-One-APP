@@ -43,8 +43,21 @@ export default function EditarSetup() {
     // NOVO: Estado para controlar se o item foi deletado intencionalmente
     const [isDeleted, setIsDeleted] = useState(false);
 
-    const showPopup = (texto: string, callback?: () => void) => {
-        setPopupTexto(texto);
+    const normalizarTextoPopup = (texto: unknown, fallback: string): string => {
+        if (Array.isArray(texto)) {
+            return texto.map((item) => String(item)).join('\n');
+        }
+        if (typeof texto === 'string') {
+            return texto;
+        }
+        if (texto && typeof texto === 'object') {
+            return JSON.stringify(texto);
+        }
+        return fallback;
+    };
+
+    const showPopup = (texto: unknown, callback?: () => void) => {
+        setPopupTexto(normalizarTextoPopup(texto, t('Erro ao processar solicitação')));
         setPopupCallback(() => callback || null);
         setPopupVisible(true);
     };
@@ -105,7 +118,7 @@ export default function EditarSetup() {
         } catch (error: any) {
             console.log('❌ Erro ao atualizar setup:', error);
             console.log('📦 Response:', error?.response);
-            showPopup(error?.response?.data?.message || error?.message || t('Erro ao atualizar setup'));
+            showPopup(normalizarTextoPopup(error?.response?.data?.message || error?.message, t('Erro ao atualizar setup')));
         }
     };
 
@@ -133,7 +146,7 @@ export default function EditarSetup() {
         } catch (error: any) {
             setIsDeleted(false); // Reseta caso dê erro
             console.log('❌ Erro ao deletar setup:', error);
-            showPopup(error?.response?.data?.message || error?.message || t('Erro ao deletar setup'));
+            showPopup(normalizarTextoPopup(error?.response?.data?.message || error?.message, t('Erro ao deletar setup')));
         }
     };
 
@@ -174,6 +187,7 @@ export default function EditarSetup() {
                             label="Pedal Chip"
                             value={pedalChip}
                             onValueChange={setPedalChip}
+                            isPedalChip
                         />
                         <NumberSelect 
                             label="Piggyback"

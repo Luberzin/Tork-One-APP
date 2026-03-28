@@ -500,14 +500,24 @@ export default function Home() {
     const aplicarSetup = async (setupId: number) => {
         const favorito = favoritos.find(f => f.id === setupId);
         if (favorito) {
-            const mapPedalchip = favorito.pedalChip > 0 
-                ? `MAP${favorito.pedalChip}` 
+            const mapPedalchip = favorito.pedalChip > 0 && favorito.pedalChip <= 6
+                ? `MAP${favorito.pedalChip}`
                 : null;
             const mapPiggyback = favorito.piggyBack > 0 
                 ? `MAP${favorito.piggyBack}` 
                 : null;
+
+            const modoEspecialPedalchip =
+                favorito.pedalChip === 7
+                    ? 'eco'
+                    : favorito.pedalChip === 8
+                    ? 'Valet'
+                    : null;
             
             await salvarPedalchipMap(mapPedalchip);
+            if (modoEspecialPedalchip) {
+                await salvarModoSelecionado(modoEspecialPedalchip);
+            }
             await salvarPiggybackMap(mapPiggyback);
         }
     };
@@ -592,10 +602,11 @@ export default function Home() {
                             </View>
                         </View>
                     ) : (
-                        <View className="items-center justify-center py-10">
+                        <View className="items-center justify-center py-10">    
                             <Text className="text-gray-500 dark:text-gray-400">
                                 {t('Nenhum carro selecionado')}
                             </Text>
+                            
                             <Pressable
                                 className="mt-4 bg-tork-red px-6 py-3 rounded-full"
                                 onPress={() => router.push('/(SignIn)/garagem-netflix')}
@@ -620,9 +631,14 @@ export default function Home() {
                         <View className="flex-row bg-tork-gray-pannel dark:bg-tork-dark-gray rounded-full px-1.5 py-1.5">
                             {favoritos.length === 0 ? (
                                 <View className="px-4 py-2">
-                                    <Text className="text-gray-400 text-sm">
-                                        {t('Nenhum setup favoritado')}
-                                    </Text>
+                                    <Pressable
+                                        onPress={() => router.push('/(SignIn)/(Configuracoes)/meu-setup')}
+                                        className="items-center justify-center"
+                                    >
+                                        <Text className="text-gray-400 text-sm">
+                                            {t('Nenhum setup favoritado')}
+                                        </Text>
+                                    </Pressable>
                                 </View>
                             ) : (
                                 favoritos.map((setup) => {

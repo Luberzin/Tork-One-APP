@@ -13,6 +13,7 @@ import facebook from '@/assets/images/facebook.png';
 import insta from '@/assets/images/instagram.png';
 import tiktok from '@/assets/images/tiktok.png';
 import PopUp from './Popups/popup';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 
 
@@ -25,6 +26,7 @@ interface SideBarProps {
 export default function SideBar({ isVisible, onClose }: SideBarProps) {
     const { width: screenWidth, height: screenHeight } = useWindowDimensions();
     const statusBarHeight = Platform.OS === 'android' ? StatusBar.currentHeight ?? 0 : 0;
+    const insets = useSafeAreaInsets();
     const { colorScheme } = useColorScheme();
     const { signOut } = useAuth();
     const { limparCarro } = useCarroSelecionado();
@@ -100,7 +102,7 @@ export default function SideBar({ isVisible, onClose }: SideBarProps) {
                 }}
             >
                 {/* Substituí SafeAreaView por View + Padding Top para evitar saltos de layout */}
-                <View style={{ flex: 1, paddingTop: 50, paddingBottom: 20 }}>
+                <View style={{ flex: 1, paddingTop: 50, paddingBottom: insets.bottom - 12}}>
                     <View className="items-center mb-8 mt-4">
                         <Image
                             source={colorScheme === 'dark' 
@@ -141,7 +143,7 @@ export default function SideBar({ isVisible, onClose }: SideBarProps) {
 
                     <View className="flex-1" />
 
-                    <View className="pb-4">
+                    <View style={{ paddingBottom: Math.max(insets.bottom, 12) }}>
                         <View className="flex-row justify-center items-center gap-6 mb-6">
                         <TouchableOpacity onPress={() => WebBrowser.openBrowserAsync("https://www.facebook.com/Torkoneoficial")}>
                             <Image source={facebook} style={{ width: 28, height: 28, resizeMode: "contain" }} />

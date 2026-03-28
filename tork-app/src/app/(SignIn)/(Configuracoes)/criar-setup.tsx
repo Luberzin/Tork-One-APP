@@ -30,8 +30,21 @@ export default function CriarSetup() {
     const [popupTexto, setPopupTexto] = useState("");
     const [popupCallback, setPopupCallback] = useState<(() => void) | null>(null);
 
-    const showPopup = (texto: string, callback?: () => void) => {
-        setPopupTexto(texto);
+    const normalizarTextoPopup = (texto: unknown, fallback: string): string => {
+        if (Array.isArray(texto)) {
+            return texto.map((item) => String(item)).join('\n');
+        }
+        if (typeof texto === 'string') {
+            return texto;
+        }
+        if (texto && typeof texto === 'object') {
+            return JSON.stringify(texto);
+        }
+        return fallback;
+    };
+
+    const showPopup = (texto: unknown, callback?: () => void) => {
+        setPopupTexto(normalizarTextoPopup(texto, t('Erro ao processar solicitação')));
         setPopupCallback(() => callback || null);
         setPopupVisible(true);
     };
@@ -76,7 +89,7 @@ export default function CriarSetup() {
             console.log('❌ Erro ao criar setup:', error);
             console.log('📦 Response:', error?.response);
             showPopup(
-                error?.response?.data?.message || error?.message || t('Erro ao criar setup')
+                normalizarTextoPopup(error?.response?.data?.message || error?.message, t('Erro ao criar setup'))
             );
         }
     };
@@ -99,6 +112,7 @@ export default function CriarSetup() {
                             label="Pedal Chip"
                             value={pedalChip}
                             onValueChange={setPedalChip}
+                            isPedalChip
                         />
                         <NumberSelect 
                             label="Piggyback"
