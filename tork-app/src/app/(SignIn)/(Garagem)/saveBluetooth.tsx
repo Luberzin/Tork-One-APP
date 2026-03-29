@@ -27,6 +27,7 @@ export default function SaveBluetoothConnection() {
   const [refreshing, setRefreshing] = useState(false);
   const [connectingId, setConnectingId] = useState<string | null>(null);
   const [linkingId, setLinkingId] = useState<string | null>(null); // Para funcionalidades de "linkar" dispositivo (além de só conectar)
+  const [autoConnectTried, setAutoConnectTried] = useState(false);
   
   
   const isDark = theme === "dark";
@@ -45,29 +46,71 @@ export default function SaveBluetoothConnection() {
     isDeviceConnected,
   } = useBLEContext();
 
-  // ==========================================
-  // 1. RECUPERAÇÃO DE ESTADO AO ENTRAR
-  // ==========================================
+  // ===================================================================
+  // Tentativa de reconexão automática aos dispositivos salvos no carro
+  // ===================================================================
   useEffect(() => {
     let isMounted = true;
 
     const init = async () => {
-      if (bluetoothState === State.PoweredOn) {
-        // Inicia o scan automaticamente para achar novos (se não estiver escaneando)
-        if (!isScanning && isMounted) {
-          scanForDevices();
+      if (bluetoothState !== State.PoweredOn || autoConnectTried) return;
+
+      const carId = Array.isArray(id_carro) ? id_carro[0] : id_carro;
+
+      if (carId) {
+        try {
+          const response = await api.get(`/carro/${String(carId)}/dispositivos-salvos`);
+          const dispositivosSalvos = response?.data?.dispositivos;
+
+          if (Array.isArray(dispositivosSalvos)) {
+            for (const dispositivo of dispositivosSalvos) {
+              if (!isMounted) break;
+
+              const deviceId = dispositivo?.id || dispositivo?.endereco;
+              if (!deviceId || isDeviceConnected(deviceId)) continue;
+
+              try {
+                await connectToDevice({
+                  id: String(deviceId),
+                  name: dispositivo?.nome ?? null,
+                  rssi: null,
+                });
+              } catch (error) {
+                console.warn("Falha ao reconectar dispositivo salvo:", deviceId, error);
+              }
+            }
+          }
+        } catch (error) {
+          console.error("❌ Erro ao buscar dispositivos salvos:", error);
         }
+      }
+
+      if (!isScanning && isMounted) {
+        scanForDevices();
+      }
+
+      if (isMounted) {
+        setAutoConnectTried(true);
       }
     };
 
-    const timeout = setTimeout(init, 2000)
+    const timeout = setTimeout(init, 2000);
 
     return () => {
       isMounted = false;
       clearTimeout(timeout);
       stopScanning();
     };
-  }, [bluetoothState]); 
+  }, [
+    autoConnectTried,
+    bluetoothState,
+    connectToDevice,
+    id_carro,
+    isDeviceConnected,
+    isScanning,
+    scanForDevices,
+    stopScanning,
+  ]);
 
   // ==========================================
   // HELPERS
@@ -128,6 +171,18 @@ export default function SaveBluetoothConnection() {
           text: "Sim", 
           style: "destructive",
           onPress: async () => {
+             const carId = Array.isArray(id_carro) ? id_carro[0] : id_carro;
+
+             if (carId) {
+               try {
+                 await api.patch(`/carro/${String(carId)}/desvincular-bluetooth`, {
+                   endereco: device.id,
+                 });
+               } catch (error) {
+                 console.error("❌ Erro ao desvincular dispositivo:", error);
+               }
+             }
+
              await disconnectFromDevice(device.id);
              // Opcional: Recarregar o scan após desconectar para ele reaparecer na lista de baixo
              setTimeout(() => scanForDevices(), 500);
@@ -135,7 +190,7 @@ export default function SaveBluetoothConnection() {
         }
       ]
     );
-  }, [disconnectFromDevice, scanForDevices]);
+  }, [disconnectFromDevice, id_carro, scanForDevices]);
 
   const handleLinkDevice = useCallback(async (deviceId: string, deviceName?: string) => {
     try {
@@ -148,8 +203,7 @@ export default function SaveBluetoothConnection() {
         return;
       }
 
-      const response = await api.post("a definir", {
-        id_carro: String(carId),
+      const response = await api.patch(`/carro/${String(carId)}/vincular-bluetooth`, {
         endereco: deviceId,
         nome: deviceName,
       });
