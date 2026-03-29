@@ -17,12 +17,14 @@ import Modelos from "@/src/components/MinhaGaragem/Modelos";
 import { ModeloFotoCarroId, getModeloById } from "@/src/constants/modelosFotoCarro";
 import { Bluetooth } from "lucide-react-native";
 import PopUp from "@/src/components/Popups/popup";
+import { useCarroSelecionado } from "@/src/context/carroSelecionadoContext";
 
 export default function CriarCarro() {
     const { toggleTheme, theme } = useAppTheme();
     const { toggleLanguage, currentLanguage } = useIdioma();
     const { t, i18n } = useTranslation();
     const { user } = useAuth();
+    const { carroSelecionado } = useCarroSelecionado();
     const { createCarroAsync, isCreating } = useCarros();
     const router = useRouter();
 
@@ -189,6 +191,18 @@ export default function CriarCarro() {
         }
     };
 
+    const handleSalvarDispositivoBluetooth = () => {
+        if (!carroSelecionado?.id) {
+            showPopup(t('Nenhum carro selecionado'));
+            return;
+        }
+
+        router.push({
+            pathname: './saveBluetooth',
+            params: { id_carro: String(carroSelecionado.id) },
+        });
+    };
+
     return(
         <SafeAreaView className='flex-1 bg-[#FAFAFA] dark:bg-tork-bg-dark'>
             <Header titulo={t('Adicionar Veículo')} botaoEsquerda="back" />
@@ -223,10 +237,13 @@ export default function CriarCarro() {
                             
                         </View>
                     </View>
-                    <TouchableOpacity className='flex flex-row justify-center items-center mt-2' onPress={()=> router.push('/(SignIn)/bluetoothConnect')}>
+                    <TouchableOpacity 
+                        className='flex flex-row justify-center items-center mt-2' 
+                        onPress={handleSalvarDispositivoBluetooth}
+                    >
                         <Bluetooth size={18} color={'#FF0000'}/>
                         <Text className='text-tork-red font-saira-medium text-xl ml-1 pt-1'>
-                            {t('Conectar Bluetooth')}
+                            {t('Salvar Dispositivo Bluetooth')}
                         </Text>
                     </TouchableOpacity>
                 </View>
