@@ -57,7 +57,7 @@ export default function Configuracoes() {
                             {t('Idioma')}
                         </Text>
                         <View className='w-[60%]'>
-                            <SelectButton onPress={toggleLanguage} icon={Globe} variantFonte="Inter" >
+                            <SelectButton onPress={() => toggleLanguage()} icon={Globe} variantFonte="Inter" >
                                {currentLanguage?.toUpperCase() || 'PT'}
                             </SelectButton>
                         </View>
