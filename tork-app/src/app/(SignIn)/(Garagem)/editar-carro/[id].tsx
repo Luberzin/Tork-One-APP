@@ -15,7 +15,7 @@ import BotaoPadrao from "@/src/components/BotaoPadrao";
 import FrameUploadImagens from "@/src/components/MinhaGaragem/FrameUploadImagens";
 import Modelos from "@/src/components/MinhaGaragem/Modelos";
 import { ModeloFotoCarroId, getModeloById } from "@/src/constants/modelosFotoCarro";
-import { Trash2 } from "lucide-react-native";
+import { Bluetooth, Trash2 } from "lucide-react-native";
 import PopUp from "@/src/components/Popups/popup";
 
 
@@ -225,6 +225,18 @@ export default function EditarCarro() {
         }
     };
 
+    const handleSalvarDispositivoBluetooth = () => {
+        if (!carroId) {
+            showPopup(t('Nenhum carro selecionado'));
+            return;
+        }
+
+        router.push({
+            pathname: './saveBluetooth',
+            params: { id_carro: String(carroId) },
+        });
+    };
+
     const handleEditarCarro = async () => {
         setLoading(true);
         if (!carroId) {
@@ -316,6 +328,16 @@ export default function EditarCarro() {
                             </Text>
                             
                         </View>
+
+                        <TouchableOpacity 
+                            className='flex flex-row justify-center items-center mt-2' 
+                            onPress={handleSalvarDispositivoBluetooth}
+                        >
+                            <Bluetooth size={18} color={'#FF0000'}/>
+                            <Text className='text-tork-red font-saira-medium text-xl ml-1 pt-1'>
+                                {t('Salvar Dispositivo Bluetooth')}
+                            </Text>
+                        </TouchableOpacity>
                     </View>
                     <TouchableOpacity 
                         className='flex flex-row justify-center items-center mt-2 w-[40%] ' 
