@@ -244,6 +244,13 @@ export default function useBLE() {
         return;
       }
 
+      // Parar qualquer scan anterior antes de iniciar um novo
+      try {
+        bleManager.stopDeviceScan();
+      } catch (e) {
+        console.warn("Aviso ao parar scan anterior:", e);
+      }
+
       setIsScanning(true);
       setAllDevices([]);
       setConnectionError(null);

@@ -232,7 +232,7 @@ export default function EditarCarro() {
         }
 
         router.push({
-            pathname: './saveBluetooth',
+            pathname: '../saveBluetooth',
             params: { id_carro: String(carroId) },
         });
     };
