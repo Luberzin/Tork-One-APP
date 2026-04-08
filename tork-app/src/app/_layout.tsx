@@ -1,3 +1,4 @@
+import "../../utils/idiomas/i18n";
 import { SplashScreen, Stack } from "expo-router";
 import React from "react";
 import "../../global.css";

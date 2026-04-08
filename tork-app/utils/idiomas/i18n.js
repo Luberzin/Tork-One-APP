@@ -4,20 +4,24 @@ import en from './en.json';
 import pt from './pt.json';
 import es from './es.json';
 
-i18n.use(initReactI18next).init({
-    compatibilityJSON: 'v3',
-    lng: 'pt',                      // Linguagem padrão
-    resources:{
-        en: {translation: en},
-        pt: {translation: pt},
-        es: {translation: es}
+if (!i18n.isInitialized) {
+  i18n.use(initReactI18next).init({
+    compatibilityJSON: 'v4',      // ← era 'v3', Hermes exige 'v4'
+    lng: 'pt',
+    fallbackLng: 'pt',            // ← adicionado
+    resources: {
+      en: { translation: en },
+      pt: { translation: pt },
+      es: { translation: es }
     },
-    react:{
-        useSuspense: false,
+    react: {
+      useSuspense: false,
     },
-    interpolation:{
-        escapeValue: false,
-    }
-})
+    interpolation: {
+      escapeValue: false,
+    },
+    initImmediate: false,         // ← adicionado: init síncrono em produção
+  });
+}
 
 export default i18n;
