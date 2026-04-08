@@ -1,9 +1,9 @@
-import "../../utils/idiomas/i18n";
+import "../../utils/idiomas/i18n"; 
+import { LanguageProvider } from "../hooks/useIdioma";
 import { SplashScreen, Stack } from "expo-router";
 import React from "react";
 import "../../global.css";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
-import { LanguageProvider } from "../hooks/useIdioma";
 import { useFonts } from "expo-font";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import AuthContextProvider from "../context/authContext";
