@@ -6,9 +6,8 @@ import es from './es.json';
 
 if (!i18n.isInitialized) {
   i18n.use(initReactI18next).init({
-    compatibilityJSON: 'v4',      // ← era 'v3', Hermes exige 'v4'
     lng: 'pt',
-    fallbackLng: 'pt',            // ← adicionado
+    fallbackLng: 'pt',
     resources: {
       en: { translation: en },
       pt: { translation: pt },
@@ -20,7 +19,7 @@ if (!i18n.isInitialized) {
     interpolation: {
       escapeValue: false,
     },
-    initImmediate: false,         // ← adicionado: init síncrono em produção
+    initImmediate: false,
   });
 }
 
