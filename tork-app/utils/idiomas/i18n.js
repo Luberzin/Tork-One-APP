@@ -8,9 +8,9 @@ i18n.use(initReactI18next).init({
     compatibilityJSON: 'v3',
     lng: 'pt',                     
     resources:{
-        en: {translation: en},
-        pt: {translation: pt},
-        es: {translation: es}
+        en: en,
+        pt: pt,
+        es: es
     },
     react:{
         useSuspense: false,
