@@ -4,23 +4,20 @@ import en from './en.json';
 import pt from './pt.json';
 import es from './es.json';
 
-if (!i18n.isInitialized) {
-  i18n.use(initReactI18next).init({
-    lng: 'pt',
-    fallbackLng: 'pt',
-    resources: {
-      en: { translation: en },
-      pt: { translation: pt },
-      es: { translation: es }
+i18n.use(initReactI18next).init({
+    compatibilityJSON: 'v3',
+    lng: 'pt',                     
+    resources:{
+        en: {translation: en},
+        pt: {translation: pt},
+        es: {translation: es}
     },
-    react: {
-      useSuspense: false,
+    react:{
+        useSuspense: false,
     },
-    interpolation: {
-      escapeValue: false,
-    },
-    initImmediate: false,
-  });
-}
+    interpolation:{
+        escapeValue: false,
+    }
+})
 
 export default i18n;

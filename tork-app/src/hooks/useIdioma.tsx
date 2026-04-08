@@ -1,7 +1,6 @@
 import React, { createContext, useContext, useEffect, useState } from "react";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useTranslation } from 'react-i18next';
-import i18n from "../../utils/idiomas/i18n"; 
 
 type Language = 'pt' | 'en' | 'es';
 
@@ -14,48 +13,40 @@ interface LanguageContextType {
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
 export const LanguageProvider = ({ children }: { children: React.ReactNode }) => {
-  const { i18n: i18nHook } = useTranslation();
-  const [currentLanguage, setCurrentLanguage] = useState<Language>(
-    (i18n.language as Language) || 'pt'  // ← inicializa do i18n já carregado
-  );
+  const { i18n } = useTranslation();
+  const [currentLanguage, setCurrentLanguage] = useState<Language>('pt');
 
-  // Carrega idioma salvo
+  // 1. CARREGAR IDIOMA SALVO
   useEffect(() => {
     const loadLanguage = async () => {
       const savedLanguage = await AsyncStorage.getItem("user_language_preference");
-      if (savedLanguage && ['pt', 'en', 'es'].includes(savedLanguage)) {
+      if (savedLanguage && (savedLanguage === "pt" || savedLanguage === "en" || savedLanguage === "es")) {
         setCurrentLanguage(savedLanguage as Language);
-        await i18n.changeLanguage(savedLanguage);
+        i18n.changeLanguage(savedLanguage);
       }
     };
     loadLanguage();
   }, []);
 
-  // ← NOVO: listener para sincronizar estado quando o i18n mudar
-  useEffect(() => {
-    const handleLanguageChange = (lng: string) => {
-      if (['pt', 'en', 'es'].includes(lng)) {
-        setCurrentLanguage(lng as Language);
-      }
-    };
-
-    i18n.on('languageChanged', handleLanguageChange);
-    
-    return () => {
-      i18n.off('languageChanged', handleLanguageChange);
-    };
-  }, []);
-
+  // 2. FUNÇÃO PARA MUDAR IDIOMA
   const changeLanguage = async (language: Language) => {
-    setCurrentLanguage(language);                                     // React state primeiro
-    await AsyncStorage.setItem("user_language_preference", language); // persiste
-    await i18n.changeLanguage(language);                              // i18n por último
+    await i18n.changeLanguage(language);
+    setCurrentLanguage(language);
+    await AsyncStorage.setItem("user_language_preference", language);
   };
 
+  // 3. FUNÇÃO PARA ALTERNAR ENTRE IDIOMAS (PT -> EN -> ES -> PT)
   const toggleLanguage = async () => {
-    const order: Language[] = ['pt', 'en', 'es'];
-    const currentIndex = order.indexOf(currentLanguage);
-    const newLang = order[(currentIndex + 1) % order.length];
+    let newLang: Language = 'pt';
+    
+    if (currentLanguage === 'pt') {
+      newLang = 'en';
+    } else if (currentLanguage === 'en') {
+      newLang = 'es';
+    } else {
+      newLang = 'pt';
+    }
+    
     await changeLanguage(newLang);
   };
 
