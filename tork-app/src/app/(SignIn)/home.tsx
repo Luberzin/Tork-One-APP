@@ -1,7 +1,7 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import React, { useEffect, useState, useCallback, useRef } from 'react';
 import Header from "@/src/components/Header";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { View, Text, Image, ActivityIndicator, ScrollView, Pressable, TouchableOpacity, Dimensions } from 'react-native';
+import { View, Text, Image, ActivityIndicator, ScrollView, Pressable, TouchableOpacity } from 'react-native';
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAuth } from "@/src/context/authContext";
@@ -9,21 +9,20 @@ import { useFavoritos } from "@/src/context/favoritosContext";
 import { useConfiguracoes } from "@/src/context/configuracoesContext";
 import { useWidget } from "@/src/context/widgetContext";
 import { useBLEContext } from "@/src/context/BLEContext";
-import { Bluetooth, Leaf, KeyRound, LockKeyholeOpen, Power  } from 'lucide-react-native';
+import { Bluetooth, Leaf, KeyRound, LockKeyholeOpen, Power } from 'lucide-react-native';
 import BottomBar from '@/src/components/BottomBarHome';
 import SideBar from '@/src/components/SideBar';
 import ModosBar, { ModoConfig } from '@/src/components/ModosBar';
 import { useTranslation } from 'react-i18next';
 import BotaoPadrao from '@/src/components/BotaoPadrao';
-import PopUp from '@/src/components/Popups/popup';
-import { useAppTheme } from '@/src/hooks/useTemaTom';
 import PopUpBlock from '@/src/components/Popups/popupBlock';
+import { useAppTheme } from '@/src/hooks/useTemaTom';
 import { useRouter } from 'expo-router';
 import { GtoP, PtoG, MODO_STRING_TO_BYTE, BYTE_TO_MODO_STRING, LETTER_BYTE_TO_MAP, isValidLetterByte } from '@/utils/MapConverter';
 import { getModeloById, ModeloFotoCarroId } from '@/src/constants/modelosFotoCarro';
 import { useCarroSelecionado } from '@/src/context/carroSelecionadoContext';
+import { State } from 'react-native-ble-plx';
 
-// Chaves do AsyncStorage para persistência local dos modos
 const STORAGE_KEYS = {
     PEDALCHIP_MAP: '@tork_pedalchip_map',
     PIGGYBACK_MAP: '@tork_piggyback_map',
@@ -39,312 +38,234 @@ export default function Home() {
     const { currentWidget, isLoading: isWidgetLoading } = useWidget();
     const { carroSelecionado, carregando: carregandoCarro, limparCarro } = useCarroSelecionado();
 
-    // Dados do carro selecionado vindos do context
     const carroId = carroSelecionado?.id?.toString();
     const carroNome = carroSelecionado?.nome;
     const carroFotoUrl = carroSelecionado?.fotoUrl;
     const carroFotoModeloId = carroSelecionado?.fotoModeloId;
 
-    // Log para debug: verificar se o contexto restaurou o carro corretamente
-    useEffect(() => {
-        console.log('Home: estado do carro selecionado', {
-            carregandoCarro,
-            carroId,
-            carroNome,
-            carroFotoUrl,
-            carroFotoModeloId,
-            carroSelecionadoCompleto: carroSelecionado,
-        });
-    }, [carregandoCarro, carroSelecionado]);
-
     const carroSelecionadoFotoSource = carroFotoModeloId
         ? getModeloById(carroFotoModeloId as ModeloFotoCarroId)?.imagemLocal
         : undefined;
-    const [ setupSelecionado, setSetupSelecionado ] = useState<number | null>(null);
-    const [ isSidebarVisible, setSidebarVisible ] = React.useState(false);
-    const [ dispositivoSelecionado, setDispositivoSelecionado ] = useState<"pedalchip" | "piggyback" | null>(null);
-    const [ showBlockPopup, setShowBlockPopup ] = useState(false);
-    const router = useRouter()
 
-    // Estados para botão selecionado de cada dispositivo
-    const [ pedalchipSelecionado, setPedalchipSelecionado ] = useState<string | null>(null);
-    const [ piggybackSelecionado, setPiggybackSelecionado ] = useState<string | null>(null);
-    const [ modosCarregados, setModosCarregados ] = useState(false);
+    const [setupSelecionado, setSetupSelecionado] = useState<number | null>(null);
+    const [isSidebarVisible, setSidebarVisible] = React.useState(false);
+    const [dispositivoSelecionado, setDispositivoSelecionado] = useState<"pedalchip" | "piggyback" | null>(null);
+    const [showBlockPopup, setShowBlockPopup] = useState(false);
+    const router = useRouter();
 
-    // Estado para modo selecionado
-    const [ modoSelecionado, setModoSelecionado ] = useState<string | null>("eco");
+    const [pedalchipSelecionado, setPedalchipSelecionado] = useState<string | null>(null);
+    const [piggybackSelecionado, setPiggybackSelecionado] = useState<string | null>(null);
+    const [modosCarregados, setModosCarregados] = useState(false);
+    const [modoSelecionado, setModoSelecionado] = useState<string | null>("eco");
 
-    // Estado para debug de leitura BLE
-    const [debugData, setDebugData] = useState<{
-        base64: string;
-        text: string;
-        bytes: number[];
-        timestamp: Date;
-    } | null>(null);
+    const [debugData, setDebugData] = useState<{ base64: string; text: string; bytes: number[]; timestamp: Date } | null>(null);
     const [isReading, setIsReading] = useState(false);
     const [readError, setReadError] = useState<string | null>(null);
-    
-    // Estado para mapas lidos dos dispositivos
     const [pedalchipMapLido, setPedalchipMapLido] = useState<number | null>(null);
     const [piggybackMapLido, setPiggybackMapLido] = useState<number | null>(null);
     const [isReadingPedalchip, setIsReadingPedalchip] = useState(false);
     const [isReadingPiggyback, setIsReadingPiggyback] = useState(false);
-    
-    // Estado para modos especiais lidos dos dispositivos (Valet, eco, Block)
     const [pedalchipModoLido, setPedalchipModoLido] = useState<string | null>(null);
-    
-    // Estado para bytes brutos lidos (debug)
     const [pedalchipBytesLidos, setPedalchipBytesLidos] = useState<number[]>([]);
     const [piggybackBytesLidos, setPiggybackBytesLidos] = useState<number[]>([]);
 
     const { t } = useTranslation();
 
-    // Contexto do Bluetooth
     const {
         connectedDevices,
         isConnected,
         connectionStatus,
         writeByteToDevice,
         readFromDevice,
+        connectToDevice,
+        isDeviceConnected,
+        bluetoothState,
     } = useBLEContext();
 
-    // Função para encontrar o dispositivo BLE correto baseado no tipo selecionado
-    const encontrarDispositivoBLE = useCallback((tipo: "pedalchip" | "piggyback" | null) => {
-        if (!connectedDevices || connectedDevices.length === 0) {
-            return null;
-        }
+    // ─────────────────────────────────────────────────────────────────────────
+    // AUTO-CONEXÃO AOS DISPOSITIVOS SALVOS NO CARRO
+    //
+    // Dispara uma única vez quando:
+    //   1. O carregamento do carro terminou (carregando = false)
+    //   2. Há um carro selecionado com dispositivos vinculados
+    //   3. O Bluetooth está ligado (PoweredOn)
+    //
+    // Usa uma ref para garantir que a tentativa ocorra apenas uma vez por
+    // montagem do componente, mesmo que os estados dependentes mudem.
+    // ─────────────────────────────────────────────────────────────────────────
+    const autoConnectTentado = useRef(false);
 
-        // Mapear nomes de dispositivos para cada tipo
-        // G PEDAL = pedalchip, P TORK = piggyback (ajuste conforme necessário)
+    useEffect(() => {
+        // Aguarda BT e carregamento do carro
+        if (bluetoothState !== State.PoweredOn) return;
+        if (carregandoCarro) return;
+        if (autoConnectTentado.current) return;
+
+        const dispositivos = carroSelecionado?.dispositivos;
+        if (!dispositivos || dispositivos.length === 0) return;
+
+        autoConnectTentado.current = true;
+
+        const tentarConectar = async () => {
+            console.log(`🔵 Home: tentando reconectar ${dispositivos.length} dispositivo(s) salvo(s)...`);
+
+            for (const dispositivo of dispositivos) {
+                // Pula se já estiver conectado
+                if (isDeviceConnected(dispositivo.id)) {
+                    console.log(`✅ Home: ${dispositivo.nome ?? dispositivo.id} já conectado, pulando`);
+                    continue;
+                }
+
+                try {
+                    console.log(`🔌 Home: conectando a ${dispositivo.nome ?? dispositivo.id} (${dispositivo.tipo})`);
+                    await connectToDevice({
+                        id: dispositivo.id,
+                        name: dispositivo.nome ?? null,
+                        rssi: null,
+                    });
+                    console.log(`✅ Home: ${dispositivo.nome ?? dispositivo.id} conectado`);
+                } catch (error) {
+                    // Falha silenciosa — o usuário pode conectar manualmente pela tela de BT
+                    console.warn(`⚠️ Home: falha ao conectar ${dispositivo.id}:`, error);
+                }
+            }
+        };
+
+        tentarConectar();
+    }, [
+        bluetoothState,
+        carregandoCarro,
+        carroSelecionado,
+        connectToDevice,
+        isDeviceConnected,
+    ]);
+
+    // Reseta a flag quando o carro selecionado muda (usuário trocou de carro)
+    useEffect(() => {
+        autoConnectTentado.current = false;
+    }, [carroSelecionado?.id]);
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // RESTANTE DA LÓGICA (inalterado)
+    // ─────────────────────────────────────────────────────────────────────────
+
+    const encontrarDispositivoBLE = useCallback((tipo: "pedalchip" | "piggyback" | null) => {
+        if (!connectedDevices || connectedDevices.length === 0) return null;
+
         const nomesPedalchip = ['G PEDAL', 'PEDALCHIP'];
         const nomesPiggyback = ['P TORK', 'PIGGYBACK'];
-
         const nomesParaBuscar = tipo === 'pedalchip' ? nomesPedalchip : nomesPiggyback;
 
-        // Procurar dispositivo que corresponda ao tipo selecionado
         const dispositivo = connectedDevices.find(d => {
             const nome = d.device.name?.toUpperCase() || '';
             return nomesParaBuscar.some(prefixo => nome.includes(prefixo));
         });
 
-        if (dispositivo) {
-            console.log(`🔍 Dispositivo encontrado para ${tipo}: ${dispositivo.device.name} (${dispositivo.device.id})`);
-            return dispositivo.device.id;
-        }
-
-        // Se não encontrou dispositivo específico, usa o primeiro conectado
-        console.log(`Dispositivo específico para ${tipo} não encontrado, usando primeiro disponível`);
+        if (dispositivo) return dispositivo.device.id;
         return connectedDevices[0]?.device.id || null;
     }, [connectedDevices]);
 
-    // Função para ler dados do dispositivo BLE (debug)
     const handleReadDebug = useCallback(async (deviceId?: string) => {
         try {
             setIsReading(true);
             setReadError(null);
-            
-            console.log("DEBUG: Lendo dados do dispositivo...");
-            
             const result = await readFromDevice(deviceId);
-            
-            setDebugData({
-                ...result,
-                timestamp: new Date(),
-            });
-            
-            console.log("DEBUG: Leitura concluída", result);
-            
+            setDebugData({ ...result, timestamp: new Date() });
         } catch (error: any) {
-            const errorMsg = error?.message || "Erro ao ler do dispositivo";
-            console.error("DEBUG: Erro na leitura:", errorMsg);
-            setReadError(errorMsg);
+            setReadError(error?.message || "Erro ao ler do dispositivo");
         } finally {
             setIsReading(false);
         }
     }, [readFromDevice]);
 
-    // Função para ler mapa atual de um dispositivo específico
     const lerMapaDoDispositivo = useCallback(async (tipo: "pedalchip" | "piggyback") => {
         const deviceId = encontrarDispositivoBLE(tipo);
-        
-        if (!deviceId) {
-            console.log(`Nenhum dispositivo ${tipo} encontrado para leitura`);
-            return null;
-        }
+        if (!deviceId) return null;
 
         try {
-            if (tipo === 'pedalchip') {
-                setIsReadingPedalchip(true);
-            } else {
-                setIsReadingPiggyback(true);
-            }
-            
-            console.log(`📖 Lendo mapa do ${tipo} (${deviceId})...`);
-            
+            tipo === 'pedalchip' ? setIsReadingPedalchip(true) : setIsReadingPiggyback(true);
+
             const result = await readFromDevice(deviceId);
-            
-            console.log(`${tipo} - Resultado completo:`, {
-                bytes: result.bytes,
-                base64: result.base64,
-                text: result.text,
-                bytesLength: result.bytes.length
-            });
-            
-            // Armazenar bytes brutos para debug
-            if (tipo === 'pedalchip') {
-                setPedalchipBytesLidos(result.bytes);
-            } else {
-                setPiggybackBytesLidos(result.bytes);
-            }
-            
+
+            tipo === 'pedalchip'
+                ? setPedalchipBytesLidos(result.bytes)
+                : setPiggybackBytesLidos(result.bytes);
+
             if (result.bytes.length > 0) {
                 let byteRecebido = result.bytes[0];
                 let mapaConvertido: number | null = null;
                 let modoConvertido: string | null = null;
-                
+
                 if (tipo === 'pedalchip') {
-                    // PEDALCHIP: usa bytes 20-29
-                    // 20 = OFF, 21-26 = MAP1-6, 27 = Valet, 28 = Eco, 29 = Block
                     const isValidPedalchip = (b: number) => b >= 20 && b <= 29;
-                    
                     if (!isValidPedalchip(byteRecebido)) {
-                        console.log(`${tipo}: Byte[0]=${byteRecebido} fora do range 20-29, verificando outros bytes...`);
                         for (let i = 0; i < result.bytes.length; i++) {
-                            if (isValidPedalchip(result.bytes[i])) {
-                                console.log(`${tipo}: Encontrado byte válido na posição [${i}]: ${result.bytes[i]}`);
-                                byteRecebido = result.bytes[i];
-                                break;
-                            }
+                            if (isValidPedalchip(result.bytes[i])) { byteRecebido = result.bytes[i]; break; }
                         }
                     }
-                    
                     if (byteRecebido >= 20 && byteRecebido <= 26) {
-                        // É um mapa (20-26 -> MAP 0-6)
                         mapaConvertido = PtoG(byteRecebido);
-                        console.log(`${tipo}: Byte ${byteRecebido} -> MAP ${mapaConvertido}`);
                     } else if (byteRecebido >= 27 && byteRecebido <= 29) {
-                        // É um modo especial (27=Valet, 28=Eco, 29=Block)
                         modoConvertido = BYTE_TO_MODO_STRING[byteRecebido];
-                        console.log(`${tipo}: Byte ${byteRecebido} -> Modo ${modoConvertido}`);
-                    } else {
-                        console.log(`${tipo}: Byte ${byteRecebido} não reconhecido`);
                     }
                 } else {
-                    // PIGGYBACK: pode retornar bytes 20-26 OU letras ASCII (z=OFF, a-f=MAP1-6)
                     const isValidPiggybackByte = (b: number) => b >= 20 && b <= 26;
-                    
                     if (isValidLetterByte(byteRecebido)) {
-                        // É uma letra ASCII
                         mapaConvertido = LETTER_BYTE_TO_MAP[byteRecebido];
-                        const letra = String.fromCharCode(byteRecebido);
-                        console.log(`${tipo}: Byte ${byteRecebido} ('${letra}') -> MAP ${mapaConvertido}`);
                     } else if (isValidPiggybackByte(byteRecebido)) {
-                        // É um byte numérico 20-26
                         mapaConvertido = PtoG(byteRecebido);
-                        console.log(`${tipo}: Byte ${byteRecebido} -> MAP ${mapaConvertido}`);
                     } else {
-                        // Procurar em outros bytes
-                        console.log(`${tipo}: Byte[0]=${byteRecebido} não reconhecido, verificando outros bytes...`);
                         for (let i = 1; i < result.bytes.length; i++) {
                             const b = result.bytes[i];
-                            if (isValidLetterByte(b)) {
-                                mapaConvertido = LETTER_BYTE_TO_MAP[b];
-                                const letra = String.fromCharCode(b);
-                                console.log(`${tipo}: Encontrado byte válido na posição [${i}]: ${b} ('${letra}') -> MAP ${mapaConvertido}`);
-                                break;
-                            } else if (isValidPiggybackByte(b)) {
-                                mapaConvertido = PtoG(b);
-                                console.log(`${tipo}: Encontrado byte válido na posição [${i}]: ${b} -> MAP ${mapaConvertido}`);
-                                break;
-                            }
-                        }
-                        
-                        if (mapaConvertido === null) {
-                            console.log(`${tipo}: Nenhum byte válido encontrado`);
+                            if (isValidLetterByte(b)) { mapaConvertido = LETTER_BYTE_TO_MAP[b]; break; }
+                            if (isValidPiggybackByte(b)) { mapaConvertido = PtoG(b); break; }
                         }
                     }
                 }
-                
-                // Atualizar estados baseado no tipo
+
                 if (tipo === 'pedalchip') {
                     setPedalchipMapLido(mapaConvertido);
                     setPedalchipModoLido(modoConvertido);
                 } else {
                     setPiggybackMapLido(mapaConvertido);
                 }
-                
+
                 return { mapa: mapaConvertido, modo: modoConvertido };
             }
-            
             return null;
         } catch (error: any) {
             console.error(`Erro ao ler mapa do ${tipo}:`, error?.message);
             return null;
         } finally {
-            if (tipo === 'pedalchip') {
-                setIsReadingPedalchip(false);
-            } else {
-                setIsReadingPiggyback(false);
-            }
+            tipo === 'pedalchip' ? setIsReadingPedalchip(false) : setIsReadingPiggyback(false);
         }
     }, [encontrarDispositivoBLE, readFromDevice]);
 
-    // Função para ler mapas de ambos os dispositivos
     const lerTodosMapas = useCallback(async () => {
-        console.log('🔄 Lendo mapas de todos os dispositivos...');
         await Promise.all([
             lerMapaDoDispositivo('pedalchip'),
             lerMapaDoDispositivo('piggyback'),
         ]);
     }, [lerMapaDoDispositivo]);
 
-    // Função para enviar comando BLE do mapa selecionado
     const enviarComandoMapa = useCallback(async (mapNumber: number | null, tipo: "pedalchip" | "piggyback" | null) => {
-        if (!isConnected) {
-            console.log('Dispositivo não conectado, comando não enviado');
-            return false;
-        }
-
-        // Encontrar o dispositivo correto baseado no tipo selecionado
+        if (!isConnected) return false;
         const deviceId = encontrarDispositivoBLE(tipo);
-        
-        if (!deviceId) {
-            console.log('Nenhum dispositivo encontrado para enviar comando');
-            return false;
-        }
+        if (!deviceId) return false;
 
         try {
-            if (tipo === 'pedalchip') {
-                // PEDALCHIP: usa bytes 20-26
-                // 20 = OFF, 21-26 = MAP1-6
-                if (mapNumber === null || mapNumber === 0) {
-                    console.log(`Enviando comando OFF (byte 20) para ${tipo} (${deviceId})`);
-                    await writeByteToDevice(20, deviceId);
-                } else {
-                    const bytePedal = GtoP(mapNumber);
-                    console.log(`Enviando MAP${mapNumber} (byte ${bytePedal}) para ${tipo} (${deviceId})`);
-                    await writeByteToDevice(bytePedal, deviceId);
-                }
+            if (mapNumber === null || mapNumber === 0) {
+                await writeByteToDevice(20, deviceId);
             } else {
-                // PIGGYBACK: usa bytes 20-26
-                // 20 = OFF, 21-26 = MAP1-6
-                if (mapNumber === null || mapNumber === 0) {
-                    console.log(`Enviando comando OFF (byte 20) para ${tipo} (${deviceId})`);
-                    await writeByteToDevice(20, deviceId);
-                } else {
-                    const bytePedal = GtoP(mapNumber);
-                    console.log(`Enviando MAP${mapNumber} (byte ${bytePedal}) para ${tipo} (${deviceId})`);
-                    await writeByteToDevice(bytePedal, deviceId);
-                }
+                await writeByteToDevice(GtoP(mapNumber), deviceId);
             }
             return true;
         } catch (error) {
-            console.error('❌ Erro ao enviar comando BLE:', error);
+            console.error('Erro ao enviar comando BLE:', error);
             return false;
         }
     }, [isConnected, writeByteToDevice, encontrarDispositivoBLE]);
 
-    // Carregar modos salvos do AsyncStorage ao iniciar
     const carregarModosLocais = useCallback(async () => {
         try {
             const [pedalchipMap, piggybackMap, modo, setup] = await Promise.all([
@@ -353,7 +274,6 @@ export default function Home() {
                 AsyncStorage.getItem(STORAGE_KEYS.MODO_SELECIONADO),
                 AsyncStorage.getItem(STORAGE_KEYS.SETUP_SELECIONADO),
             ]);
-
             if (pedalchipMap !== null) setPedalchipSelecionado(pedalchipMap === 'null' ? null : pedalchipMap);
             if (piggybackMap !== null) setPiggybackSelecionado(piggybackMap === 'null' ? null : piggybackMap);
             if (modo !== null) setModoSelecionado(modo === 'null' ? null : modo);
@@ -365,34 +285,26 @@ export default function Home() {
         }
     }, []);
 
-    // Salvar modo do pedalchip no AsyncStorage e enviar comando BLE
     const salvarPedalchipMap = async (map: string | null) => {
         try {
             await AsyncStorage.setItem(STORAGE_KEYS.PEDALCHIP_MAP, map ?? 'null');
             setPedalchipSelecionado(map);
-            
-            // Desselecionar modo quando um mapa for selecionado
             if (modoSelecionado) {
                 await AsyncStorage.setItem(STORAGE_KEYS.MODO_SELECIONADO, 'null');
                 setModoSelecionado(null);
             }
-            
-            // Extrair número do mapa (ex: "MAP3" -> 3) e enviar via BLE para o pedalchip
             const mapNumber = map ? parseInt(map.replace('MAP', '')) : null;
             await enviarComandoMapa(mapNumber, 'pedalchip');
         } catch (error) {
             console.error('Erro ao salvar pedalchip map:', error);
-            setPedalchipSelecionado(map); // Atualiza estado mesmo se falhar o storage
+            setPedalchipSelecionado(map);
         }
     };
 
-    // Salvar modo do piggyback no AsyncStorage e enviar comando BLE
     const salvarPiggybackMap = async (map: string | null) => {
         try {
             await AsyncStorage.setItem(STORAGE_KEYS.PIGGYBACK_MAP, map ?? 'null');
             setPiggybackSelecionado(map);
-            
-            // Extrair número do mapa e enviar via BLE para o piggyback
             const mapNumber = map ? parseInt(map.replace('MAP', '')) : null;
             await enviarComandoMapa(mapNumber, 'piggyback');
         } catch (error) {
@@ -401,21 +313,15 @@ export default function Home() {
         }
     };
 
-    // Salvar modo especial (eco, valet, block, autostop) no AsyncStorage e enviar comando BLE
     const salvarModoSelecionado = async (modo: string | null) => {
         try {
             await AsyncStorage.setItem(STORAGE_KEYS.MODO_SELECIONADO, modo ?? 'null');
             setModoSelecionado(modo);
-            
-            // Enviar comando BLE para o Pedalchip se for um modo especial
             if (modo && isConnected) {
                 const deviceId = encontrarDispositivoBLE('pedalchip');
                 if (deviceId) {
                     const byteModo = MODO_STRING_TO_BYTE[modo];
-                    if (byteModo !== undefined) {
-                        console.log(`📤 Enviando modo ${modo} (byte ${byteModo}) para pedalchip (${deviceId})`);
-                        await writeByteToDevice(byteModo, deviceId);
-                    }
+                    if (byteModo !== undefined) await writeByteToDevice(byteModo, deviceId);
                 }
             }
         } catch (error) {
@@ -424,7 +330,6 @@ export default function Home() {
         }
     };
 
-    // Salvar setup selecionado no AsyncStorage
     const salvarSetupSelecionado = async (setupId: number | null) => {
         try {
             await AsyncStorage.setItem(STORAGE_KEYS.SETUP_SELECIONADO, setupId?.toString() ?? 'null');
@@ -435,60 +340,38 @@ export default function Home() {
         }
     };
 
-    // Ir para tela de escolher dispositivo conectado
     const handleButtonBluetooth = async () => {
-        console.log("Botão conectar bluetooth clicado")
         router.push({ pathname: "./bluetoothConnect" });
-        
-    }
+    };
 
-    //Ir para a tela de garagem netflix
     const handleNetflix = async () => {
         router.push({ pathname: "./garagem-netflix" });
-    }
+    };
 
-    // Carregar modos ao montar o componente
     useEffect(() => {
         carregarModosLocais();
     }, [carregarModosLocais]);
 
-    // Sincronizar dispositivo selecionado com o Widget salvo nas configurações
     useEffect(() => {
-        // Só sincroniza quando o widget terminar de carregar
         if (isWidgetLoading) return;
-        
-        if (currentWidget === 'Pedal Chip') {
-            setDispositivoSelecionado('pedalchip');
-        } else if (currentWidget === 'Piggyback') {
-            setDispositivoSelecionado('piggyback');
-        }
+        if (currentWidget === 'Pedal Chip') setDispositivoSelecionado('pedalchip');
+        else if (currentWidget === 'Piggyback') setDispositivoSelecionado('piggyback');
     }, [currentWidget, isWidgetLoading]);
 
-    // Configuração dos modos disponíveis
     const modos: ModoConfig[] = [
-        { id: "eco", titulo: "Eco", icon: Leaf, iconColor: "#00FF00" }, // Verde
-        { id: "Valet", titulo: "Valet", icon: KeyRound, iconColor: "#0000FF" }, // Azul
-        { id: "Block", titulo: "Block", icon: LockKeyholeOpen, iconColor: "#FF0000" }, // Vermelho
+        { id: "eco", titulo: "Eco", icon: Leaf, iconColor: "#00FF00" },
+        { id: "Valet", titulo: "Valet", icon: KeyRound, iconColor: "#0000FF" },
+        { id: "Block", titulo: "Block", icon: LockKeyholeOpen, iconColor: "#FF0000" },
     ];
 
-    // Adicionar modo AutoStop se estiver ativo e dispositivo for pedalchip
     if (autoStop && dispositivoSelecionado === "pedalchip") {
         modos.unshift({ id: "AutoStop", titulo: "AutoStop", icon: Power, iconColor: "#FF0000" });
     }
 
     const handleModoPress = (modoId: string) => {
-        // Se o modo já está selecionado, desselecionar
-        if (modoSelecionado === modoId) {
-            salvarModoSelecionado(null);
-            return;
-        }
-        
-        // Se for o modo Block, mostrar popup de confirmação
-        if (modoId === "Block") {
-            setShowBlockPopup(true);
-        } else {
-            salvarModoSelecionado(modoId);
-        }
+        if (modoSelecionado === modoId) { salvarModoSelecionado(null); return; }
+        if (modoId === "Block") { setShowBlockPopup(true); }
+        else { salvarModoSelecionado(modoId); }
     };
 
     const confirmarBlock = async () => {
@@ -496,49 +379,35 @@ export default function Home() {
         setShowBlockPopup(false);
     };
 
-    // Aplicar mapa do setup selecionado a partir dos favoritos
     const aplicarSetup = async (setupId: number) => {
         const favorito = favoritos.find(f => f.id === setupId);
         if (favorito) {
-            const mapPedalchip = favorito.pedalChip > 0 && favorito.pedalChip <= 6
-                ? `MAP${favorito.pedalChip}`
-                : null;
-            const mapPiggyback = favorito.piggyBack > 0 
-                ? `MAP${favorito.piggyBack}` 
-                : null;
-
+            const mapPedalchip = favorito.pedalChip > 0 && favorito.pedalChip <= 6 ? `MAP${favorito.pedalChip}` : null;
+            const mapPiggyback = favorito.piggyBack > 0 ? `MAP${favorito.piggyBack}` : null;
             const modoEspecialPedalchip =
-                favorito.pedalChip === 7
-                    ? 'eco'
-                    : favorito.pedalChip === 8
-                    ? 'Valet'
-                    : null;
-            
+                favorito.pedalChip === 7 ? 'eco' :
+                favorito.pedalChip === 8 ? 'Valet' : null;
             await salvarPedalchipMap(mapPedalchip);
-            if (modoEspecialPedalchip) {
-                await salvarModoSelecionado(modoEspecialPedalchip);
-            }
+            if (modoEspecialPedalchip) await salvarModoSelecionado(modoEspecialPedalchip);
             await salvarPiggybackMap(mapPiggyback);
         }
     };
 
-    // Handler para selecionar setup
     const handleSetupPress = (setupId: number) => {
-        if (setupSelecionado === setupId) {
-            // Desselecionar setup
-            salvarSetupSelecionado(null);
-        } else {
-            // Selecionar setup e aplicar mapas
-            salvarSetupSelecionado(setupId);
-            aplicarSetup(setupId);
-        }
+        if (setupSelecionado === setupId) { salvarSetupSelecionado(null); }
+        else { salvarSetupSelecionado(setupId); aplicarSetup(setupId); }
     };
+
+    // ─────────────────────────────────────────────────────────────────────────
+    // RENDER
+    // ─────────────────────────────────────────────────────────────────────────
 
     return (
         <SafeAreaView key={theme} className="flex-1 bg-tork-bg-light dark:bg-tork-bg-dark">
-            <Header titulo={t('Painel De Controle')} botaoEsquerda="menu" showInfoButton onMenuPress={() => setSidebarVisible(true)}/>
+            <Header titulo={t('Painel De Controle')} botaoEsquerda="menu" showInfoButton onMenuPress={() => setSidebarVisible(true)} />
             <ScrollView className="flex-1 px-4" contentContainerStyle={{ paddingBottom: 100 }}>
-                {/* Exibição do carro selecionado (vindo do context) */}
+
+                {/* Carro selecionado */}
                 <View className="mt-6">
                     {carregandoCarro ? (
                         <View className="items-center justify-center py-10">
@@ -547,54 +416,53 @@ export default function Home() {
                     ) : carroId && carroNome ? (
                         <View className="bg-white dark:bg-tork-bg-dark p-4 mb-4">
                             <View className="flex-row w-full items-center">
-                                <Pressable
-                                    onPress={handleNetflix}
-                                    className="mr-4"
-                                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
-                                >    
+                                <Pressable onPress={handleNetflix} className="mr-4" hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}>
                                     <View className="w-20 h-20 rounded-full overflow-hidden border border-red-600 bg-gray-200 dark:bg-gray-700 items-center justify-center mr-4">
                                         {carroSelecionadoFotoSource ? (
-                                            <Image
-                                                source={carroSelecionadoFotoSource}
-                                                style={{ width: 80, height: 80 }}
-                                                resizeMode="contain"
-                                            />
+                                            <Image source={carroSelecionadoFotoSource} style={{ width: 80, height: 80 }} resizeMode="contain" />
                                         ) : carroFotoUrl ? (
-                                            <Image
-                                                source={{ uri: carroFotoUrl }}
-                                                style={{ width: 80, height: 80 }}
-                                                resizeMode="cover"
-                                            />
+                                            <Image source={{ uri: carroFotoUrl }} style={{ width: 80, height: 80 }} resizeMode="cover" />
                                         ) : (
                                             <Ionicons name="car" size={32} color="#666" />
                                         )}
                                     </View>
                                 </Pressable>
-                                {/* Nome e descrição do carro */}
+
                                 <View className="flex-1 mt-3">
                                     <Text className="text-lg font-bold dark:text-white">
-                                        {dispositivoSelecionado 
-                                            ? dispositivoSelecionado === "pedalchip" 
-                                                ? "Pedalchip" 
-                                                : "Piggyback"
-                                            : carroNome
-                                        }
+                                        {dispositivoSelecionado
+                                            ? dispositivoSelecionado === "pedalchip" ? "Pedalchip" : "Piggyback"
+                                            : carroNome}
                                     </Text>
                                     <Text className="text-sm text-gray-500 dark:text-gray-400 mt-1">
-                                        {dispositivoSelecionado 
-                                            ? carroNome
-                                            : t('Carro selecionado')
-                                        }
+                                        {dispositivoSelecionado ? carroNome : t('Carro selecionado')}
                                     </Text>
+                                    
+                                    {/* Indicador sutil de dispositivos vinculados */}
+                                    {carroSelecionado?.dispositivos && carroSelecionado.dispositivos.length > 0 && (
+                                        <View className="flex-row mt-1 gap-1">
+                                            {carroSelecionado.dispositivos.map(d => (
+                                                <View
+                                                    key={d.tipo}
+                                                    className={`
+                                                        flex-row items-center px-1.5 py-0.5 rounded-full
+                                                        ${isDeviceConnected(d.id)
+                                                            ? 'bg-green-100 dark:bg-green-900/30'
+                                                            : 'bg-gray-100 dark:bg-gray-800'}
+                                                    `}
+                                                >
+                                                    <View className={`w-1.5 h-1.5 rounded-full mr-1 ${isDeviceConnected(d.id) ? 'bg-green-500' : 'bg-gray-400'}`} />
+                                                    <Text className={`text-xs ${isDeviceConnected(d.id) ? 'text-green-700 dark:text-green-400' : 'text-gray-500'}`}>
+                                                        {d.tipo === 'G_PEDAL' ? 'G Pedal' : 'P Tork'}
+                                                    </Text>
+                                                </View>
+                                            ))}
+                                        </View>
+                                    )}
                                 </View>
-                                <Pressable
-                                    hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }}
-                                    style={{ zIndex: 99 }}
-                                    onPress={handleButtonBluetooth}
-                                >
-                                    <Bluetooth
-                                        color={isConnected ? "#10b981" : "#FF0000"}
-                                    />
+
+                                <Pressable hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }} style={{ zIndex: 99 }} onPress={handleButtonBluetooth}>
+                                    <Bluetooth color={isConnected ? "#10b981" : "#FF0000"} />
                                     {isConnected && (
                                         <View className="absolute -top-1 -right-1 w-3 h-3 bg-green-500 rounded-full border border-white dark:border-tork-bg-dark" />
                                     )}
@@ -602,42 +470,26 @@ export default function Home() {
                             </View>
                         </View>
                     ) : (
-                        <View className="items-center justify-center py-10">    
-                            <Text className="text-gray-500 dark:text-gray-400">
-                                {t('Nenhum carro selecionado')}
-                            </Text>
-                            
+                        <View className="items-center justify-center py-10">
+                            <Text className="text-gray-500 dark:text-gray-400">{t('Nenhum carro selecionado')}</Text>
                             <Pressable
                                 className="mt-4 bg-tork-red px-6 py-3 rounded-full"
                                 onPress={() => router.push('/(SignIn)/garagem-netflix')}
                             >
-                                <Text className="text-white font-saira-semibold">
-                                    {t('Selecionar carro')}
-                                </Text>
+                                <Text className="text-white font-saira-semibold">{t('Selecionar carro')}</Text>
                             </Pressable>
                         </View>
                     )}
                 </View>
 
-                
-
-                {/* Barra de setups favoritados */}
+                {/* Setups favoritados */}
                 <View className="items-center mt-3 mb-5">
-                    <ScrollView 
-                        horizontal 
-                        showsHorizontalScrollIndicator={false}
-                        contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}
-                    >
+                    <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1, justifyContent: 'center' }}>
                         <View className="flex-row bg-tork-gray-pannel dark:bg-tork-dark-gray rounded-full px-1.5 py-1.5">
                             {favoritos.length === 0 ? (
                                 <View className="px-4 py-2">
-                                    <Pressable
-                                        onPress={() => router.push('/(SignIn)/(Configuracoes)/meu-setup')}
-                                        className="items-center justify-center"
-                                    >
-                                        <Text className="text-gray-400 text-sm">
-                                            {t('Nenhum setup favoritado')}
-                                        </Text>
+                                    <Pressable onPress={() => router.push('/(SignIn)/(Configuracoes)/meu-setup')} className="items-center justify-center">
+                                        <Text className="text-gray-400 text-sm">{t('Nenhum setup favoritado')}</Text>
                                     </Pressable>
                                 </View>
                             ) : (
@@ -648,24 +500,10 @@ export default function Home() {
                                             key={setup.id}
                                             onPress={() => handleSetupPress(setup.id)}
                                             activeOpacity={0.7}
-                                            className={`px-4 py-2 rounded-full mx-0.5 ${
-                                                isSelected
-                                                    ? 'bg-tork-red'
-                                                    : 'bg-transparent'
-                                            }`}
-                                            style={{
-                                                minWidth: 70,
-                                                alignItems: 'center',
-                                            }}
+                                            className={`px-4 py-2 rounded-full mx-0.5 ${isSelected ? 'bg-tork-red' : 'bg-transparent'}`}
+                                            style={{ minWidth: 70, alignItems: 'center' }}
                                         >
-                                            <Text
-                                                className={`text-sm font-saira-semibold ${
-                                                    isSelected
-                                                        ? 'text-white'
-                                                        : 'text-gray-600 dark:text-gray-300'
-                                                }`}
-                                                numberOfLines={1}
-                                            >
+                                            <Text className={`text-sm font-saira-semibold ${isSelected ? 'text-white' : 'text-gray-600 dark:text-gray-300'}`} numberOfLines={1}>
                                                 {setup.titulo}
                                             </Text>
                                         </TouchableOpacity>
@@ -679,28 +517,22 @@ export default function Home() {
                 {/* Painel dos botões */}
                 <View className="items-center mt-4 mb-4">
                     <View className="w-[95%] max-w-[400px]">
-                        {/* Botao Off */}
                         <View className="w-full h-14 mb-5">
                             {(() => {
-                                const isOffSelected = dispositivoSelecionado === "pedalchip" 
-                                    ? pedalchipSelecionado === null 
-                                    : piggybackSelecionado === null;
+                                const isOffSelected = dispositivoSelecionado === "pedalchip" ? pedalchipSelecionado === null : piggybackSelecionado === null;
                                 return (
-                                    <BotaoPadrao 
+                                    <BotaoPadrao
                                         onPress={() => {
-                                            if (dispositivoSelecionado === "pedalchip") {
-                                                salvarPedalchipMap(null);
-                                            } else if (dispositivoSelecionado === "piggyback") {
-                                                salvarPiggybackMap(null);
-                                            }
+                                            if (dispositivoSelecionado === "pedalchip") salvarPedalchipMap(null);
+                                            else if (dispositivoSelecionado === "piggyback") salvarPiggybackMap(null);
                                         }}
                                         varianteFonte={"saira-medium"}
                                         varianteBackgroundLight={isOffSelected ? "red" : "gray"}
-                                        varianteTextColor={isOffSelected? "white" : "black"}
-                                        varianteTextColorBlack={isOffSelected? "white": "white"}
+                                        varianteTextColor={isOffSelected ? "white" : "black"}
+                                        varianteTextColorBlack={isOffSelected ? "white" : "white"}
                                         varianteBackgroundDark={isOffSelected ? "red" : "dark-gray"}
                                         border={isOffSelected ? "gray" : "gray"}
-                                        borderBlack={isOffSelected ? "red": "gray"}
+                                        borderBlack={isOffSelected ? "red" : "gray"}
                                     >
                                         OFF
                                     </BotaoPadrao>
@@ -708,27 +540,20 @@ export default function Home() {
                             })()}
                         </View>
 
-                        {/* Grid de botões MAP - usando flexbox */}
                         <View className="flex-row flex-wrap justify-between gap-2">
                             {["MAP1", "MAP2", "MAP3", "MAP4", "MAP5", "MAP6"].map((map) => {
-                                const isSelected = dispositivoSelecionado === "pedalchip" 
-                                    ? pedalchipSelecionado === map 
-                                    : piggybackSelecionado === map;
-                                
+                                const isSelected = dispositivoSelecionado === "pedalchip" ? pedalchipSelecionado === map : piggybackSelecionado === map;
                                 return (
                                     <View key={map} className="w-[48%] h-14 mb-3">
-                                        <BotaoPadrao 
+                                        <BotaoPadrao
                                             onPress={() => {
-                                                if (dispositivoSelecionado === "pedalchip") {
-                                                    salvarPedalchipMap(map);
-                                                } else if (dispositivoSelecionado === "piggyback") {
-                                                    salvarPiggybackMap(map);
-                                                }
+                                                if (dispositivoSelecionado === "pedalchip") salvarPedalchipMap(map);
+                                                else if (dispositivoSelecionado === "piggyback") salvarPiggybackMap(map);
                                             }}
                                             varianteFonte={"saira-medium"}
                                             varianteBackgroundLight={isSelected ? "red" : "gray"}
-                                            varianteTextColor={isSelected? "white" : "black"}
-                                            varianteTextColorBlack={isSelected? "white": "white"}
+                                            varianteTextColor={isSelected ? "white" : "black"}
+                                            varianteTextColorBlack={isSelected ? "white" : "white"}
                                             varianteBackgroundDark={isSelected ? "red" : "dark-gray"}
                                             border={isSelected ? "gray" : "gray"}
                                             borderBlack={isSelected ? "red" : "gray"}
@@ -740,30 +565,21 @@ export default function Home() {
                             })}
                         </View>
 
-                        {/* Interface de modos (Para pedalchip) */}
                         {dispositivoSelecionado === "pedalchip" && (
                             <View className="mt-6 w-full">
-                                <ModosBar
-                                    modos={modos}
-                                    modoSelecionado={modoSelecionado}
-                                    onModoPress={handleModoPress}
-                                />
+                                <ModosBar modos={modos} modoSelecionado={modoSelecionado} onModoPress={handleModoPress} />
                             </View>
                         )}
                     </View>
                 </View>
             </ScrollView>
+
             <BottomBar
                 active={dispositivoSelecionado}
                 onPressPedalchip={() => setDispositivoSelecionado("pedalchip")}
                 onPressPiggyback={() => setDispositivoSelecionado("piggyback")}
             />
-            <SideBar 
-                isVisible={isSidebarVisible}
-                onClose={() => setSidebarVisible(false)}
-            />
-            
-            {/* Popup de confirmação para Block */}
+            <SideBar isVisible={isSidebarVisible} onClose={() => setSidebarVisible(false)} />
             <PopUpBlock
                 isVisible={showBlockPopup}
                 toggleModal={() => setShowBlockPopup(false)}

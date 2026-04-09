@@ -17,7 +17,7 @@ import Modelos from "@/src/components/MinhaGaragem/Modelos";
 import { ModeloFotoCarroId, getModeloById } from "@/src/constants/modelosFotoCarro";
 import { Bluetooth, Trash2 } from "lucide-react-native";
 import PopUp from "@/src/components/Popups/popup";
-
+import api from "@/services/axios";
 
 export default function EditarCarro() {
     const { theme } = useAppTheme();
@@ -35,6 +35,7 @@ export default function EditarCarro() {
     const [Foto, setFoto] = useState<string | null>(null);
     const [modeloSelecionado, setModeloSelecionado] = useState<ModeloFotoCarroId | null>(null);
     const [nome, setNome] = useState("");
+    const [dispositivosSalvos, setDispositivosSalvos] = useState<any[]>([]);
 
     // Estado para controlar a exibição do frame de upload
     const [showFrameUpload, setShowFrameUpload] = useState(false);
@@ -83,6 +84,15 @@ export default function EditarCarro() {
                     setModeloSelecionado(carro.fotoModelo.modelo_id as ModeloFotoCarroId);
                     setFoto(null);
                 }
+
+                // Buscar dispositivos salvos
+                api.get(`/carro/${carroId}/dispositivos-salvos`)
+                    .then(response => {
+                        setDispositivosSalvos(response.data.dispositivos || []);
+                    })
+                    .catch(error => {
+                        console.error('Erro ao buscar dispositivos salvos:', error);
+                    });
                 
                 setLoading(false);
             } else {
@@ -326,7 +336,20 @@ export default function EditarCarro() {
                             <Text className='text-black dark:text-white font-saira-regular text-base mb-4'>
                                 {t('Dispositivos do veículo:')}
                             </Text>
-                            
+                            {dispositivosSalvos.length > 0 ? (
+                                dispositivosSalvos.map((device, index) => (
+                                    <View key={index} className="flex-row items-center mb-2">
+                                        <Bluetooth size={16} color={theme === 'dark' ? '#ffffff' : '#000000'} />
+                                        <Text className="text-black dark:text-white font-saira-medium ml-2">
+                                            {device.nome || device.id} ({device.tipo})
+                                        </Text>
+                                    </View>
+                                ))
+                            ) : (
+                                <Text className="text-gray-500 font-saira-medium mb-2">
+                                    {t('Nenhum dispositivo salvo.')}
+                                </Text>
+                            )}
                         </View>
 
                         <TouchableOpacity 
