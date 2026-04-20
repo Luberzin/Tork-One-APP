@@ -4,7 +4,7 @@
     "slug": "tork-app",
     "version": "1.2.5",
     "orientation": "portrait",
-    "icon": "./assets/images/logo-tela-escura.png",
+    "icon": "./assets/images/logoTorkApp.png",
     "scheme": "torkone",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
@@ -22,7 +22,7 @@
       "versionCode": 9,
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
-        "foregroundImage": "./assets/images/logo-tela-escura.png"
+        "foregroundImage": "./assets/images/logoTorkApp.png"
       },
       "permissions": [
         "BLUETOOTH",
@@ -43,7 +43,7 @@
     },
     "web": {
       "output": "static",
-      "favicon": "./assets/images/logo-tela-clara.png",
+      "favicon": "./assets/images/logoTorkApp.png",
       "bundler": "metro"
     },
     "plugins": [
@@ -51,7 +51,7 @@
       [
         "expo-splash-screen",
         {
-          "image": "./assets/images/splash-icon.png",
+          "image": "./assets/images/logoTorkApp.png",
           "imageWidth": 200,
           "resizeMode": "contain",
           "backgroundColor": "#ffffff",

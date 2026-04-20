@@ -575,7 +575,7 @@ export default function Home() {
                                     <Text className="text-lg font-bold dark:text-white">
                                         {dispositivoSelecionado 
                                             ? dispositivoSelecionado === "pedalchip" 
-                                                ? "Pedalchip" 
+                                                ? "Pedal Chip" 
                                                 : "Piggyback"
                                             : carroNome
                                         }

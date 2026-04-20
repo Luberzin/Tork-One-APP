@@ -76,7 +76,7 @@ export default function BottomBar({
                   : "text-black dark:text-white font-saira-semibold"
               }`}
             >
-              Pedalchip
+              Pedal Chip
             </Text>
           </TouchableOpacity>
         )}
