@@ -68,10 +68,10 @@ export default function CardSetup({ id, titulo, pedalChip, piggyBack, onShowPopu
             {/* Subtítulos lado a lado */}
             <View className='flex-row gap-4 mb-3'>
                 <Text className='text-tork-light-gray text-base font-saira'>
-                    Pedal Chip: <Text className='font-semibold'>{pedalChip === 7 ? 'Eco' : pedalChip === 8 ? 'Valet' : pedalChip}</Text>
+                    {'Pedal Chip: '}<Text className='font-semibold'>{pedalChip === 7 ? 'Eco' : pedalChip === 8 ? 'Valet' : pedalChip}</Text>
                 </Text>
                 <Text className='text-tork-light-gray text-base font-saira'>
-                    Piggy Back: <Text className='font-semibold'>{piggyBack}</Text>
+                    {'Piggy Back: '}<Text className='font-semibold'>{piggyBack}</Text>
                 </Text>
             </View>
 

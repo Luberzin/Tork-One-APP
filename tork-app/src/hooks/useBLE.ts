@@ -232,6 +232,11 @@ export default function useBLE() {
   };
 
   const scanForDevices = useCallback(async () => {
+    if (isScanning) {
+      console.log("⚠️ Scan já em andamento, ignorando nova solicitação");
+      return;
+    }
+
     try {
       const hasPermissions = await requestPermissions();
       if (!hasPermissions) {
@@ -290,7 +295,7 @@ export default function useBLE() {
       console.error("❌ Scan error:", error);
       setIsScanning(false);
     }
-  }, [bluetoothState]);
+  }, [bluetoothState, isScanning]);
 
   const stopScanning = useCallback(() => {
     try {
