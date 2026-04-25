@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback } from "react";
 import { View, Text, TouchableOpacity, Alert, ActivityIndicator } from "react-native";
 import * as ImagePicker from 'expo-image-picker';
 import { useAuth } from "@/src/context/authContext";
@@ -6,7 +6,7 @@ import { useCarros } from "@/src/hooks/useCarros";
 import { useIdioma } from "@/src/hooks/useIdioma";
 import { useAppTheme } from "@/src/hooks/useTemaTom";
 import { useTranslation } from "react-i18next";
-import { useLocalSearchParams, useRouter } from "expo-router";
+import { useLocalSearchParams, useRouter, useFocusEffect } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
 import Header from "@/src/components/Header";
 import InputFoto from "@/src/components/MinhaGaragem/InputFoto";
@@ -64,45 +64,47 @@ export default function EditarCarro() {
         }
     };
 
-    // Carregar os dados do carro quando o componente montar
-    useEffect(() => {
-        // Se o usuário acabou de deletar, interrompe a verificação para não expulsá-lo da tela
-        if (isDeleted) return;
+    // Carregar os dados do carro quando a tela entrar em foco
+    useFocusEffect(
+        useCallback(() => {
+            // Se o usuário acabou de deletar, interrompe a verificação para não expulsá-lo da tela
+            if (isDeleted) return;
 
-        if (carroId && carros) {
-            const carro = getCarroById(carroId);
-            if (carro) {
-                setNome(carro.NM_carro);
-                
-                // Se tem foto custom
-                if (carro.fotoCustomizada) {
-                    setFoto(carro.fotoCustomizada.url);
-                    setModeloSelecionado(null);
-                } 
-                // Se tem modelo predefinido
-                else if (carro.fotoModelo) {
-                    setModeloSelecionado(carro.fotoModelo.modelo_id as ModeloFotoCarroId);
-                    setFoto(null);
-                }
+            if (carroId && carros) {
+                const carro = getCarroById(carroId);
+                if (carro) {
+                    setNome(carro.NM_carro);
+                    
+                    // Se tem foto custom
+                    if (carro.fotoCustomizada) {
+                        setFoto(carro.fotoCustomizada.url);
+                        setModeloSelecionado(null);
+                    } 
+                    // Se tem modelo predefinido
+                    else if (carro.fotoModelo) {
+                        setModeloSelecionado(carro.fotoModelo.modelo_id as ModeloFotoCarroId);
+                        setFoto(null);
+                    }
 
-                // Buscar dispositivos salvos
-                api.get(`/carro/${carroId}/dispositivos-salvos`)
-                    .then(response => {
-                        setDispositivosSalvos(response.data.dispositivos || []);
-                    })
-                    .catch(error => {
-                        console.error('Erro ao buscar dispositivos salvos:', error);
+                    // Buscar dispositivos salvos novamente sempre que entrar na tela
+                    api.get(`/carro/${carroId}/dispositivos-salvos`)
+                        .then(response => {
+                            setDispositivosSalvos(response.data.dispositivos || []);
+                        })
+                        .catch(error => {
+                            console.error('Erro ao buscar dispositivos salvos:', error);
+                        });
+                    
+                    setLoading(false);
+                } else {
+                    // Só executa o back automático se NÃO for um processo de deleção
+                    showPopup(t('Veículo não encontrado'), () => {
+                        router.back();
                     });
-                
-                setLoading(false);
-            } else {
-                // Só executa o back automático se NÃO for um processo de deleção
-                showPopup(t('Veículo não encontrado'), () => {
-                    router.back();
-                });
+                }
             }
-        }
-    }, [carroId, carros, isDeleted]);
+        }, [carroId, carros, isDeleted])
+    );
 
     const handlePressCameraIcon = () => {
         setShowFrameUpload(true);

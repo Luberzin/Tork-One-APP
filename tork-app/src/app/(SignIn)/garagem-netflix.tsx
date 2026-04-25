@@ -66,11 +66,13 @@ export default function Garagem() {
         });
 
         // Salvar no context e AsyncStorage (aguardar para garantir persistência)
+        // Incluir dispositivos BLE vinculados para reconexão automática na Home
         await selecionarCarro({
             id: carro.id,
             nome: carro.NM_carro,
             ...(fotoUri && { fotoUrl: fotoUri }),
             ...(fotoModeloId && { fotoModeloId }),
+            ...(carro.dispositivos?.length > 0 && { dispositivos: carro.dispositivos }),
         });
 
         router.replace('/(SignIn)/home');

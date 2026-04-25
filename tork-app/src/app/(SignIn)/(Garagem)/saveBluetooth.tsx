@@ -3,7 +3,7 @@ import Header from "@/src/components/Header";
 import { useBLEContext } from "@/src/context/BLEContext";
 import { useAppTheme } from "@/src/hooks/useTemaTom";
 import { useRouter, useLocalSearchParams } from "expo-router";
-import { useState, useEffect, useCallback } from "react";
+import { useState, useEffect, useCallback, useRef } from "react";
 import {
   View,
   Text,
@@ -47,7 +47,7 @@ export default function SaveBluetoothConnection() {
   const [refreshing, setRefreshing] = useState(false);
   const [connectingId, setConnectingId] = useState<string | null>(null);
   const [linkingId, setLinkingId] = useState<string | null>(null);
-  const [autoConnectTried, setAutoConnectTried] = useState(false);
+  const autoConnectTriedRef = useRef(false);
 
   const isDark = theme === "dark";
 
@@ -66,49 +66,57 @@ export default function SaveBluetoothConnection() {
 
   // ── Auto-reconexão aos dispositivos salvos ──────────────────────────────────
 
+  // ==========================================
+  // 1. RECUPERAÇÃO DE ESTADO AO ENTRAR
+  // ==========================================
   useEffect(() => {
     let isMounted = true;
 
     const init = async () => {
-      if (bluetoothState !== State.PoweredOn || autoConnectTried) return;
+      if (bluetoothState === State.PoweredOn) {
+        
+        // 1. Autoconnect se houver id_carro
+        const carId = Array.isArray(id_carro) ? id_carro[0] : id_carro;
+        if (carId && !autoConnectTriedRef.current) {
+          autoConnectTriedRef.current = true; // marca imediatamente para não repetir se o useEffect rodar novamente por acidente
+          try {
+            const response = await api.get(`/carro/${carId}/dispositivos-salvos`);
+            const dispositivosSalvos: DispositivoSalvo[] = response?.data?.dispositivos ?? [];
 
-      const carId = Array.isArray(id_carro) ? id_carro[0] : id_carro;
-
-      if (carId) {
-        try {
-          const response = await api.get(`/carro/${carId}/dispositivos-salvos`);
-          const dispositivosSalvos: DispositivoSalvo[] = response?.data?.dispositivos ?? [];
-
-          for (const dispositivo of dispositivosSalvos) {
-            if (!isMounted) break;
-            if (!dispositivo?.id || isDeviceConnected(dispositivo.id)) continue;
-
-            try {
-              await connectToDevice({
-                id: dispositivo.id,
-                name: dispositivo.nome ?? null,
-                rssi: null,
-              });
-            } catch (error) {
-              console.warn("Falha ao reconectar dispositivo salvo:", dispositivo.id, error);
+            for (const dispositivo of dispositivosSalvos) {
+              if (!isMounted) break;
+              if (!dispositivo?.id || isDeviceConnected(dispositivo.id)) continue;
+              
+              try {
+                await connectToDevice({
+                  id: dispositivo.id,
+                  name: dispositivo.nome ?? null,
+                  rssi: null,
+                });
+              } catch (error) {
+                console.warn("Falha ao reconectar dispositivo salvo:", dispositivo.id, error);
+              }
             }
+          } catch (error) {
+            console.error("Erro ao buscar dispositivos salvos:", error);
           }
-        } catch (error) {
-          console.error("Erro ao buscar dispositivos salvos:", error);
+        }
+
+        // 2. Inicia o scan automaticamente para achar novos (se não estiver escaneando)
+        if (!isScanning && isMounted) {
+          scanForDevices();
         }
       }
-
-      if (!isScanning && isMounted) scanForDevices();
-      if (isMounted) setAutoConnectTried(true);
     };
 
     const timeout = setTimeout(init, 2000);
+
     return () => {
       isMounted = false;
       clearTimeout(timeout);
       stopScanning();
     };
-  }, [autoConnectTried, bluetoothState, connectToDevice, id_carro, isDeviceConnected, scanForDevices, stopScanning]);
+  }, [bluetoothState]);
 
   // ── Helpers ─────────────────────────────────────────────────────────────────
 

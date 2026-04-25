@@ -86,7 +86,7 @@ export default function RootLayout() {
         translucent={true}
       />
       <QueryClientProvider client={queryClient}>
-        <LanguageProvider> {/* 🌍 MOVIDO PARA CÁ: Agora todos abaixo dele podem ser traduzidos */}
+        <LanguageProvider>
           <AuthContextProvider>
             <CarroSelecionadoProvider>
               <BLEProvider useBLEHook={useBLE}>

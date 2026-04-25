@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback, useRef } from 'react';
+import React, { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import Header from "@/src/components/Header";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { View, Text, Image, ActivityIndicator, ScrollView, Pressable, TouchableOpacity } from 'react-native';
@@ -16,6 +16,8 @@ import ModosBar, { ModoConfig } from '@/src/components/ModosBar';
 import { useTranslation } from 'react-i18next';
 import BotaoPadrao from '@/src/components/BotaoPadrao';
 import PopUpBlock from '@/src/components/Popups/popupBlock';
+import { isSupportedDevice } from '@/utils/deviceIdentifier';
+import api from '@/services/axios';
 import { useAppTheme } from '@/src/hooks/useTemaTom';
 import { useRouter } from 'expo-router';
 import { GtoP, PtoG, MODO_STRING_TO_BYTE, BYTE_TO_MODO_STRING, LETTER_BYTE_TO_MAP, isValidLetterByte } from '@/utils/MapConverter';
@@ -36,7 +38,7 @@ export default function Home() {
     const { favoritos } = useFavoritos();
     const { autoStop } = useConfiguracoes();
     const { currentWidget, isLoading: isWidgetLoading } = useWidget();
-    const { carroSelecionado, carregando: carregandoCarro, limparCarro } = useCarroSelecionado();
+    const { carroSelecionado, carregando: carregandoCarro, limparCarro, selecionarCarro } = useCarroSelecionado();
 
     const carroId = carroSelecionado?.id?.toString();
     const carroNome = carroSelecionado?.nome;
@@ -80,69 +82,220 @@ export default function Home() {
         connectToDevice,
         isDeviceConnected,
         bluetoothState,
+        scanForDevices,
+        stopScanning,
+        allDevices,
+        isScanning,
     } = useBLEContext();
 
     // ─────────────────────────────────────────────────────────────────────────
     // AUTO-CONEXÃO AOS DISPOSITIVOS SALVOS NO CARRO
     //
-    // Dispara uma única vez quando:
-    //   1. O carregamento do carro terminou (carregando = false)
-    //   2. Há um carro selecionado com dispositivos vinculados
-    //   3. O Bluetooth está ligado (PoweredOn)
+    // Fluxo:
+    //   1. Quando BT está ligado e há dispositivos salvos no carro, inicia scan
+    //   2. Ao encontrar dispositivos salvos no scan, mostra popup ao usuário
+    //   3. Só conecta se o usuário confirmar
     //
-    // Usa uma ref para garantir que a tentativa ocorra apenas uma vez por
-    // montagem do componente, mesmo que os estados dependentes mudem.
+    // Usa refs para garantir que a tentativa ocorra apenas uma vez por
+    // montagem do componente.
     // ─────────────────────────────────────────────────────────────────────────
     const autoConnectTentado = useRef(false);
+    const scanAutoConnectTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
+    const [showAutoConnectPopup, setShowAutoConnectPopup] = useState(false);
+    const [dispositivosEncontrados, setDispositivosEncontrados] = useState<
+        { id: string; nome: string | null }[]
+    >([]);
+    const [isAutoConnecting, setIsAutoConnecting] = useState(false);
+    const [indiceDispositivoAtual, setIndiceDispositivoAtual] = useState(0);
+    const dispositivosFetched = useRef(false);
 
+    // ── Fallback: buscar dispositivos do backend quando não estão no contexto ──
+    // Isso cobre o cenário de cold start onde o carro é restaurado do AsyncStorage
+    // sem o array de dispositivos.
     useEffect(() => {
-        // Aguarda BT e carregamento do carro
+        if (carregandoCarro) return;
+        if (!carroSelecionado?.id) return;
+        if (carroSelecionado.dispositivos && carroSelecionado.dispositivos.length > 0) return;
+        if (dispositivosFetched.current) return;
+
+        dispositivosFetched.current = true;
+
+        const fetchDispositivos = async () => {
+            try {
+                console.log(`🔎 Home: buscando dispositivos salvos do backend para carro ${carroSelecionado.id}...`);
+                const response = await api.get(`/carro/${carroSelecionado.id}/dispositivos-salvos`);
+                const dispositivos = response?.data?.dispositivos ?? [];
+
+                if (dispositivos.length > 0) {
+                    console.log(`✅ Home: ${dispositivos.length} dispositivo(s) encontrado(s) no backend:`,
+                        dispositivos.map((d: any) => `${d.nome ?? 'sem nome'} (${d.id})`).join(', ')
+                    );
+                    // Atualizar o contexto com os dispositivos
+                    await selecionarCarro({
+                        ...carroSelecionado,
+                        dispositivos,
+                    });
+                } else {
+                    console.log('ℹ️ Home: nenhum dispositivo vinculado a este carro no backend');
+                }
+            } catch (error) {
+                console.warn('⚠️ Home: falha ao buscar dispositivos do backend:', error);
+            }
+        };
+
+        fetchDispositivos();
+    }, [carregandoCarro, carroSelecionado, selecionarCarro]);
+
+    // Reseta o flag de fetch quando o carro muda
+    useEffect(() => {
+        dispositivosFetched.current = false;
+    }, [carroSelecionado?.id]);
+
+    // Inicia o scan quando BT está ligado e existem dispositivos salvos
+    useEffect(() => {
         if (bluetoothState !== State.PoweredOn) return;
         if (carregandoCarro) return;
-        if (autoConnectTentado.current) return;
 
         const dispositivos = carroSelecionado?.dispositivos;
         if (!dispositivos || dispositivos.length === 0) return;
 
+        // Só tenta uma vez por ciclo (aguarda dispositivos existirem antes de marcar)
+        if (autoConnectTentado.current) return;
+
+        // Verifica se todos já estão conectados
+        const todosConectados = dispositivos.every(d => isDeviceConnected(d.id));
+        if (todosConectados) {
+            autoConnectTentado.current = true;
+            return;
+        }
+
         autoConnectTentado.current = true;
+        console.log('🔍 Home: iniciando scan para reconexão automática...');
+        console.log('🔍 Home: dispositivos salvos:', dispositivos.map(d => `${d.nome ?? 'sem nome'} (${d.id})`).join(', '));
 
-        const tentarConectar = async () => {
-            console.log(`🔵 Home: tentando reconectar ${dispositivos.length} dispositivo(s) salvo(s)...`);
+        // Aguarda um pouco e inicia o scan
+        scanAutoConnectTimeout.current = setTimeout(() => {
+            console.log('🔍 Home: executando scanForDevices...');
+            scanForDevices();
+        }, 1500);
 
-            for (const dispositivo of dispositivos) {
-                // Pula se já estiver conectado
-                if (isDeviceConnected(dispositivo.id)) {
-                    console.log(`✅ Home: ${dispositivo.nome ?? dispositivo.id} já conectado, pulando`);
-                    continue;
-                }
-
-                try {
-                    console.log(`🔌 Home: conectando a ${dispositivo.nome ?? dispositivo.id} (${dispositivo.tipo})`);
-                    await connectToDevice({
-                        id: dispositivo.id,
-                        name: dispositivo.nome ?? null,
-                        rssi: null,
-                    });
-                    console.log(`✅ Home: ${dispositivo.nome ?? dispositivo.id} conectado`);
-                } catch (error) {
-                    // Falha silenciosa — o usuário pode conectar manualmente pela tela de BT
-                    console.warn(`⚠️ Home: falha ao conectar ${dispositivo.id}:`, error);
-                }
+        return () => {
+            if (scanAutoConnectTimeout.current) {
+                clearTimeout(scanAutoConnectTimeout.current);
             }
         };
-
-        tentarConectar();
     }, [
         bluetoothState,
         carregandoCarro,
         carroSelecionado,
-        connectToDevice,
         isDeviceConnected,
+        scanForDevices,
     ]);
 
-    // Reseta a flag quando o carro selecionado muda (usuário trocou de carro)
+    // Monitora os resultados do scan para encontrar dispositivos salvos
+    const dispositivosSalvos = carroSelecionado?.dispositivos ?? [];
+
+    const dispositivosSalvosEncontrados = useMemo(() => {
+        if (dispositivosSalvos.length === 0 || allDevices.length === 0) return [];
+
+        const encontrados = dispositivosSalvos.filter(salvo => {
+            // Não incluir se já está conectado
+            if (isDeviceConnected(salvo.id)) return false;
+            // Verificar se apareceu no scan
+            return allDevices.some(scanned => scanned.id === salvo.id);
+        });
+
+        if (allDevices.length > 0) {
+            console.log(`🔍 Home: scan encontrou ${allDevices.length} dispositivo(s):`,
+                allDevices.map(d => `${d.name ?? 'sem nome'} (${d.id})`).join(', ')
+            );
+            console.log(`🔍 Home: match com salvos: ${encontrados.length}`);
+        }
+
+        return encontrados;
+    }, [dispositivosSalvos, allDevices, isDeviceConnected]);
+
+    // Quando encontrar dispositivos salvos no scan, aguarda um tempo para
+    // capturar todos os dispositivos antes de exibir o popup sequencial.
+    const popupMostrado = useRef(false);
+
+    useEffect(() => {
+        if (dispositivosSalvosEncontrados.length > 0) {
+            setDispositivosEncontrados(prev => {
+                const novos = dispositivosSalvosEncontrados.filter(
+                    novo => !prev.some(existente => existente.id === novo.id)
+                );
+                if (novos.length > 0) {
+                    const atualizados = [...prev, ...novos.map(d => ({ id: d.id, nome: d.nome }))];
+                    console.log(`📡 Home: Adicionando ${novos.length} novo(s) dispositivo(s) salvo(s) à fila do popup.`);
+                    return atualizados;
+                }
+                return prev;
+            });
+
+            if (!showAutoConnectPopup) {
+                setShowAutoConnectPopup(true);
+            }
+        }
+    }, [dispositivosSalvosEncontrados, showAutoConnectPopup]);
+
+    // Dispositivo atualmente exibido no popup
+    const dispositivoAtual = dispositivosEncontrados[indiceDispositivoAtual] ?? null;
+
+    // Handler: confirmar conexão do dispositivo atual
+    const confirmarAutoConexao = useCallback(async () => {
+        const dispositivo = dispositivosEncontrados[indiceDispositivoAtual];
+        if (!dispositivo) return;
+
+        setIsAutoConnecting(true);
+        console.log(`🔵 Home: usuário confirmou conexão de ${dispositivo.nome ?? dispositivo.id}`);
+        // Para a busca antes de conectar para não dar erro no módulo BLE
+        stopScanning();
+
+        if (!isDeviceConnected(dispositivo.id)) {
+            try {
+                console.log(`🔌 Home: conectando a ${dispositivo.nome ?? dispositivo.id}`);
+                await connectToDevice({
+                    id: dispositivo.id,
+                    name: dispositivo.nome ?? null,
+                    rssi: null,
+                });
+                console.log(`✅ Home: ${dispositivo.nome ?? dispositivo.id} conectado`);
+            } catch (error) {
+                console.warn(`⚠️ Home: falha ao conectar ${dispositivo.id}:`, error);
+            }
+        }
+
+        setIsAutoConnecting(false);
+
+        // Avança para o próximo dispositivo ou fecha o popup
+        const proximo = indiceDispositivoAtual + 1;
+        if (proximo < dispositivosEncontrados.length) {
+            setIndiceDispositivoAtual(proximo);
+        } else {
+            setShowAutoConnectPopup(false);
+        }
+    }, [indiceDispositivoAtual, dispositivosEncontrados, connectToDevice, isDeviceConnected, stopScanning]);
+
+    // Handler: pular dispositivo atual (avança para o próximo)
+    const cancelarAutoConexao = useCallback(() => {
+        console.log(`⏭️ Home: usuário pulou ${dispositivosEncontrados[indiceDispositivoAtual]?.nome ?? 'dispositivo'}`);
+
+        const proximo = indiceDispositivoAtual + 1;
+        if (proximo < dispositivosEncontrados.length) {
+            setIndiceDispositivoAtual(proximo);
+        } else {
+            setShowAutoConnectPopup(false);
+        }
+    }, [indiceDispositivoAtual, dispositivosEncontrados]);
+
+    // Reseta as flags quando o carro selecionado muda (usuário trocou de carro)
     useEffect(() => {
         autoConnectTentado.current = false;
+        popupMostrado.current = false;
+        setShowAutoConnectPopup(false);
+        setDispositivosEncontrados([]);
+        setIndiceDispositivoAtual(0);
     }, [carroSelecionado?.id]);
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -588,6 +741,23 @@ export default function Home() {
                 botaoDoisTexto={t("Ativar")}
                 onPress={() => setShowBlockPopup(false)}
                 onPressDois={confirmarBlock}
+            />
+            <PopUpBlock
+                isVisible={showAutoConnectPopup && !!dispositivoAtual}
+                toggleModal={cancelarAutoConexao}
+                textoPrincipal={
+                    dispositivoAtual
+                        ? t('Dispositivo encontrado: ') + (dispositivoAtual.nome ?? t('Sem nome')) +
+                          (dispositivosEncontrados.length > 1
+                              ? ` (${indiceDispositivoAtual + 1}/${dispositivosEncontrados.length}). `
+                              : '. ') +
+                          t('Deseja conectar automaticamente?')
+                        : ''
+                }
+                botaoTexto={indiceDispositivoAtual + 1 < dispositivosEncontrados.length ? t("Pular") : t("Não")}
+                botaoDoisTexto={isAutoConnecting ? t("Conectando...") : t("Conectar")}
+                onPress={cancelarAutoConexao}
+                onPressDois={confirmarAutoConexao}
             />
         </SafeAreaView>
     );
