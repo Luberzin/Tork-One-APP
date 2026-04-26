@@ -7,14 +7,17 @@ import { Bluetooth, FileText } from "lucide-react-native";
 import { Image } from "expo-image";
 import { SelectButton } from "@/src/components/Configuracoes/SelectButton";
 import { router } from "expo-router";
+import { useIdioma } from "@/src/hooks/useIdioma";
 
 export default function PedalChipInfo() {
     const { t } = useTranslation();
     const { colorScheme } = useColorScheme();
+    const {currentLanguage} = useIdioma();  
 
     const corIconeBluetooth = "#FF0000"; 
     const corTexto = colorScheme === "dark" ? "text-white" : "text-tork-dark-gray";
     const corSubtitulo = "text-tork-red";
+    
 
     return (
         <SafeAreaView className="flex-1 bg-white dark:bg-tork-bg-dark">
@@ -27,7 +30,7 @@ export default function PedalChipInfo() {
                         {t("Como conectar os dispositivos ?")}
                     </Text>
                     <Image 
-                        source={require("@/assets/images/manual/conectar.jpg")}
+                        source={require("@/assets/images/manual/conectar-pt.jpg") }
                         style={{ width: '100%', aspectRatio: 9/16 }}
                         className="rounded-xl mt-4"
                         contentFit="contain"
@@ -79,7 +82,7 @@ export default function PedalChipInfo() {
                             {t("AutoStop")}
                         </Text>
                         <Image  
-                            source={require("@/assets/images/manual/configuracoes.jpg")}
+                            source={currentLanguage === 'pt' ? require("@/assets/images/manual/configuracoes-pt.jpg") : currentLanguage === 'en' ? require("@/assets/images/manual/configuracoes-en.jpg") : require("@/assets/images/manual/configuracoes-es.jpg")}
                             style={{ width: '100%', aspectRatio: 9/16 }}
                             className="rounded-lg mt-3"
                             contentFit="contain"

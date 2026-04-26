@@ -6,11 +6,13 @@ import { useTranslation } from "react-i18next";
 import { Bluetooth } from "lucide-react-native";
 import { useColorScheme } from "nativewind";
 import { Image } from "expo-image";
+import { useIdioma } from "@/src/hooks/useIdioma";
 
 export default function Manual() {
     const router = useRouter();
     const { t } = useTranslation();
     const { colorScheme } = useColorScheme();
+    const {currentLanguage} = useIdioma();
 
     const corIconeBluetooth = "#FF0000"; 
     const corTexto = colorScheme === "dark" ? "text-white" : "text-tork-dark-gray";
@@ -27,7 +29,7 @@ export default function Manual() {
                         {t("Como conectar os dispositivos ?")}
                     </Text>
                     <Image 
-                        source={require("@/assets/images/manual/conectar.jpg")}
+                        source={require("@/assets/images/manual/conectar-pt.jpg")}
                         style={{ width: '100%', aspectRatio: 9/16 }}
                         className="rounded-xl mt-4"
                         contentFit="contain"
@@ -79,7 +81,7 @@ export default function Manual() {
                             {t("AutoStop")}
                         </Text>
                         <Image 
-                            source={require("@/assets/images/manual/configuracoes.jpg")}
+                            source={currentLanguage === 'pt' ? require("@/assets/images/manual/configuracoes-pt.jpg") : currentLanguage === 'en' ? require("@/assets/images/manual/configuracoes-en.jpg") : require("@/assets/images/manual/configuracoes-es.jpg")}
                             style={{ width: '100%', aspectRatio: 9/16 }}
                             className="rounded-lg mt-2"
                             contentFit="contain"
@@ -121,7 +123,7 @@ export default function Manual() {
                             {t("Abra a tela de configurações e aperte em Meus setups.")}
                         </Text>
                         <Image 
-                            source={require("@/assets/images/manual/configuracoes.jpg")}
+                            source={currentLanguage === 'pt' ? require("@/assets/images/manual/configuracoes-pt.jpg") : currentLanguage === 'en' ? require("@/assets/images/manual/configuracoes-en.jpg") : require("@/assets/images/manual/configuracoes-es.jpg")}
                             style={{ width: '100%', aspectRatio: 9/16 }}
                             className="rounded-lg mt-2"
                             contentFit="contain"
@@ -130,7 +132,7 @@ export default function Manual() {
                             {t("Ao apertar, será aberta a tela onde será possível adicionar os setups com as configurações de preferência do usuário.")}
                         </Text>
                         <Image 
-                            source={require("@/assets/images/manual/meuSetup.jpg")}
+                            source={require("@/assets/images/manual/meuSetup-pt.jpg")}
                             style={{ width: '100%', aspectRatio: 9/16 }}
                             className="rounded-lg mt-2"
                             contentFit="contain"

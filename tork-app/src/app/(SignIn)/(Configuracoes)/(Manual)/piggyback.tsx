@@ -27,12 +27,12 @@ export default function PiggybackInfo() {
                         {t("Como conectar os dispositivos ?")}
                     </Text>
                     <Image 
-                        source={require("@/assets/images/manual/conectar.jpg")}
+                        source={require("@/assets/images/manual/conectar-pt.jpg")}
                         style={{ width: '100%', aspectRatio: 9/16 }}
                         className="rounded-xl mt-4"
                         contentFit="contain"
                     />
-                    <View className="flex-row items-center flex-wrap mt-4">
+                    <View className="flex-row items-center flex-wrap mt-4"> 
                         <Text className={`font-saira text-base md:text-lg ${corTexto}`}>
                             {t("É necessário seguir o botão de bluetooth ")}
                         </Text>
