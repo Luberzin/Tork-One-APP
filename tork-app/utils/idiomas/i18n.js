@@ -6,7 +6,7 @@ import es from './es.json';
 
 i18n.use(initReactI18next).init({
     compatibilityJSON: 'v3',
-    lng: 'pt',                      // Linguagem padrão
+    lng: 'pt',                     
     resources:{
         en: en,
         pt: pt,

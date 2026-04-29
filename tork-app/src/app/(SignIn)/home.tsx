@@ -583,9 +583,12 @@ export default function Home() {
 
                                 <View className="flex-1 mt-3">
                                     <Text className="text-lg font-bold dark:text-white">
-                                        {dispositivoSelecionado
-                                            ? dispositivoSelecionado === "pedalchip" ? "Pedalchip" : "Piggyback"
-                                            : carroNome}
+                                        {dispositivoSelecionado 
+                                            ? dispositivoSelecionado === "pedalchip" 
+                                                ? "Pedal Chip" 
+                                                : "Piggyback"
+                                            : carroNome
+                                        }
                                     </Text>
                                     <Text className="text-sm text-gray-500 dark:text-gray-400 mt-1">
                                         {dispositivoSelecionado ? carroNome : t('Carro selecionado')}
