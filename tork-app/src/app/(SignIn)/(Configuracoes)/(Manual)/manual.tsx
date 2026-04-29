@@ -29,7 +29,7 @@ export default function Manual() {
                         {t("Como conectar os dispositivos ?")}
                     </Text>
                     <Image 
-                        source={require("@/assets/images/manual/conectar-pt.jpg")}
+                        source={currentLanguage === 'pt' ? require("@/assets/images/manual/home-pt.jpg") : currentLanguage === 'en' ? require("@/assets/images/manual/home-en.jpg") : require("@/assets/images/manual/home-es.jpg")}
                         style={{ width: '100%', aspectRatio: 9/16 }}
                         className="rounded-xl mt-4"
                         contentFit="contain"
@@ -132,7 +132,7 @@ export default function Manual() {
                             {t("Ao apertar, será aberta a tela onde será possível adicionar os setups com as configurações de preferência do usuário.")}
                         </Text>
                         <Image 
-                            source={require("@/assets/images/manual/meuSetup-pt.jpg")}
+                            source={currentLanguage === 'pt' ? require("@/assets/images/manual/meuSetup-pt.jpg") : currentLanguage === 'en' ? require("@/assets/images/manual/meuSetup-en.jpg") : require("@/assets/images/manual/meuSetup-es.jpg")}
                             style={{ width: '100%', aspectRatio: 9/16 }}
                             className="rounded-lg mt-2"
                             contentFit="contain"

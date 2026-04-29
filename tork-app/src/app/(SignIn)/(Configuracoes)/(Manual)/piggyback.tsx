@@ -7,10 +7,12 @@ import { Bluetooth, FileText } from "lucide-react-native";
 import { Image } from "expo-image";
 import { SelectButton } from "@/src/components/Configuracoes/SelectButton";
 import { router } from "expo-router";
+import { useIdioma } from "@/src/hooks/useIdioma";
 
 export default function PiggybackInfo() {
     const { t } = useTranslation();
     const { colorScheme } = useColorScheme();
+    const {currentLanguage} = useIdioma();      
 
     const corIconeBluetooth = "#FF0000"; 
     const corTexto = colorScheme === "dark" ? "text-white" : "text-tork-dark-gray";
@@ -27,9 +29,9 @@ export default function PiggybackInfo() {
                         {t("Como conectar os dispositivos ?")}
                     </Text>
                     <Image 
-                        source={require("@/assets/images/manual/conectar-pt.jpg")}
+                        source={currentLanguage === 'pt' ? require("@/assets/images/manual/home-pt.jpg") : currentLanguage === 'en' ? require("@/assets/images/manual/home-en.jpg") : require("@/assets/images/manual/home-es.jpg")}
                         style={{ width: '100%', aspectRatio: 9/16 }}
-                        className="rounded-xl mt-4"
+                        className="rounded-xl mt-4" 
                         contentFit="contain"
                     />
                     <View className="flex-row items-center flex-wrap mt-4"> 

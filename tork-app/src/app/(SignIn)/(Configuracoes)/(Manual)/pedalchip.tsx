@@ -30,7 +30,7 @@ export default function PedalChipInfo() {
                         {t("Como conectar os dispositivos ?")}
                     </Text>
                     <Image 
-                        source={require("@/assets/images/manual/conectar-pt.jpg") }
+                        source={currentLanguage === 'pt' ? require("@/assets/images/manual/home-pt  .jpg") : currentLanguage === 'en' ? require("@/assets/images/manual/home-en.jpg") : require("@/assets/images/manual/home-es.jpg")}
                         style={{ width: '100%', aspectRatio: 9/16 }}
                         className="rounded-xl mt-4"
                         contentFit="contain"
