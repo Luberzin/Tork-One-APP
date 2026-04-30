@@ -49,7 +49,7 @@ export default function MeuCarro() {
             <Header titulo={t("Minha Garagem")} botaoEsquerda='menu' onMenuPress={() => setSidebarVisible(true)} />
             <ScrollView
                 style={{ flex: 1 }}
-                contentContainerStyle={{ gap: 16, padding: 20, paddingTop: 32 }}
+                contentContainerStyle={{ gap: 16, padding: 20, paddingTop: 10 }}
                 showsVerticalScrollIndicator={false}
             >
                 {isLoading ? (
@@ -73,7 +73,7 @@ export default function MeuCarro() {
                 )}
             </ScrollView>
 
-            <View className = 'flex-1 justify-end items-center mb-6'>
+            <View className='items-center mb-6'>
                 <Text 
                     onPress={() => router.push('/(SignIn)/(Garagem)/criar-carro')} 
                     className='text-tork-red text-lg font-saira-medium'

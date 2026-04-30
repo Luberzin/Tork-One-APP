@@ -150,7 +150,28 @@
         "Precisamos de permissão para acessar a galeria":"Precisamos de permissão para acessar a galeria",
         "Por favor, insira um nome para o setup":"Por favor, insira um nome para o setup",
         "Qual carro você vai dirigir hoje?":"Qual carro você vai dirigir hoje?",
-        "Tem certeza que deseja sair?":"Tem certeza que deseja sair?"
-        
+        "Tem certeza que deseja sair?":"Tem certeza que deseja sair?",
+        "Como conectar os dispositivos ?": "Como conectar os dispositivos ?",
+        "É necessário seguir o botão de bluetooth ": "É necessário seguir o botão de bluetooth ",
+        " para conectar o Pedal Chip ou Piggyback.": " para conectar o Pedal Chip ou Piggyback.",
+        "Pedal Chip e seus modos": "Pedal Chip e seus modos",
+        "O Pedal Chip é um dispositivo que remove o atraso (delay) do acelerador, proporcionando respostas mais rápidas.": "O Pedal Chip é um dispositivo que remove o atraso (delay) do acelerador, proporcionando respostas mais rápidas.",
+        "Seus mapas variam de 1 a 7, onde quanto maior o nível, mais agressiva é a response. Além disso, possui os modos Eco, Valet e Block.": "Seus mapas variam de 1 a 7, onde quanto maior o nível, mais agressiva é a response. Além disso, possui os modos Eco, Valet e Block.",
+        "Seus mapas variam de 1 a 7, onde quanto maior o nível, mais agressiva é a resposta. Além disso, possui os modos Eco, Valet e Block.": "Seus mapas variam de 1 a 7, onde quanto maior o nível, mais agressiva é a resposta. Além disso, possui os modos Eco, Valet e Block.",
+        "Modo Eco: Suaviza a resposta do pedal para uma condução mais progressiva e econômica, ideal para o trânsito urbano.": "Modo Eco: Suaviza a resposta do pedal para uma condução mais progressiva e econômica, ideal para o trânsito urbano.",
+        "Modo Valet: Limita a aceleração do veículo, impedindo altas velocidades. Útil ao deixar o carro com terceiros.": "Modo Valet: Limita a aceleração do veículo, impedindo altas velocidades. Útil ao deixar o carro com terceiros.",
+        "Modo Block: Funciona como um dispositivo antifurto, bloqueando totalmente o sinal do acelerador.": "Modo Block: Funciona como um dispositivo antifurto, bloqueando totalmente o sinal do acelerador.",
+        "AutoStop: Desativa automaticamente o sistema Start-Stop do veículo, evitando o desligamento do motor em paradas.": "AutoStop: Desativa automaticamente o sistema Start-Stop do veículo, evitando o desligamento do motor em paradas.",
+        "AutoStop": "AutoStop",
+        "É necessário ativar o AutoStop nas configurações para utilizar esta função.": "É necessário ativar o AutoStop nas configurações para utilizar esta função.",
+        "Piggyback": "Piggyback",
+        "O Piggyback é um módulo de potência que aumenta o torque e a cavalaria do motor.": "O Piggyback é um módulo de potência que aumenta o torque e a cavalaria do motor.",
+        "Setups": "Setups",
+        "Setups são mapas/modos pré-programados de ambos dispositivos, que faz com que automaticamente, ao apertar no Setup pela Home, é automaticamente mudado os mapas/modos de acordo como foi posto ao adicionar o setup.": "Setups são mapas/modos pré-programados de ambos dispositivos, que faz com que automaticamente, ao apertar no Setup pela Home, é automaticamente mudado os mapas/modos de acordo como foi posto ao adicionar o setup.",
+        "Como configurar um Setup ?": "Como configurar um Setup ?",
+        "Abra a tela de configurações e aperte em Meus setups.": "Abra a tela de configurações e aperte em Meus setups.",
+        "Ao apertar, será aberta a tela onde será possível adicionar os setups com as configurações de preferência do usuário.": "Ao apertar, será aberta a tela onde será possível adicionar os setups com as configurações de preferência do usuário.",
+        "Para poder ser utilizado o setup é necessário apertar na estrela da tela supracitada para poder ativar o setup na tela de home.": "Para poder ser utilizado o setup é necessário apertar na estrela da tela supracitada para poder ativar o setup na tela de home.",
+        "Caso queira uma configuração mais rápida com os Setups, veja o Manual no botão abaixo.": "Caso queira uma configuração mais rápida com os Setups, veja o Manual no botão abaixo."
     }
 }
