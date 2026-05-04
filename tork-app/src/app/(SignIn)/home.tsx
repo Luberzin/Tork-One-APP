@@ -102,6 +102,7 @@ export default function Home() {
     const autoConnectTentado = useRef(false);
     const scanAutoConnectTimeout = useRef<ReturnType<typeof setTimeout> | null>(null);
     const [showAutoConnectPopup, setShowAutoConnectPopup] = useState(false);
+    const [autoReconnectDismissed, setAutoReconnectDismissed] = useState(false);
     const [dispositivosEncontrados, setDispositivosEncontrados] = useState<
         { id: string; nome: string | null }[]
     >([]);
@@ -155,6 +156,7 @@ export default function Home() {
     useEffect(() => {
         if (bluetoothState !== State.PoweredOn) return;
         if (carregandoCarro) return;
+        if (autoReconnectDismissed) return;
 
         const dispositivos = carroSelecionado?.dispositivos;
         if (!dispositivos || dispositivos.length === 0) return;
@@ -220,7 +222,7 @@ export default function Home() {
     const popupMostrado = useRef(false);
 
     useEffect(() => {
-        if (dispositivosSalvosEncontrados.length > 0) {
+        if (dispositivosSalvosEncontrados.length > 0 && !autoReconnectDismissed) {
             setDispositivosEncontrados(prev => {
                 const novos = dispositivosSalvosEncontrados.filter(
                     novo => !prev.some(existente => existente.id === novo.id)
@@ -237,7 +239,7 @@ export default function Home() {
                 setShowAutoConnectPopup(true);
             }
         }
-    }, [dispositivosSalvosEncontrados, showAutoConnectPopup]);
+    }, [dispositivosSalvosEncontrados, showAutoConnectPopup, autoReconnectDismissed]);
 
     // Dispositivo atualmente exibido no popup
     const dispositivoAtual = dispositivosEncontrados[indiceDispositivoAtual] ?? null;
@@ -285,15 +287,19 @@ export default function Home() {
         if (proximo < dispositivosEncontrados.length) {
             setIndiceDispositivoAtual(proximo);
         } else {
+            console.log(`🛑 Home: Encerrando busca de auto-conexão...`);
+            stopScanning();
             setShowAutoConnectPopup(false);
+            setAutoReconnectDismissed(true);
         }
-    }, [indiceDispositivoAtual, dispositivosEncontrados]);
+    }, [indiceDispositivoAtual, dispositivosEncontrados, stopScanning]);
 
     // Reseta as flags quando o carro selecionado muda (usuário trocou de carro)
     useEffect(() => {
         autoConnectTentado.current = false;
         popupMostrado.current = false;
         setShowAutoConnectPopup(false);
+        setAutoReconnectDismissed(false);
         setDispositivosEncontrados([]);
         setIndiceDispositivoAtual(0);
     }, [carroSelecionado?.id]);
