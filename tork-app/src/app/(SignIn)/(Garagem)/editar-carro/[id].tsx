@@ -249,6 +249,19 @@ export default function EditarCarro() {
         });
     };
 
+    const handleDeleteDispositivoSalvo = async (device: any, index: number) => {
+        if (!carroId) return;
+        try {
+            await api.patch(`/carro/${carroId}/desvincular-bluetooth`, {
+                tipoDispositivo: device.tipo
+            });
+            setDispositivosSalvos((prev) => prev.filter((_, i) => i !== index));
+            // Opcional: mostrar um alerta de sucesso silêncioso ou via showPopup
+        } catch (error: any) {
+            showPopup(error?.response?.data?.message || t('Erro ao remover o dispositivo.'));
+        }
+    };
+
     const handleEditarCarro = async () => {
         setLoading(true);
         if (!carroId) {
@@ -340,11 +353,19 @@ export default function EditarCarro() {
                             </Text>
                             {dispositivosSalvos.length > 0 ? (
                                 dispositivosSalvos.map((device, index) => (
-                                    <View key={index} className="flex-row items-center mb-2">
-                                        <Bluetooth size={16} color={theme === 'dark' ? '#ffffff' : '#000000'} />
-                                        <Text className="text-black dark:text-white font-saira-medium ml-2">
-                                            {device.nome || device.id} ({device.tipo})
-                                        </Text>
+                                    <View key={index} className="flex-row items-center justify-between w-full mb-2 pr-4">
+                                        <View className="flex-row items-center">
+                                            <Bluetooth size={16} color={theme === 'dark' ? '#ffffff' : '#000000'} />
+                                            <Text className="text-black dark:text-white font-saira-medium ml-2">
+                                                {device.nome || device.id} ({device.tipo})
+                                            </Text>
+                                        </View>
+                                        <TouchableOpacity 
+                                            onPress={() => handleDeleteDispositivoSalvo(device, index)}
+                                            className="p-1"
+                                        >
+                                            <Trash2 size={16} color={'#FF0000'} />
+                                        </TouchableOpacity>
                                     </View>
                                 ))
                             ) : (
