@@ -547,17 +547,33 @@ export default function Home() {
     };
 
     const handleSetupPress = (setupId: number) => {
-        if (setupSelecionado === setupId) { salvarSetupSelecionado(null); }
-        else { salvarSetupSelecionado(setupId); aplicarSetup(setupId); }
+        if (setupSelecionado === setupId) {
+            // Desselecionar setup
+            salvarSetupSelecionado(null);
+        } else {
+            // Selecionar setup e aplicar mapas
+            salvarSetupSelecionado(setupId);
+            aplicarSetup(setupId);
+        }
     };
 
-    // ─────────────────────────────────────────────────────────────────────────
-    // RENDER
-    // ─────────────────────────────────────────────────────────────────────────
+    const handleInfoPress = () => {
+        if (dispositivoSelecionado === "pedalchip") {
+            router.push("/(SignIn)/(Configuracoes)/(Manual)/pedalchip" as any);
+        } else if (dispositivoSelecionado === "piggyback") {
+            router.push("/(SignIn)/(Configuracoes)/(Manual)/piggyback" as any);
+        }
+    };
 
     return (
         <SafeAreaView key={theme} className="flex-1 bg-tork-bg-light dark:bg-tork-bg-dark">
-            <Header titulo={t('Painel De Controle')} botaoEsquerda="menu" showInfoButton onMenuPress={() => setSidebarVisible(true)} />
+            <Header 
+                titulo={t('Painel De Controle')} 
+                botaoEsquerda="menu" 
+                showInfoButton 
+                onMenuPress={() => setSidebarVisible(true)}
+                onInfoPress={handleInfoPress}
+            />
             <ScrollView className="flex-1 px-4" contentContainerStyle={{ paddingBottom: 100 }}>
 
                 {/* Carro selecionado */}

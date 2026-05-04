@@ -87,7 +87,7 @@ export default function Configuracoes() {
                         <Text className='text-2xl font-saira-semibold text-tork-bg-dark dark:text-white'>
                             {t('Auxílio')}
                         </Text>
-                        <SelectButton icon={FileText} onPress={() => router.push('/')} className="mt-4 w-full py-2" varianteArrow="right" iconSize="large" >
+                        <SelectButton icon={FileText} onPress={() => router.push('/(SignIn)/(Configuracoes)/(Manual)/manual')} className="mt-4 w-full py-2" varianteArrow="right" iconSize="large" >
                             {t('Manual')}
                         </SelectButton>
                     </View>

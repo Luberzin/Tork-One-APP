@@ -1,5 +1,6 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, ReactNode, useMemo } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import { useAuth } from './authContext';
 
 interface Setup {
     id: number;
@@ -19,20 +20,26 @@ interface FavoritosContextType {
 
 const FavoritosContext = createContext<FavoritosContextType | undefined>(undefined);
 
-const STORAGE_KEY = '@tork_favoritos';
+const BASE_STORAGE_KEY = '@tork_favoritos';
 const MAX_FAVORITOS = 4;
 
 export function FavoritosProvider({ children }: { children: ReactNode }) {
+    const { user } = useAuth();
     const [favoritos, setFavoritos] = useState<Setup[]>([]);
 
-    // Carregar favoritos do AsyncStorage
+    // Define a chave de armazenamento baseada no ID do usuário para isolar os dados
+    const storageKey = useMemo(() => {
+        return user?.id ? `${BASE_STORAGE_KEY}_user_${user.id}` : BASE_STORAGE_KEY;
+    }, [user?.id]);
+
+    // Carregar favoritos sempre que a storageKey mudar (ex: login de novo usuário)
     useEffect(() => {
         loadFavoritos();
-    }, []);
+    }, [storageKey]);
 
     const loadFavoritos = async () => {
         try {
-            const stored = await AsyncStorage.getItem(STORAGE_KEY);
+            const stored = await AsyncStorage.getItem(storageKey);
             if (stored) {
                 const parsed = JSON.parse(stored);
                 // Validar se os IDs são números, senão limpa o storage
@@ -41,21 +48,23 @@ export function FavoritosProvider({ children }: { children: ReactNode }) {
                     setFavoritos(parsed);
                 } else {
                     // Limpar storage antigo com formato incorreto
-                    await AsyncStorage.removeItem(STORAGE_KEY);
+                    await AsyncStorage.removeItem(storageKey);
                     setFavoritos([]);
                 }
+            } else {
+                setFavoritos([]);
             }
         } catch (error) {
             console.error('Erro ao carregar favoritos:', error);
             // Em caso de erro, limpar storage
-            await AsyncStorage.removeItem(STORAGE_KEY);
+            await AsyncStorage.removeItem(storageKey);
             setFavoritos([]);
         }
     };
 
     const saveFavoritos = async (newFavoritos: Setup[]) => {
         try {
-            await AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(newFavoritos));
+            await AsyncStorage.setItem(storageKey, JSON.stringify(newFavoritos));
             setFavoritos(newFavoritos);
         } catch (error) {
             console.error('Erro ao salvar favoritos:', error);
@@ -96,7 +105,7 @@ export function FavoritosProvider({ children }: { children: ReactNode }) {
 
     const clearAllFavoritos = async (): Promise<void> => {
         try {
-            await AsyncStorage.removeItem(STORAGE_KEY);
+            await AsyncStorage.removeItem(storageKey);
             setFavoritos([]);
             console.log('✅ Cache de favoritos limpo com sucesso');
         } catch (error) {
