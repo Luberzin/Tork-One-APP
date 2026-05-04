@@ -404,17 +404,18 @@ export default function Home() {
     const enviarComandoMapa = useCallback(async (mapNumber: number | null, tipo: "pedalchip" | "piggyback" | null) => {
         if (!isConnected) return false;
         const deviceId = encontrarDispositivoBLE(tipo);
-        if (!deviceId) return false;
+        if (!deviceId) {
+            console.log(`[DEBUG BLE] Dispositivo do tipo ${tipo} não encontrado entre os conectados.`);
+            return false;
+        }
 
         try {
-            if (mapNumber === null || mapNumber === 0) {
-                await writeByteToDevice(20, deviceId);
-            } else {
-                await writeByteToDevice(GtoP(mapNumber), deviceId);
-            }
+            const byteParaEnviar = (mapNumber === null || mapNumber === 0) ? 20 : GtoP(mapNumber);
+            console.log(`[DEBUG BLE] Enviando MAPA para ${tipo?.toUpperCase()} (MAC: ${deviceId}) - MapNumber: ${mapNumber} => Byte: ${byteParaEnviar}`);
+            await writeByteToDevice(byteParaEnviar, deviceId);
             return true;
         } catch (error) {
-            console.error('Erro ao enviar comando BLE:', error);
+            console.error(`[DEBUG BLE] Falha ao enviar MAPA para ${tipo?.toUpperCase()} (MAC: ${deviceId}):`, error);
             return false;
         }
     }, [isConnected, writeByteToDevice, encontrarDispositivoBLE]);
@@ -474,11 +475,16 @@ export default function Home() {
                 const deviceId = encontrarDispositivoBLE('pedalchip');
                 if (deviceId) {
                     const byteModo = MODO_STRING_TO_BYTE[modo];
-                    if (byteModo !== undefined) await writeByteToDevice(byteModo, deviceId);
+                    if (byteModo !== undefined) {
+                        console.log(`[DEBUG BLE] Enviando MODO para PEDALCHIP (MAC: ${deviceId}) - Modo: ${modo} => Byte: ${byteModo}`);
+                        await writeByteToDevice(byteModo, deviceId);
+                    }
+                } else {
+                    console.log(`[DEBUG BLE] Tentativa de enviar MODO para PEDALCHIP falhou. Dispositivo não encontrado entre os conectados.`);
                 }
             }
         } catch (error) {
-            console.error('Erro ao salvar modo selecionado:', error);
+            console.error('[DEBUG BLE] Erro ao salvar modo selecionado:', error);
             setModoSelecionado(modo);
         }
     };
@@ -534,14 +540,25 @@ export default function Home() {
 
     const aplicarSetup = async (setupId: number) => {
         const favorito = favoritos.find(f => f.id === setupId);
+        console.log(`[DEBUG SETUP] Aplicando setup:`, favorito);
         if (favorito) {
             const mapPedalchip = favorito.pedalChip > 0 && favorito.pedalChip <= 6 ? `MAP${favorito.pedalChip}` : null;
             const mapPiggyback = favorito.piggyBack > 0 ? `MAP${favorito.piggyBack}` : null;
             const modoEspecialPedalchip =
                 favorito.pedalChip === 7 ? 'eco' :
                 favorito.pedalChip === 8 ? 'Valet' : null;
+                
             await salvarPedalchipMap(mapPedalchip);
-            if (modoEspecialPedalchip) await salvarModoSelecionado(modoEspecialPedalchip);
+            
+            // Pausa de 300ms para evitar sobrecarga no buffer BLE
+            await new Promise(r => setTimeout(r, 300));
+
+            if (modoEspecialPedalchip) {
+                await salvarModoSelecionado(modoEspecialPedalchip);
+                // Pausa adicional se disparou outro comando
+                await new Promise(r => setTimeout(r, 300));
+            }
+            
             await salvarPiggybackMap(mapPiggyback);
         }
     };

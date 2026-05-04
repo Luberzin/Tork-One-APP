@@ -21,7 +21,7 @@ export default function EditarSetup() {
     const { t } = useTranslation();
     const { user } = useAuth();
     const { updateSetupAsync, isUpdating, deleteSetupAsync, isDeleting, getSetupById, setups, isLoading } = useSetups();
-    const { removeFavoritoById } = useFavoritos();
+    const { removeFavoritoById, updateFavorito } = useFavoritos();
     
     // Pegar o ID do setup dos parâmetros da rota
     const params = useLocalSearchParams();
@@ -111,6 +111,13 @@ export default function EditarSetup() {
                     map_pedalchip: pedalChip,
                     map_piggyback: piggyback,
                 }
+            });
+            
+            // Atualizar também nos favoritos do AsyncStorage (caso ele esteja favoritado)
+            updateFavorito(setupId, {
+                titulo: nome,
+                pedalChip: pedalChip,
+                piggyBack: piggyback,
             });
             
             console.log('✅ Setup atualizado:', resultado);

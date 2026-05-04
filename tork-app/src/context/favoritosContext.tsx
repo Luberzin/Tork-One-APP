@@ -15,6 +15,7 @@ interface FavoritosContextType {
     isFavorito: (id: number) => boolean;
     canAddMoreFavoritos: () => boolean;
     removeFavoritoById: (id: number) => void;
+    updateFavorito: (id: number, novosDados: Partial<Setup>) => void;
     clearAllFavoritos: () => Promise<void>;
 }
 
@@ -103,6 +104,15 @@ export function FavoritosProvider({ children }: { children: ReactNode }) {
         saveFavoritos(newFavoritos);
     };
 
+    const updateFavorito = (id: number, novosDados: Partial<Setup>): void => {
+        const index = favoritos.findIndex(f => f.id === id);
+        if (index >= 0) {
+            const copy = [...favoritos];
+            copy[index] = { ...copy[index], ...novosDados };
+            saveFavoritos(copy);
+        }
+    };
+
     const clearAllFavoritos = async (): Promise<void> => {
         try {
             await AsyncStorage.removeItem(storageKey);
@@ -114,7 +124,7 @@ export function FavoritosProvider({ children }: { children: ReactNode }) {
     };
 
     return (
-        <FavoritosContext.Provider value={{ favoritos, toggleFavorito, isFavorito, canAddMoreFavoritos, removeFavoritoById, clearAllFavoritos }}>
+        <FavoritosContext.Provider value={{ favoritos, toggleFavorito, isFavorito, canAddMoreFavoritos, removeFavoritoById, updateFavorito, clearAllFavoritos }}>
             {children}
         </FavoritosContext.Provider>
     );
