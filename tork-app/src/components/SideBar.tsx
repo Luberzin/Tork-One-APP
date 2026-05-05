@@ -102,7 +102,7 @@ export default function SideBar({ isVisible, onClose }: SideBarProps) {
                 }}
             >
                 {/* Substituí SafeAreaView por View + Padding Top para evitar saltos de layout */}
-                <View style={{ flex: 1, paddingTop: 50, paddingBottom: insets.bottom - 12}}>
+                <View style={{ flex: 1, paddingTop: 50, paddingBottom: insets.bottom-34}}>
                     <View className="items-center mb-8 mt-4">
                         <Image
                             source={colorScheme === 'dark' 

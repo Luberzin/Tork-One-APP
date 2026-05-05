@@ -54,7 +54,7 @@ export default function CardSetup({ id, titulo, pedalChip, piggyBack, onShowPopu
                     onPress={handleStarPress}
                     activeOpacity={0.5}
                     className='p-2'
-                    hitSlop={{top:20, bottom: 20, left: 20, right: 20}}
+                    hitSlop={{top:25, bottom: 25, left: 25, right: 25}}
                     style={{zIndex: 99, elevation: 5}}
                     >
                     <Star 
