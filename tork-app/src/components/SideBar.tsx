@@ -97,12 +97,12 @@ export default function SideBar({ isVisible, onClose }: SideBarProps) {
             <View 
                 style={{ 
                     width: sidebarWidth,
-                    height: screenHeight + statusBarHeight,
+                    flex: 1,
                     backgroundColor: colorScheme === 'dark' ? '#1e1e1e' : '#F5F5F5' 
                 }}
             >
                 {/* Substituí SafeAreaView por View + Padding Top para evitar saltos de layout */}
-                <View style={{ flex: 1, paddingTop: 50, paddingBottom: insets.bottom-34}}>
+                <View style={{ flex: 1, paddingTop: 50, paddingBottom: insets.bottom || 16 }}>
                     <View className="items-center mb-8 mt-4">
                         <Image
                             source={colorScheme === 'dark' 
@@ -143,7 +143,7 @@ export default function SideBar({ isVisible, onClose }: SideBarProps) {
 
                     <View className="flex-1" />
 
-                    <View style={{ paddingBottom: Math.max(insets.bottom, 12) }}>
+                    <View>
                         <View className="flex-row justify-center items-center gap-6 mb-6">
                         <TouchableOpacity onPress={() => WebBrowser.openBrowserAsync("https://www.facebook.com/Torkoneoficial")}>
                             <Image source={facebook} style={{ width: 28, height: 28, resizeMode: "contain" }} />
