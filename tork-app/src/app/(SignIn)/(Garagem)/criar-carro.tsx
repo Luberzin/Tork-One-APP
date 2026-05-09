@@ -191,16 +191,47 @@ export default function CriarCarro() {
         }
     };
 
-    const handleSalvarDispositivoBluetooth = () => {
-        if (!carroSelecionado?.id) {
-            showPopup(t('Nenhum carro selecionado'));
+    const handleSalvarDispositivoBluetooth = async () => {
+        if (!nome.trim()) {
+            showPopup(t('Por favor, insira um nome para o veículo antes de salvar um dispositivo.'));
             return;
         }
 
-        router.push({
-            pathname: './saveBluetooth',
-            params: { id_carro: String(carroSelecionado.id) },
-        });
+        if (!user?.id) {
+            showPopup(t('Usuário não identificado'));
+            return;
+        }
+
+        try {
+            // Prepara o arquivo de foto se houver
+            let arquivoFoto: any = undefined;
+            let modelo_id: ModeloFotoCarroId | undefined = undefined;
+
+            if (isFoto) {
+                arquivoFoto = {
+                    uri: isFoto,
+                    type: 'image/jpeg',
+                    name: `carro_${Date.now()}.jpg`,
+                } as any;
+            } else if (modeloSelecionado) {
+                modelo_id = modeloSelecionado;
+            }
+
+            const response = await createCarroAsync({
+                NM_carro: nome,
+                id_usuario: parseInt(user.id),
+                arquivoFoto,
+                modelo_id,
+            });
+
+            // Redirect to saveBluetooth with router.replace so they don't come back to creating it twice
+            router.replace({
+                pathname: './saveBluetooth',
+                params: { id_carro: String(response.id) },
+            });
+        } catch (error:any) {
+            showPopup(error?.response?.data?.message || error?.message || t('Erro ao criar veículo'));
+        }
     };
 
     return(
@@ -234,7 +265,9 @@ export default function CriarCarro() {
                             <Text className='text-black dark:text-white font-saira-regular text-base mb-4'>
                                 {t('Dispositivos do veículo:')}
                             </Text>
-                            
+                            <Text className="text-gray-500 font-saira-medium mb-2">
+                                {t('Nenhum dispositivo salvo.')}
+                            </Text>
                         </View>
                     </View>
                     <TouchableOpacity 
