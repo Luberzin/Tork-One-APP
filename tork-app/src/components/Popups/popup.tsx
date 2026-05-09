@@ -2,9 +2,7 @@ import React from 'react';
 import { View, Text, Platform, StatusBar, useWindowDimensions } from 'react-native';
 import Modal from 'react-native-modal';
 import BotaoPadrao from '../BotaoPadrao';
-import { useColorScheme } from 'nativewind';
 import { useAppTheme } from '@/src/hooks/useTemaTom';
-
 
 interface PopUpProps {
     isVisible: boolean;
@@ -15,15 +13,14 @@ interface PopUpProps {
     botaoDoisTexto?: string;
     onPress?: () => void;
     onPressDois?: () => void;
-    botaoVariante?: 'red' | 'black'; // Adicionar variante do botão
-    botaoDoisVariante?: 'red' | 'black'; // Adicionar variante do botão
+    botaoVariante?: 'red' | 'black';
+    botaoDoisVariante?: 'red' | 'black';
     isLoading?: boolean;
 }
 
 export default function PopUp({ 
     isVisible, 
     toggleModal, 
-    nomeUsuario,
     textoPrincipal,
     botaoTexto,
     botaoDoisTexto,
@@ -36,8 +33,6 @@ export default function PopUp({
     const { theme = "light" } = useAppTheme();
     const statusBarHeight = Platform.OS === 'android' ? StatusBar.currentHeight ?? 0 : 0;
     const textoSeguro = typeof textoPrincipal === 'string' ? textoPrincipal : String(textoPrincipal ?? '');
-    const isTextoLongo = textoSeguro.trim().length >= 42;
-    const popupPaddingY = isTextoLongo ? 'py-12' : 'py-8';
 
     return (
       <Modal
@@ -51,14 +46,21 @@ export default function PopUp({
         deviceWidth={screenWidth}
         coverScreen={true}
       >
-        <View className={`bg-white dark:bg-tork-dark-gray rounded-[10px] px-6 ${popupPaddingY} items-center justify-center w-[80%] max-w-[450px] self-center h-[20%]`}>
-          <View className="flex flex-col justify-center items-center w-full">
-            <Text className="font-saira-semibold text-2xl  text-black dark:text-white text-center ">
+        {/* Container Principal: Removido o h-[25%], adicionado padding uniforme (p-6) */}
+        <View className="flex flex-col bg-white dark:bg-tork-dark-gray rounded-xl p-6 items-center justify-center w-[85%] max-w-[400px] self-center">
+          
+          {/* Container do Texto: Margem inferior (mb-6) para distanciar dos botões */}
+          <View className="flex flex-col justify-center items-center w-full mb-6">
+            <Text className="font-saira-semibold text-2xl text-black dark:text-white text-center">
               {textoSeguro}
             </Text>
           </View>
-          <View className="w-full gap-y-4 flex-col items-center justify-center flex">
-            <View className={`w-[80%] ${botaoDoisTexto ? 'h-[40%]' : 'h-[60%]'}`}>
+          
+          {/* Container dos Botões: Uso de gap-y-3 para espaçamento natural entre eles */}
+          <View className="w-full flex-col items-center justify-center gap-y-3">
+            
+            {/* Envelopes dos botões com altura fixa em pixels (h-12) em vez de % */}
+            <View className="w-full h-12">
               <BotaoPadrao 
                 onPress={onPress}
                 varianteBackgroundLight='black'
@@ -72,7 +74,7 @@ export default function PopUp({
             </View>
 
             {botaoDoisTexto && (
-              <View className="w-[80%] h-[40%]">
+              <View className="w-full h-12">
                 <BotaoPadrao 
                   onPress={onPressDois}
                   varianteBackgroundDark='red'
@@ -85,6 +87,7 @@ export default function PopUp({
                 </BotaoPadrao>
               </View>
             )}
+            
           </View>
         </View>
       </Modal>

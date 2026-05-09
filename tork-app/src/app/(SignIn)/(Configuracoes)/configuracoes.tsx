@@ -12,6 +12,7 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import React from "react";
 import SideBar from "@/src/components/SideBar";
+import Constants from "expo-constants";
 
 export default function Configuracoes() {
     const router = useRouter();
@@ -21,6 +22,7 @@ export default function Configuracoes() {
     const {currentWidget, toggleWidget} = useWidget();
     const {autoStop, setAutoStop} = useConfiguracoes();
     const [isSidebarVisible, setSidebarVisible] = React.useState(false);
+    const appVersion = Constants.expoConfig?.version ?? '1.0.0';
 
     return (
         <>
@@ -93,8 +95,8 @@ export default function Configuracoes() {
                     </View>
                     {/*Versão*/}
                     <View className='mt-auto items-center '>
-                        <Text className='text-base font-saira-medium text-[#999999] '>
-                            {t('Versão')} 1.0.0
+                        <Text className='text-base font-saira-medium text-[#999999] my-5 '>
+                            {t('Versão')} {appVersion}
                         </Text>
                     </View>
                     

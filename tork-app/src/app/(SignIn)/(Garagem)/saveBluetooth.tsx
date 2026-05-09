@@ -7,7 +7,6 @@ import { useState, useEffect, useCallback, useRef } from "react";
 import {
   View,
   Text,
-  Alert,
   FlatList,
   TouchableOpacity,
   ActivityIndicator,
@@ -19,6 +18,7 @@ import { State } from "react-native-ble-plx";
 import { Bluetooth, Users, Wifi, Link, Unlink } from "lucide-react-native";
 import { t } from "i18next";
 import api from "@/services/axios";
+import PopUp from "@/src/components/Popups/popup";
 import {
   identifyDeviceType,
   isSupportedDevice,
@@ -47,7 +47,25 @@ export default function SaveBluetoothConnection() {
   const [refreshing, setRefreshing] = useState(false);
   const [connectingId, setConnectingId] = useState<string | null>(null);
   const [linkingId, setLinkingId] = useState<string | null>(null);
+  const [dispositivosVinculados, setDispositivosVinculados] = useState<DispositivoSalvo[]>([]);
   const autoConnectTriedRef = useRef(false);
+
+  // States para o PopUp simples
+  const [popupVisible, setPopupVisible] = useState(false);
+  const [popupTexto, setPopupTexto] = useState("");
+
+  const showPopup = (texto: string) => {
+    setPopupTexto(texto);
+    setPopupVisible(true);
+  };
+
+  const handleClosePopup = () => {
+    setPopupVisible(false);
+  };
+
+  // States para o PopUp de Desconexão
+  const [popupDisconnectVisible, setPopupDisconnectVisible] = useState(false);
+  const [deviceToDisconnect, setDeviceToDisconnect] = useState<any>(null);
 
   const isDark = theme === "dark";
 
@@ -82,6 +100,7 @@ export default function SaveBluetoothConnection() {
           try {
             const response = await api.get(`/carro/${carId}/dispositivos-salvos`);
             const dispositivosSalvos: DispositivoSalvo[] = response?.data?.dispositivos ?? [];
+            setDispositivosVinculados(dispositivosSalvos);
 
             for (const dispositivo of dispositivosSalvos) {
               if (!isMounted) break;
@@ -145,44 +164,42 @@ export default function SaveBluetoothConnection() {
       await connectToDevice(device);
     } catch (error: any) {
       console.error("Conexão falhou:", error);
-      Alert.alert("Falha", "Não foi possível finalizar a conexão.");
+      showPopup(t('Não foi possível finalizar a conexão.'));
     } finally {
       setConnectingId(null);
     }
   }, [connectToDevice, isDeviceConnected]);
 
   const handleDisconnectSpecific = useCallback((device: any) => {
-    Alert.alert(
-      "Desconectar",
-      `Deseja desconectar ${device.name || "o dispositivo"}?`,
-      [
-        { text: "Não", style: "cancel" },
-        {
-          text: "Sim",
-          style: "destructive",
-          onPress: async () => {
-            if (carId) {
-              // Identifica o tipo para desvincular o campo correto no banco
-              const deviceType = identifyDeviceType({ id: device.id, name: device.name });
+    setDeviceToDisconnect(device);
+    setPopupDisconnectVisible(true);
+  }, []);
 
-              if (deviceType !== 'UNKNOWN') {
-                try {
-                  await api.patch(`/carro/${carId}/desvincular-bluetooth`, {
-                    tipoDispositivo: deviceType,
-                  });
-                } catch (error) {
-                  console.error("Erro ao desvincular dispositivo:", error);
-                }
-              }
-            }
+  const confirmDisconnect = async () => {
+    setPopupDisconnectVisible(false);
+    const device = deviceToDisconnect;
+    if (!device) return;
 
-            await disconnectFromDevice(device.id);
-            setTimeout(() => scanForDevices(), 500);
-          },
-        },
-      ]
-    );
-  }, [carId, disconnectFromDevice, identifyDeviceType, scanForDevices]);
+    if (carId) {
+      // Identifica o tipo para desvincular o campo correto no banco
+      const deviceType = identifyDeviceType({ id: device.id, name: device.name });
+
+      if (deviceType !== 'UNKNOWN') {
+        try {
+          await api.patch(`/carro/${carId}/desvincular-bluetooth`, {
+            tipoDispositivo: deviceType,
+          });
+          setDispositivosVinculados(prev => prev.filter(d => d.tipo !== deviceType));
+        } catch (error) {
+          console.error("Erro ao desvincular dispositivo:", error);
+        }
+      }
+    }
+
+    await disconnectFromDevice(device.id);
+    setTimeout(() => scanForDevices(), 500);
+    setDeviceToDisconnect(null);
+  };
 
   /**
    * Vincula o dispositivo ao carro.
@@ -195,7 +212,7 @@ export default function SaveBluetoothConnection() {
    */
   const handleLinkDevice = useCallback(async (deviceId: string, deviceName?: string | null) => {
     if (!carId) {
-      Alert.alert("Erro", "Carro não identificado para vinculação.");
+      showPopup(t('Carro não identificado para vinculação.'));
       return;
     }
 
@@ -203,10 +220,7 @@ export default function SaveBluetoothConnection() {
     const deviceType = identifyDeviceType({ id: deviceId, name: deviceName ?? null });
 
     if (deviceType === 'UNKNOWN') {
-      Alert.alert(
-        "Dispositivo não reconhecido",
-        "Não foi possível identificar o tipo deste dispositivo.\nVerifique se é um G Pedal B ou P Tork ONE BT."
-      );
+      showPopup(t('Não foi possível identificar o tipo deste dispositivo.\nVerifique se é um G Pedal B ou P Tork ONE BT.'));
       return;
     }
 
@@ -220,14 +234,31 @@ export default function SaveBluetoothConnection() {
       });
 
       if (response.status === 200) {
-        Alert.alert(
-          "Vinculado!",
-          `${getDeviceTypeLabel(deviceType)} vinculado ao carro com sucesso.`
-        );
+        setDispositivosVinculados(prev => [...prev, { id: deviceId, nome: deviceName ?? null, tipo: deviceType as DeviceType }]);
+        showPopup(`${getDeviceTypeLabel(deviceType)} ${t('vinculado ao carro com sucesso.')}`);
       }
     } catch (error) {
       console.error("Erro ao vincular dispositivo:", error);
-      Alert.alert("Erro", "Falha na comunicação com o servidor.");
+      showPopup(t('Falha na comunicação com o servidor.'));
+    } finally {
+      setLinkingId(null);
+    }
+  }, [carId]);
+
+  const handleUnlinkDevice = useCallback(async (deviceType: string) => {
+    if (!carId) return;
+    try {
+      setLinkingId(`unlink-${deviceType}`);
+      const response = await api.patch(`/carro/${carId}/desvincular-bluetooth`, {
+        tipoDispositivo: deviceType,
+      });
+      if (response.status === 200) {
+        setDispositivosVinculados(prev => prev.filter(d => d.tipo !== deviceType));
+        showPopup(t('Dispositivo desvinculado com sucesso.'));
+      }
+    } catch (error) {
+      console.error("Erro ao desvincular dispositivo:", error);
+      showPopup(t('Erro ao desvincular dispositivo.'));
     } finally {
       setLinkingId(null);
     }
@@ -330,26 +361,54 @@ export default function SaveBluetoothConnection() {
                 </Text>
 
                 <View className="mt-auto gap-2">
-                  <TouchableOpacity
-                    onPress={() => handleLinkDevice(info.device.id, info.device.name)}
-                    disabled={linkingId === info.device.id || deviceType === 'UNKNOWN'}
-                    className={`px-2 py-2 rounded flex-row justify-center items-center
-                      ${deviceType === 'UNKNOWN'
-                        ? 'bg-gray-200 dark:bg-gray-700'
-                        : 'bg-blue-100 dark:bg-blue-900/30'
-                      }`}
-                  >
-                    {linkingId === info.device.id ? (
-                      <ActivityIndicator size="small" color={isDark ? "#3b82f6" : "#2563eb"} />
-                    ) : (
-                      <>
-                        <Link size={14} color={isDark ? "#3b82f6" : "#2563eb"} />
-                        <Text className="ml-1 text-blue-600 dark:text-blue-400 text-xs font-bold">
-                          {t('VINCULAR')}
+                  {dispositivosVinculados.some(d => d.tipo === deviceType) ? (
+                    <>
+                      <View className={`px-2 py-2 rounded flex-row justify-center items-center bg-green-100 dark:bg-green-900/30`}>
+                        <Link size={14} color={isDark ? "#10b981" : "#059669"} />
+                        <Text className="ml-1 text-green-600 dark:text-green-400 text-xs font-bold">
+                          {t('VINCULADO')}
                         </Text>
-                      </>
-                    )}
-                  </TouchableOpacity>
+                      </View>
+                      
+                      <TouchableOpacity
+                        onPress={() => handleUnlinkDevice(deviceType)}
+                        disabled={linkingId === `unlink-${deviceType}`}
+                        className="px-2 py-2 rounded bg-orange-100 dark:bg-orange-900/30 flex-row justify-center items-center"
+                      >
+                        {linkingId === `unlink-${deviceType}` ? (
+                          <ActivityIndicator size="small" color={isDark ? "#f97316" : "#ea580c"} />
+                        ) : (
+                          <>
+                            <Unlink size={14} color={isDark ? "#fb923c" : "#ea580c"} />
+                            <Text className="ml-1 text-orange-600 dark:text-orange-500 text-xs font-bold">
+                              {t('DESVINCULAR')}
+                            </Text>
+                          </>
+                        )}
+                      </TouchableOpacity>
+                    </>
+                  ) : (
+                    <TouchableOpacity
+                      onPress={() => handleLinkDevice(info.device.id, info.device.name)}
+                      disabled={linkingId === info.device.id || deviceType === 'UNKNOWN'}
+                      className={`px-2 py-2 rounded flex-row justify-center items-center
+                        ${deviceType === 'UNKNOWN'
+                          ? 'bg-gray-200 dark:bg-gray-700'
+                          : 'bg-blue-100 dark:bg-blue-900/30'
+                        }`}
+                    >
+                      {linkingId === info.device.id ? (
+                        <ActivityIndicator size="small" color={isDark ? "#3b82f6" : "#2563eb"} />
+                      ) : (
+                        <>
+                          <Link size={14} color={isDark ? "#3b82f6" : "#2563eb"} />
+                          <Text className="ml-1 text-blue-600 dark:text-blue-400 text-xs font-bold">
+                            {t('VINCULAR')}
+                          </Text>
+                        </>
+                      )}
+                    </TouchableOpacity>
+                  )}
 
                   <TouchableOpacity
                     onPress={() => handleDisconnectSpecific(info.device)}
@@ -367,7 +426,7 @@ export default function SaveBluetoothConnection() {
         </ScrollView>
       </View>
     );
-  }, [connectedDevices, handleDisconnectSpecific, handleLinkDevice, isDark, linkingId]);
+  }, [connectedDevices, handleDisconnectSpecific, handleLinkDevice, handleUnlinkDevice, isDark, linkingId, dispositivosVinculados]);
 
   // ── Render ───────────────────────────────────────────────────────────────────
 
@@ -448,6 +507,27 @@ export default function SaveBluetoothConnection() {
 
         <View className="h-10" />
       </ScrollView>
+
+      {/* PopUps */}
+      <PopUp
+        isVisible={popupVisible}
+        toggleModal={handleClosePopup}
+        textoPrincipal={popupTexto}
+        botaoTexto="OK"
+        onPress={handleClosePopup}
+      />
+
+      <PopUp
+        isVisible={popupDisconnectVisible}
+        toggleModal={() => setPopupDisconnectVisible(false)}
+        textoPrincipal={`Deseja desconectar ${deviceToDisconnect?.name || "o dispositivo"}?`}
+        botaoTexto={t('Não')}
+        botaoDoisTexto={t('Sim, desejo')}
+        onPress={() => setPopupDisconnectVisible(false)}
+        onPressDois={confirmDisconnect}
+        botaoVariante="black"
+        botaoDoisVariante="red"
+      />
     </SafeAreaView>
   );
 }
