@@ -59,7 +59,7 @@ export default function EsqueciMinhaSenha2() {
     Keyboard.dismiss();
     setIsLoading(true);
     try{
-        await api.post('/auth/recuperar-senha/validar-token',{
+        await api.post('/auth/esqueci-senha/validar-token',{
             email: email,
             token: values.codigo
         })
@@ -103,7 +103,7 @@ export default function EsqueciMinhaSenha2() {
     setIsLoading(true);
 
     try {
-        await api.post('/auth/enviar-token', { email: email })
+        await api.post('/auth/esqueci-senha/enviar-token', { email: email })
         setIsPopUpVisible(true)
 
         console.log("Sucesso", "Código reenviado!");

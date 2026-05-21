@@ -3,9 +3,8 @@ import axios from "axios";
 
 const api = axios.create({
     //baseURL: "http://localhost:3100",
-    baseURL: "https://tork-one-back-xjrc.onrender.com"
-
-    
+    baseURL: "https://tork-one-back-xjrc.onrender.com",
+    timeout: 60000,
 });
 
 // Interceptor de requisição

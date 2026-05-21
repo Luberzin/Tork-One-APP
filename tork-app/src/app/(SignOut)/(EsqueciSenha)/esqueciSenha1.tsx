@@ -68,7 +68,7 @@ export default function EsqueciMinhaSenha1() {
     try{
         
         setData({email:values.email})
-        await api.post('/auth/enviar-token',  values )
+        await api.post('/auth/esqueci-senha/enviar-token',  values )
 
         setIsPopUpVisible(true)
     } catch(error: any){

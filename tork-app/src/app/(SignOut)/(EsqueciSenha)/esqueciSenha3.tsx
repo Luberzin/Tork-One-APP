@@ -62,7 +62,7 @@ export default function EsqueciMinhaSenha3() {
     setIsLoading(true);
 
     try{
-        await api.patch(`/auth/recuperar-senha/${token}`, values)
+        await api.patch(`/auth/esqueci-senha/recuperar-senha/${token}`, values)
         setIsPopUpVisible(true)
     } catch(error: any){
         console.error(error)
