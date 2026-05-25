@@ -172,6 +172,11 @@
         "Abra a tela de configurações e aperte em Meus setups.": "Abra a tela de configurações e aperte em Meus setups.",
         "Ao apertar, será aberta a tela onde será possível adicionar os setups com as configurações de preferência do usuário.": "Ao apertar, será aberta a tela onde será possível adicionar os setups com as configurações de preferência do usuário.",
         "Para poder ser utilizado o setup é necessário apertar na estrela da tela supracitada para poder ativar o setup na tela de home.": "Para poder ser utilizado o setup é necessário apertar na estrela da tela supracitada para poder ativar o setup na tela de home.",
-        "Caso queira uma configuração mais rápida com os Setups, veja o Manual no botão abaixo.": "Caso queira uma configuração mais rápida com os Setups, veja o Manual no botão abaixo."
+        "Caso queira uma configuração mais rápida com os Setups, veja o Manual no botão abaixo.": "Caso queira uma configuração mais rápida com os Setups, veja o Manual no botão abaixo.",
+        "Deletar Conta": "Deletar Conta",
+        "Tem certeza que deseja deletar a conta?": "Tem certeza que deseja deletar a conta?",
+        "Deletar conta": "Deletar conta",
+        "Não foi possível deletar a conta. Tente novamente mais tarde.": "Não foi possível deletar a conta. Tente novamente mais tarde.",
+        "Conta": "Conta"
     }
 }

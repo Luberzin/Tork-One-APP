@@ -2,8 +2,9 @@ import { useAuth } from "@/src/context/authContext";
 import { useAppTheme } from "@/src/hooks/useTemaTom";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useRouter } from "expo-router";
 import api from "@/services/axios";
-import { Alert, Keyboard, KeyboardAvoidingView, Platform, ScrollView, StatusBar, View } from "react-native";
+import { Alert, Keyboard, KeyboardAvoidingView, Platform, Pressable, ScrollView, StatusBar, View, Text } from "react-native";
 import * as Yup from 'yup';
 import { Formik } from 'formik';
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -14,6 +15,7 @@ import BotaoPadrao from "@/src/components/BotaoPadrao";
 import PasswordField from "@/src/components/PasswordField";
 import PopUp from "@/src/components/Popups/popup";
 import SideBar from "@/src/components/SideBar";
+import { Trash } from "lucide-react-native";
 
 // Esquema de validação
 const ValidationSchemaPassword = Yup.object().shape({
@@ -38,6 +40,7 @@ const ValidationSchemaPerfil = Yup.object().shape({
 export default function meuPerfil() {
   const { theme } = useAppTheme();
   const { t } = useTranslation();   
+  const router = useRouter();
 
   const [isSidebarVisible, setSidebarVisible] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -58,6 +61,28 @@ export default function meuPerfil() {
   //funcionalidades
   const [isKeyboardVisible, setKeyboardVisible] = useState(false);
   const [isPasswordFieldVisible, setPasswordFieldVisible] = useState(false);
+
+  const { user, saveUserInfo, signOut } = useAuth();
+  const [isDeletePopUpVisible, setIsDeletePopUpVisible] = useState(false);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const handleDeleteAccount = () => {
+    setIsDeletePopUpVisible(true);
+  };
+
+  const confirmDeleteAccount = async () => {
+    try {
+      setIsDeleting(true);
+      await api.delete(`/usuario/${user?.id}`);
+      setIsDeletePopUpVisible(false);
+      await signOut();
+      router.replace('/(SignOut)/login');
+    } catch (error) {
+      Alert.alert(t("Erro"), t("Não foi possível deletar a conta. Tente novamente mais tarde."));
+    } finally {
+      setIsDeleting(false);
+    }
+  };
   
   useEffect(() => {
           const keyboardDidShowListener = Keyboard.addListener('keyboardDidShow', () => {
@@ -74,8 +99,7 @@ export default function meuPerfil() {
       }, []);
 
   //requisição
-  const { user, saveUserInfo } = useAuth();
-
+  
   const handleAlterarSenha = async (senhaAntiga: string, senhaNova: string, confirmarSenha: string) => {
     if (!user?.email) {
       Alert.alert("Erro", "Usuário não autenticado");
@@ -205,6 +229,16 @@ export default function meuPerfil() {
                         {t('Nova senha')}
                     </BotaoPadrao>
                   </View>
+                  <Pressable 
+                    onPress={handleDeleteAccount}
+                    className="flex-row items-center justify-center gap-2 mt-4 px-2 py-3"
+                    style={({ pressed }) => ({ opacity: pressed ? 0.7 : 1 })}
+                  >
+                    <Trash size={22} color="#EF4444" />
+                    <Text className="text-lg font-saira-medium text-red-500 mt-1">
+                      {t('Deletar conta')}
+                    </Text>
+                  </Pressable>
                   {isPasswordFieldVisible === true ? (
                     <KeyboardAvoidingView 
                       className='h-[74%]'
@@ -294,6 +328,17 @@ export default function meuPerfil() {
           setSenhaValues(null);
           setPasswordFieldVisible(false);
         }}
+      />
+
+      <PopUp
+        isVisible={isDeletePopUpVisible}
+        toggleModal={() => setIsDeletePopUpVisible(false)}
+        textoPrincipal={t("Tem certeza que deseja deletar a conta?")}
+        botaoTexto={t("Deletar conta")}
+        onPress={confirmDeleteAccount}
+        botaoDoisTexto={t("Cancelar")}
+        onPressDois={() => setIsDeletePopUpVisible(false)}
+        isLoading={isDeleting}
       />
 
       

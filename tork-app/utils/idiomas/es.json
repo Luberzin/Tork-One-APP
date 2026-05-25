@@ -171,6 +171,11 @@
         "Abra a tela de configurações e aperte em Meus setups.": "Abra la pantalla de configuración y presione en Mis setups.",
         "Ao apertar, será aberta a tela onde será possível adicionar os setups com as configurações de preferência do usuário.": "Al presionar, se abrirá la pantalla donde será posible agregar los setups con las configuraciones preferidas del usuario.",
         "Para poder ser utilizado o setup é necessário apertar na estrela da tela supracitada para poder ativar o setup na tela de home.": "Para poder utilizar el setup es necesario presionar en la estrella de la pantalla mencionada anteriormente para activar el setup en la pantalla de inicio.",
-        "Caso queira uma configuração mais rápida com os Setups, veja o Manual no botão abaixo.": "Si desea una configuración más rápida con los Setups, consulte el Manual en el botón de abajo."
+        "Caso queira uma configuração mais rápida com os Setups, veja o Manual no botão abaixo.": "Si desea una configuración más rápida con los Setups, consulte el Manual en el botón de abajo.",
+        "Deletar Conta": "Eliminar Cuenta",
+        "Tem certeza que deseja deletar a conta?": "¿Estás seguro de que deseas eliminar la cuenta?",
+        "Deletar conta": "Eliminar cuenta",
+        "Não foi possível deletar a conta. Tente novamente mais tarde.": "No fue posible eliminar la cuenta. Inténtalo más tarde.",
+        "Conta": "Cuenta"
     }
 }

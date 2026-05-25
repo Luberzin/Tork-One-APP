@@ -93,6 +93,7 @@ export default function Configuracoes() {
                             {t('Manual')}
                         </SelectButton>
                     </View>
+
                     {/*Versão*/}
                     <View className='mt-auto items-center '>
                         <Text className='text-base font-saira-medium text-[#999999] my-5 '>

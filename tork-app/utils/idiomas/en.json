@@ -171,6 +171,11 @@
         "Abra a tela de configurações e aperte em Meus setups.": "Open the settings screen and press on My setups.",
         "Ao apertar, será aberta a tela onde será possível adicionar os setups com as configurações de preferência do usuário.": "When pressed, a screen will open where it will be possible to add setups with the user's preferred settings.",
         "Para poder ser utilizado o setup é necessário apertar na estrela da tela supracitada para poder ativar o setup na tela de home.": "To be able to use the setup, it is necessary to press on the star in the aforementioned screen to activate the setup on the home screen.",
-        "Caso queira uma configuração mais rápida com os Setups, veja o Manual no botão abaixo.": "If you want a faster configuration with Setups, see the Manual in the button below."
+        "Caso queira uma configuração mais rápida com os Setups, veja o Manual no botão abaixo.": "If you want a faster configuration with Setups, see the Manual in the button below.",
+        "Deletar Conta": "Delete Account",
+        "Tem certeza que deseja deletar a conta?": "Are you sure you want to delete the account?",
+        "Deletar conta": "Delete account",
+        "Não foi possível deletar a conta. Tente novamente mais tarde.": "It was not possible to delete the account. Try again later.",
+        "Conta": "Account"
     }   
 }
