@@ -2,7 +2,7 @@
   "expo": {
     "name": "Tork One App",
     "slug": "tork-app",
-    "version": "1.3.2",
+    "version": "1.4.0",
     "orientation": "portrait",
     "icon": "./assets/images/logoTorkApp.png",
     "scheme": "torkone",
