@@ -6,7 +6,6 @@ import * as Yup from 'yup';
 import { ChevronLeft} from 'lucide-react-native';
 import InputBar from '@/src/components/InputBar';
 import BotaoPadrao from '@/src/components/BotaoPadrao';
-import { useAppTheme } from '@/src/hooks/useTemaTom';
 import api from '@/services/axios';
 import { useTranslation } from 'react-i18next';
 import { useIdioma } from '@/src/hooks/useIdioma';
@@ -23,7 +22,6 @@ const ValidationSchema = Yup.object().shape({
 });
 
 export default function EsqueciMinhaSenha2() {
-  const { theme } = useAppTheme();
   const {t, i18n} = useTranslation();
   const { currentLanguage } = useIdioma();
   const router = useRouter();
@@ -141,8 +139,7 @@ export default function EsqueciMinhaSenha2() {
 
   return (
     <>
-        <SafeAreaView 
-        key={theme}
+        <SafeAreaView
         className = 'flex-1 bg-tork-bg-light dark:bg-tork-bg-dark '>
             <ScrollView 
                 scrollEnabled={isKeyboardVisible}

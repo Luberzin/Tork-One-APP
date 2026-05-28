@@ -1,4 +1,3 @@
-import { useAppTheme } from "@/src/hooks/useTemaTom";
 import { View, TouchableOpacity, Image, ImageSourcePropType } from "react-native";
 import { Camera, Plus } from "lucide-react-native";
 
@@ -10,8 +9,6 @@ interface InputFotoProps {
 }
 
 export default function InputFoto({ imageUri, imageSource, onPressCameraIcon, showCamera = true }: InputFotoProps) {
-    const { theme } = useAppTheme();
-    
     return (
         <View className='w-full aspect-square rounded-full bg-[#FAFAFA] justify-center items-center border-2 border-tork-red '>
             {imageSource ? (

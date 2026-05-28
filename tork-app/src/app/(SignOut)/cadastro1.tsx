@@ -5,7 +5,6 @@ import { Formik } from 'formik';
 import * as Yup from 'yup';
 import InputBar from '@/src/components/InputBar';
 import BotaoPadrao from '@/src/components/BotaoPadrao';
-import { useAppTheme } from '@/src/hooks/useTemaTom';
 import api from '@/services/axios';
 import { useTranslation } from 'react-i18next';
 import { useIdioma } from '@/src/hooks/useIdioma';
@@ -27,7 +26,6 @@ export default function Cadastro1() {
   const router = useRouter();
   const {t, i18n} = useTranslation();
   const { currentLanguage } = useIdioma();
-  const { theme = "light" } = useAppTheme();
   const [isPopUpVisible, setIsPopUpVisible] = useState(false);
   const [emailCadastrado, setEmailCadastrado] = useState('');
   // Referências para os campos de entrada no Formik
@@ -101,8 +99,7 @@ export default function Cadastro1() {
   return (
     <>  
         {/* Adicionado px-6 para espaçamento lateral e pt-12 para o topo */}
-        <SafeAreaView 
-            key={theme}
+        <SafeAreaView
             className='flex-1 bg-tork-bg-light dark:bg-tork-bg-dark'
         >
             <ScrollView 

@@ -4,7 +4,6 @@ import * as ImagePicker from 'expo-image-picker';
 import { useAuth } from "@/src/context/authContext";
 import { useCarros } from "@/src/hooks/useCarros";
 import { useIdioma } from "@/src/hooks/useIdioma";
-import { useAppTheme } from "@/src/hooks/useTemaTom";
 import { useTranslation } from "react-i18next";
 import { useRouter } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -20,7 +19,6 @@ import PopUp from "@/src/components/Popups/popup";
 import { useCarroSelecionado } from "@/src/context/carroSelecionadoContext";
 
 export default function CriarCarro() {
-    const { toggleTheme, theme } = useAppTheme();
     const { toggleLanguage, currentLanguage } = useIdioma();
     const { t, i18n } = useTranslation();
     const { user } = useAuth();

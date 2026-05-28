@@ -5,7 +5,6 @@ import SideBar from "@/src/components/SideBar";
 import PopUp from "@/src/components/Popups/popup";
 import { useCarros } from "@/src/hooks/useCarros";
 import { useIdioma } from "@/src/hooks/useIdioma";
-import { useAppTheme } from "@/src/hooks/useTemaTom";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
@@ -14,7 +13,6 @@ import { SafeAreaView } from "react-native-safe-area-context";
 
 
 export default function MeuCarro() {
-    const { theme } = useAppTheme();
     const { currentLanguage } = useIdioma();
     const { t } = useTranslation();
     const router = useRouter();

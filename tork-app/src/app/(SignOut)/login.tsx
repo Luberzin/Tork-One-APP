@@ -15,7 +15,6 @@ import { Formik } from 'formik';
 import * as Yup from 'yup';
 import InputBar from '@/src/components/InputBar';
 import BotaoPadrao from '@/src/components/BotaoPadrao';
-import { useAppTheme } from '@/src/hooks/useTemaTom';
 import api from '@/services/axios';
 import facebook from '@/assets/images/facebook.png';
 import insta from '@/assets/images/instagram.png';
@@ -36,7 +35,6 @@ const LoginSchema = Yup.object().shape({
 export default function Login() {
   const router = useRouter();
   const { t } = useTranslation();
-  const { theme } = useAppTheme();
   const { signIn } = useAuth();
   const emailRef = React.useRef<any>(null);
   const senhaRef = React.useRef<any>(null);
@@ -107,7 +105,7 @@ export default function Login() {
 
   return (
     <>
-      <SafeAreaView key={theme} className='flex-1 bg-tork-bg-light dark:bg-tork-bg-dark'>
+      <SafeAreaView className='flex-1 bg-tork-bg-light dark:bg-tork-bg-dark'>
           <ScrollView 
             scrollEnabled={isKeyboardVisible}
             contentContainerStyle={{ flexGrow: 1 }}

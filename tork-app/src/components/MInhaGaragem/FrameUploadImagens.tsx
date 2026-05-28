@@ -1,5 +1,5 @@
 import { View, Text, TouchableOpacity, Modal, Pressable, Platform } from "react-native";
-import { useAppTheme } from "@/src/hooks/useTemaTom";
+import { useColorScheme } from "nativewind";
 import { useTranslation } from "react-i18next";
 import { Upload, Images, Trash2 } from "lucide-react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -21,7 +21,8 @@ export default function FrameUploadImagens({
     onRemoverFoto,
     hasFoto
 }: FrameUploadImagensProps) {
-    const { theme } = useAppTheme();
+    const { colorScheme } = useColorScheme();
+    const theme = colorScheme ?? "light";
     const { t } = useTranslation();
     const insets = useSafeAreaInsets();
     const androidBottomInset = Platform.OS === 'android' ? Math.max(insets.bottom, 16) : 0;

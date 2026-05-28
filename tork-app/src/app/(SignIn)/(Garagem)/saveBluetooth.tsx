@@ -1,7 +1,7 @@
 import BotaoPadrao from "@/src/components/BotaoPadrao";
 import Header from "@/src/components/Header";
 import { useBLEContext } from "@/src/context/BLEContext";
-import { useAppTheme } from "@/src/hooks/useTemaTom";
+import { useColorScheme } from "nativewind";
 import { useRouter, useLocalSearchParams } from "expo-router";
 import { useState, useEffect, useCallback, useRef } from "react";
 import {
@@ -42,7 +42,8 @@ interface DispositivoSalvo {
 // ─────────────────────────────────────────────────────────────────────────────
 
 export default function SaveBluetoothConnection() {
-  const { theme = "light" } = useAppTheme();
+  const { colorScheme } = useColorScheme();
+  const theme = colorScheme ?? "light";
   const { id_carro } = useLocalSearchParams();
   const [refreshing, setRefreshing] = useState(false);
   const [connectingId, setConnectingId] = useState<string | null>(null);
@@ -431,7 +432,7 @@ export default function SaveBluetoothConnection() {
   // ── Render ───────────────────────────────────────────────────────────────────
 
   return (
-    <SafeAreaView className={`flex-1 ${isDark ? "bg-gray-900" : "bg-gray-50"}`} key={theme}>
+    <SafeAreaView className={`flex-1 ${isDark ? "bg-gray-900" : "bg-gray-50"}`}>
       <Header titulo={t('Gerenciar dispositivos')} botaoEsquerda="back" />
 
       <ScrollView

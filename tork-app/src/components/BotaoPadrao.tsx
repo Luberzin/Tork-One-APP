@@ -1,6 +1,5 @@
 import React, { useState } from 'react';
 import { Text, TouchableOpacity } from 'react-native';
-import { useAppTheme } from '../hooks/useTemaTom';
 import LoadingSpinner from './LoadingSpinner';
 import { useIdioma } from '../hooks/useIdioma';
 
@@ -34,7 +33,6 @@ export default function BotaoPadrao({
   const [isPressed, setIsPressed] = useState(false);
   
   // Define estilos baseados no variant
-  const { theme = "light" } = useAppTheme();
   const { currentLanguage } = useIdioma()
 
   const handlePress = async () => {

@@ -4,7 +4,7 @@ import * as ImagePicker from 'expo-image-picker';
 import { useAuth } from "@/src/context/authContext";
 import { useCarros } from "@/src/hooks/useCarros";
 import { useIdioma } from "@/src/hooks/useIdioma";
-import { useAppTheme } from "@/src/hooks/useTemaTom";
+import { useColorScheme } from "nativewind";
 import { useTranslation } from "react-i18next";
 import { useLocalSearchParams, useRouter, useFocusEffect } from "expo-router";
 import { SafeAreaView } from "react-native-safe-area-context";
@@ -20,7 +20,8 @@ import PopUp from "@/src/components/Popups/popup";
 import api from "@/services/axios";
 
 export default function EditarCarro() {
-    const { theme } = useAppTheme();
+    const { colorScheme } = useColorScheme();
+    const theme = colorScheme ?? "light";
     const { currentLanguage } = useIdioma();
     const { t } = useTranslation();
     const { user } = useAuth();

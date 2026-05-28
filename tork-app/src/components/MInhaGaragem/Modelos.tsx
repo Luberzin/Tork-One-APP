@@ -1,5 +1,4 @@
 import { View, Text, TouchableOpacity, Modal, Pressable, Image, Platform } from "react-native";
-import { useAppTheme } from "@/src/hooks/useTemaTom";
 import { useTranslation } from "react-i18next";
 import { MODELOS_FOTO_CARRO, ModeloFotoCarroId } from "@/src/constants/modelosFotoCarro";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -11,7 +10,6 @@ interface ModelosProps {
 }
 
 export default function Modelos({ visible, onClose, onSelectModelo }: ModelosProps) {
-    const { theme } = useAppTheme();
     const { t } = useTranslation();
     const insets = useSafeAreaInsets();
      const androidBottomInset = Platform.OS === 'android' ? Math.max(insets.bottom, 16) : 0;
