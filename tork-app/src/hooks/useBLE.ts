@@ -354,6 +354,34 @@ export default function useBLE() {
       
       // 6. Mapear serviços
       const mappedServices = await mapDeviceServices(deviceConnection);
+      try {
+        const cmdStatusBase64 = Buffer.from([115]).toString('base64');
+        await deviceConnection.writeCharacteristicWithoutResponseForService(
+          MAIN_SERVICE_UUID,
+          MAIN_DATA_CHAR,
+          cmdStatusBase64
+        );
+        console.log("✅ Pedido de status 's' (byte 115) enviado.");
+      } catch (e) {
+        console.log("⚠️ Não foi possível enviar pedido de status.", e);
+      }
+
+      // (Bug #5) Ativa as notificações (StartUpdatesAsync eq.) para que as respostas possam ser recebidas
+      deviceConnection.monitorCharacteristicForService(
+        MAIN_SERVICE_UUID,
+        MAIN_DATA_CHAR,
+        (error, characteristic) => {
+          if (error) {
+            console.log("⚠️ Erro no monitoramento (Notificação)", error);
+            return;
+          }
+          if (characteristic?.value) {
+            // Decodifica só para logar (o app já lê via leitura ativa, mas o StartUpdates ativa a emissão)
+            const dec = Buffer.from(characteristic.value, 'base64');
+            console.log("📡 Notificação recebida (BLE):", Array.from(dec));
+          }
+        }
+      );
       
       // 7. Configurar listener de desconexão
       bleManager.onDeviceDisconnected(
