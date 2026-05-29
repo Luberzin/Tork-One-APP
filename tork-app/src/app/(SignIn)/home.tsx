@@ -20,7 +20,7 @@ import { isSupportedDevice } from '@/utils/deviceIdentifier';
 import api from '@/services/axios';
 import { useAppTheme } from '@/src/hooks/useTemaTom';
 import { useRouter } from 'expo-router';
-import { GtoP, PtoG, MODO_STRING_TO_BYTE, BYTE_TO_MODO_STRING, LETTER_BYTE_TO_MAP, isValidLetterByte } from '@/utils/MapConverter';
+import { GtoP, PtoG, MODO_STRING_TO_BYTE, BYTE_TO_MODO_STRING, LETTER_BYTE_TO_MAP, isValidLetterByte, isValidDigitByte, digitByteToMap, digitByteToModo } from '@/utils/MapConverter';
 import { getModeloById, ModeloFotoCarroId } from '@/src/constants/modelosFotoCarro';
 import { useCarroSelecionado } from '@/src/context/carroSelecionadoContext';
 import { State } from 'react-native-ble-plx';
@@ -356,16 +356,24 @@ export default function Home() {
                 let modoConvertido: string | null = null;
 
                 if (tipo === 'pedalchip') {
-                    const isValidPedalchip = (b: number) => b >= 20 && b <= 29;
-                    if (!isValidPedalchip(byteRecebido)) {
+                    // G_PEDAL retorna dígitos ASCII: '0'(48) a '9'(57)
+                    if (!isValidDigitByte(byteRecebido)) {
                         for (let i = 0; i < result.bytes.length; i++) {
-                            if (isValidPedalchip(result.bytes[i])) { byteRecebido = result.bytes[i]; break; }
+                            if (isValidDigitByte(result.bytes[i])) { byteRecebido = result.bytes[i]; break; }
                         }
                     }
-                    if (byteRecebido >= 20 && byteRecebido <= 26) {
-                        mapaConvertido = PtoG(byteRecebido);
-                    } else if (byteRecebido >= 27 && byteRecebido <= 29) {
-                        modoConvertido = BYTE_TO_MODO_STRING[byteRecebido];
+                    if (isValidDigitByte(byteRecebido)) {
+                        // Tenta interpretar como mapa (bytes 48-54 = '0'-'6' → mapas 0-6)
+                        const mapaResult = digitByteToMap(byteRecebido);
+                        if (mapaResult !== null) {
+                            mapaConvertido = mapaResult;
+                        } else {
+                            // Tenta interpretar como modo especial (bytes 55-57 = '7'-'9' → Valet/Eco/Block)
+                            const modoResult = digitByteToModo(byteRecebido);
+                            if (modoResult !== null) {
+                                modoConvertido = modoResult;
+                            }
+                        }
                     }
                 } else {
                     const isValidPiggybackByte = (b: number) => b >= 20 && b <= 26;
@@ -416,7 +424,16 @@ export default function Home() {
         }
 
         try {
-            const byteParaEnviar = (mapNumber === null || mapNumber === 0) ? 20 : GtoP(mapNumber);
+            let byteParaEnviar: number;
+
+            if (tipo === 'pedalchip') {
+                // G_PEDAL espera bytes 0-6 diretamente (sem conversão GtoP)
+                byteParaEnviar = mapNumber ?? 0;
+            } else {
+                // Piggyback espera bytes 20-26 (GtoP converte 0->20, 1->21, etc.)
+                byteParaEnviar = (mapNumber === null || mapNumber === 0) ? 20 : GtoP(mapNumber);
+            }
+
             console.log(`[DEBUG BLE] Enviando MAPA para ${tipo?.toUpperCase()} (MAC: ${deviceId}) - MapNumber: ${mapNumber} => Byte: ${byteParaEnviar}`);
             await writeByteToDevice(byteParaEnviar, deviceId);
             return true;
