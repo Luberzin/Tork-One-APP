@@ -86,6 +86,7 @@ export default function Home() {
         stopScanning,
         allDevices,
         isScanning,
+        lastNotificationData,
     } = useBLEContext();
 
     // ─────────────────────────────────────────────────────────────────────────
@@ -323,6 +324,65 @@ export default function Home() {
         if (dispositivo) return dispositivo.device.id;
         return connectedDevices[0]?.device.id || null;
     }, [connectedDevices]);
+
+    // Oculta e atualiza visualmente quando o mapa for trocado pelo botão físico do chip
+    useEffect(() => {
+        if (lastNotificationData && lastNotificationData.bytes && lastNotificationData.bytes.length > 0) {
+            const { bytes, deviceId } = lastNotificationData;
+            const isPedalchip = deviceId === encontrarDispositivoBLE('pedalchip');
+            const isPiggyback = deviceId === encontrarDispositivoBLE('piggyback');
+
+            let byteRecebido = bytes[0];
+            
+            if (isPedalchip) {
+                if (!isValidDigitByte(byteRecebido)) {
+                    for (let i = 0; i < bytes.length; i++) {
+                        if (isValidDigitByte(bytes[i])) { byteRecebido = bytes[i]; break; }
+                    }
+                }
+                if (isValidDigitByte(byteRecebido)) {
+                    const mapaResult = digitByteToMap(byteRecebido);
+                    if (mapaResult !== null) {
+                        setPedalchipMapLido(mapaResult);
+                        setPedalchipSelecionado(mapaResult.toString());
+                        AsyncStorage.setItem(STORAGE_KEYS.PEDALCHIP_MAP, mapaResult.toString());
+                        if (modoSelecionado) {
+                             setModoSelecionado(null);
+                             AsyncStorage.setItem(STORAGE_KEYS.MODO_SELECIONADO, 'null');
+                        }
+                    } else {
+                        const modoResult = digitByteToModo(byteRecebido);
+                        if (modoResult !== null) {
+                            setPedalchipModoLido(modoResult);
+                            setPedalchipSelecionado(null);
+                            AsyncStorage.setItem(STORAGE_KEYS.PEDALCHIP_MAP, 'null');
+                            setModoSelecionado(modoResult);
+                            AsyncStorage.setItem(STORAGE_KEYS.MODO_SELECIONADO, modoResult);
+                        }
+                    }
+                }
+            } else if (isPiggyback) {
+                let mapaConvertido: number | null = null;
+                const isValidPiggybackByte = (b: number) => b >= 20 && b <= 26;
+                if (isValidLetterByte(byteRecebido)) {
+                    mapaConvertido = LETTER_BYTE_TO_MAP[byteRecebido];
+                } else if (isValidPiggybackByte(byteRecebido)) {
+                    mapaConvertido = PtoG(byteRecebido);
+                } else {
+                    for (let i = 1; i < bytes.length; i++) {
+                        const b = bytes[i];
+                        if (isValidLetterByte(b)) { mapaConvertido = LETTER_BYTE_TO_MAP[b]; break; }
+                        if (isValidPiggybackByte(b)) { mapaConvertido = PtoG(b); break; }
+                    }
+                }
+                if (mapaConvertido !== null) {
+                    setPiggybackMapLido(mapaConvertido);
+                    setPiggybackSelecionado(mapaConvertido.toString());
+                    AsyncStorage.setItem(STORAGE_KEYS.PIGGYBACK_MAP, mapaConvertido.toString());
+                }
+            }
+        }
+    }, [lastNotificationData, encontrarDispositivoBLE, modoSelecionado]);
 
     const handleReadDebug = useCallback(async (deviceId?: string) => {
         try {

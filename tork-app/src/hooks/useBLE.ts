@@ -55,6 +55,7 @@ export default function useBLE() {
   const [bluetoothState, setBluetoothState] = useState<State>(State.Unknown);
   const [connectionError, setConnectionError] = useState<string | null>(null);
   const [isInitialized, setIsInitialized] = useState(false);
+  const [lastNotificationData, setLastNotificationData] = useState<{ bytes: number[]; text: string; deviceId: string; timestamp: Date } | null>(null);
   
   // Refs
   const isMountedRef = useRef(true);
@@ -378,7 +379,14 @@ export default function useBLE() {
           if (characteristic?.value) {
             // Decodifica só para logar (o app já lê via leitura ativa, mas o StartUpdates ativa a emissão)
             const dec = Buffer.from(characteristic.value, 'base64');
-            console.log("📡 Notificação recebida (BLE):", Array.from(dec));
+            const bytes = Array.from(dec);
+            console.log("📡 Notificação recebida (BLE):", bytes);
+            setLastNotificationData({
+                bytes: bytes,
+                text: dec.toString('utf-8'),
+                deviceId: deviceConnection.id,
+                timestamp: new Date()
+            });
           }
         }
       );
@@ -755,6 +763,7 @@ export default function useBLE() {
     bluetoothState,
     connectionError,
     isInitialized,
+    lastNotificationData,
     
     // Methods
     scanForDevices,

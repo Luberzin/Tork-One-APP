@@ -34,6 +34,7 @@ interface BLEContextData {
   isScanning: boolean;
   bluetoothState: State;
   allDevices: BLEDevice[];
+  lastNotificationData: { bytes: number[]; text: string; deviceId: string; timestamp: Date } | null;
   
   // Métodos
   connectToDevice: (device: BLEDevice) => Promise<void>;
@@ -322,6 +323,7 @@ export const BLEProvider: React.FC<BLEProviderProps> = ({ children, useBLEHook }
     isScanning: ble.isScanning,
     bluetoothState: ble.bluetoothState,
     allDevices: ble.allDevices || [],
+    lastNotificationData: ble.lastNotificationData || null,
     
     // Métodos do hook (repassados)
     scanForDevices: ble.scanForDevices,
