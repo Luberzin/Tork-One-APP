@@ -338,8 +338,8 @@ export default function useBLE() {
       }
       
       // 4. Conectar
+      // Removido requestMTU: 517 pois pode causar instabilidade em módulos HM-10/CC2541
       const deviceConnection = await bleManager.connectToDevice(device.id, {
-        requestMTU: 517,
         timeout: 15000,
       });
       
@@ -355,17 +355,6 @@ export default function useBLE() {
       
       // 6. Mapear serviços
       const mappedServices = await mapDeviceServices(deviceConnection);
-      try {
-        const cmdStatusBase64 = Buffer.from([115]).toString('base64');
-        await deviceConnection.writeCharacteristicWithoutResponseForService(
-          MAIN_SERVICE_UUID,
-          MAIN_DATA_CHAR,
-          cmdStatusBase64
-        );
-        console.log("✅ Pedido de status 's' (byte 115) enviado.");
-      } catch (e) {
-        console.log("⚠️ Não foi possível enviar pedido de status.", e);
-      }
 
       // (Bug #5) Ativa as notificações (StartUpdatesAsync eq.) para que as respostas possam ser recebidas
       deviceConnection.monitorCharacteristicForService(
@@ -377,10 +366,10 @@ export default function useBLE() {
             return;
           }
           if (characteristic?.value) {
-            // Decodifica só para logar (o app já lê via leitura ativa, mas o StartUpdates ativa a emissão)
+            // Decodifica só para logar
             const dec = Buffer.from(characteristic.value, 'base64');
             const bytes = Array.from(dec);
-            console.log("📡 Notificação recebida (BLE):", bytes);
+            console.log(`📡 Notificação de ${deviceConnection.id}:`, bytes);
             setLastNotificationData({
                 bytes: bytes,
                 text: dec.toString('utf-8'),
@@ -390,6 +379,33 @@ export default function useBLE() {
           }
         }
       );
+
+      // Pequeno delay para garantir que o monitor está ativo
+      await new Promise(resolve => setTimeout(resolve, 500));
+
+      try {
+        const cmdStatusBase64 = Buffer.from([115]).toString('base64');
+        // Tenta enviar pedido de status 's' (byte 115)
+        // Usamos WithoutResponse pois é mais comum para comandos rápidos em HM-10
+        await deviceConnection.writeCharacteristicWithoutResponseForService(
+          MAIN_SERVICE_UUID,
+          MAIN_DATA_CHAR,
+          cmdStatusBase64
+        );
+        console.log("✅ Pedido de status 's' enviado (WithoutResponse).");
+      } catch (e) {
+        console.log("⚠️ Falha ao enviar 's' inicial, tentando WithResponse...", e);
+        try {
+          const cmdStatusBase64 = Buffer.from([115]).toString('base64');
+          await deviceConnection.writeCharacteristicWithResponseForService(
+            MAIN_SERVICE_UUID,
+            MAIN_DATA_CHAR,
+            cmdStatusBase64
+          );
+        } catch (e2) {
+          console.log("⚠️ Não foi possível enviar pedido de status inicial.");
+        }
+      }
       
       // 7. Configurar listener de desconexão
       bleManager.onDeviceDisconnected(
@@ -598,21 +614,26 @@ export default function useBLE() {
       // Converter byte para Base64
       const data = Buffer.from([value]).toString('base64');
 
-      console.log(`📤 WRITE BYTE DEBUG:`);
-      console.log(`   Device: ${targetDevice.device.name || targetDevice.device.id}`);
-      console.log(`   Service: ${MAIN_SERVICE_UUID}`);
-      console.log(`   Characteristic: ${MAIN_DATA_CHAR}`);
-      console.log(`   Byte: ${value}`);
-      console.log(`   Base64: ${data}`);
+      console.log(`📤 WRITE BYTE DEBUG: Byte: ${value} (Base64: ${data}) para ${targetDevice.device.id}`);
 
-      // Escrever na característica principal usando o device diretamente
-      await targetDevice.device.writeCharacteristicWithResponseForService(
-        MAIN_SERVICE_UUID,
-        MAIN_DATA_CHAR,
-        data
-      );
-
-      console.log(`✅ Byte ${value} enviado com sucesso`);
+      // Tenta enviar com resposta, se falhar tenta sem resposta
+      try {
+        await targetDevice.device.writeCharacteristicWithResponseForService(
+          MAIN_SERVICE_UUID,
+          MAIN_DATA_CHAR,
+          data
+        );
+        console.log(`✅ Byte ${value} enviado com sucesso (WithResponse)`);
+      } catch (error) {
+        console.log(`⚠️ WithResponse falhou para byte ${value}, tentando WithoutResponse...`);
+        await targetDevice.device.writeCharacteristicWithoutResponseForService(
+          MAIN_SERVICE_UUID,
+          MAIN_DATA_CHAR,
+          data
+        );
+        console.log(`✅ Byte ${value} enviado com sucesso (WithoutResponse)`);
+      }
+      
       return true;
 
     } catch (error: any) {
@@ -650,21 +671,26 @@ export default function useBLE() {
       // Converter array de bytes para Base64
       const data = Buffer.from(values).toString('base64');
 
-      console.log(`📤 WRITE BYTES DEBUG:`);
-      console.log(`   Device: ${targetDevice.device.name || targetDevice.device.id}`);
-      console.log(`   Service: ${MAIN_SERVICE_UUID}`);
-      console.log(`   Characteristic: ${MAIN_DATA_CHAR}`);
-      console.log(`   Bytes: [${values.join(', ')}]`);
-      console.log(`   Base64: ${data}`);
+      console.log(`📤 WRITE BYTES DEBUG: Bytes: [${values.join(', ')}] (Base64: ${data}) para ${targetDevice.device.id}`);
 
-      // Escrever usando o device diretamente
-      await targetDevice.device.writeCharacteristicWithResponseForService(
-        MAIN_SERVICE_UUID,
-        MAIN_DATA_CHAR,
-        data
-      );
+      // Tenta enviar com resposta, se falhar tenta sem resposta
+      try {
+        await targetDevice.device.writeCharacteristicWithResponseForService(
+          MAIN_SERVICE_UUID,
+          MAIN_DATA_CHAR,
+          data
+        );
+        console.log(`✅ Bytes [${values}] enviados com sucesso (WithResponse)`);
+      } catch (error) {
+        console.log(`⚠️ WithResponse falhou para bytes [${values}], tentando WithoutResponse...`);
+        await targetDevice.device.writeCharacteristicWithoutResponseForService(
+          MAIN_SERVICE_UUID,
+          MAIN_DATA_CHAR,
+          data
+        );
+        console.log(`✅ Bytes [${values}] enviados com sucesso (WithoutResponse)`);
+      }
 
-      console.log(`✅ Bytes enviados com sucesso`);
       return true;
 
     } catch (error: any) {

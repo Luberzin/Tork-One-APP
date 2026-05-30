@@ -78,6 +78,7 @@ export default function Home() {
         isConnected,
         connectionStatus,
         writeByteToDevice,
+        writeBytesToDevice,
         readFromDevice,
         connectToDevice,
         isDeviceConnected,
@@ -322,7 +323,12 @@ export default function Home() {
         });
 
         if (dispositivo) return dispositivo.device.id;
-        return connectedDevices[0]?.device.id || null;
+        
+        // Se houver apenas um dispositivo conectado, assume que é o que buscamos
+        // mas apenas se o tipo for solicitado. Isso ajuda com dispositivos renomeados.
+        if (connectedDevices.length === 1) return connectedDevices[0].device.id;
+        
+        return null;
     }, [connectedDevices]);
 
     // Oculta e atualiza visualmente quando o mapa for trocado pelo botão físico do chip
@@ -333,8 +339,13 @@ export default function Home() {
             const isPiggyback = deviceId === encontrarDispositivoBLE('piggyback');
 
             let byteRecebido = bytes[0];
+            const isValidPiggybackByte = (b: number) => b >= 20 && b <= 26;
             
-            if (isPedalchip) {
+            // Tenta identificar o tipo pelo byte se o ID for o mesmo (ambiguidade)
+            const reallyIsPedalchip = isPedalchip && (isValidDigitByte(byteRecebido) || bytes.some(b => isValidDigitByte(b)));
+            const reallyIsPiggyback = isPiggyback && (isValidLetterByte(byteRecebido) || isValidPiggybackByte(byteRecebido) || bytes.some(b => isValidLetterByte(b) || isValidPiggybackByte(b)));
+
+            if (reallyIsPedalchip) {
                 if (!isValidDigitByte(byteRecebido)) {
                     for (let i = 0; i < bytes.length; i++) {
                         if (isValidDigitByte(bytes[i])) { byteRecebido = bytes[i]; break; }
@@ -344,8 +355,9 @@ export default function Home() {
                     const mapaResult = digitByteToMap(byteRecebido);
                     if (mapaResult !== null) {
                         setPedalchipMapLido(mapaResult);
-                        setPedalchipSelecionado(mapaResult.toString());
-                        AsyncStorage.setItem(STORAGE_KEYS.PEDALCHIP_MAP, mapaResult.toString());
+                        const mapStr = mapaResult === 0 ? null : `MAP${mapaResult}`;
+                        setPedalchipSelecionado(mapStr);
+                        AsyncStorage.setItem(STORAGE_KEYS.PEDALCHIP_MAP, mapStr ?? 'null');
                         if (modoSelecionado) {
                              setModoSelecionado(null);
                              AsyncStorage.setItem(STORAGE_KEYS.MODO_SELECIONADO, 'null');
@@ -361,9 +373,10 @@ export default function Home() {
                         }
                     }
                 }
-            } else if (isPiggyback) {
+            } 
+            
+            if (reallyIsPiggyback) {
                 let mapaConvertido: number | null = null;
-                const isValidPiggybackByte = (b: number) => b >= 20 && b <= 26;
                 if (isValidLetterByte(byteRecebido)) {
                     mapaConvertido = LETTER_BYTE_TO_MAP[byteRecebido];
                 } else if (isValidPiggybackByte(byteRecebido)) {
@@ -377,8 +390,9 @@ export default function Home() {
                 }
                 if (mapaConvertido !== null) {
                     setPiggybackMapLido(mapaConvertido);
-                    setPiggybackSelecionado(mapaConvertido.toString());
-                    AsyncStorage.setItem(STORAGE_KEYS.PIGGYBACK_MAP, mapaConvertido.toString());
+                    const mapStr = mapaConvertido === 0 ? null : `MAP${mapaConvertido}`;
+                    setPiggybackSelecionado(mapStr);
+                    AsyncStorage.setItem(STORAGE_KEYS.PIGGYBACK_MAP, mapStr ?? 'null');
                 }
             }
         }
@@ -388,14 +402,15 @@ export default function Home() {
         try {
             setIsReading(true);
             setReadError(null);
-            const result = await readFromDevice(deviceId);
-            setDebugData({ ...result, timestamp: new Date() });
+            // Solicita status enviando 's'
+            await writeByteToDevice(115, deviceId);
+            setDebugData({ base64: '', text: 'Status solicitado...', bytes: [115], timestamp: new Date() });
         } catch (error: any) {
-            setReadError(error?.message || "Erro ao ler do dispositivo");
+            setReadError(error?.message || "Erro ao solicitar status");
         } finally {
             setIsReading(false);
         }
-    }, [readFromDevice]);
+    }, [writeByteToDevice]);
 
     const lerMapaDoDispositivo = useCallback(async (tipo: "pedalchip" | "piggyback") => {
         const deviceId = encontrarDispositivoBLE(tipo);
@@ -404,75 +419,25 @@ export default function Home() {
         try {
             tipo === 'pedalchip' ? setIsReadingPedalchip(true) : setIsReadingPiggyback(true);
 
-            const result = await readFromDevice(deviceId);
+            console.log(`[DEBUG BLE] Solicitando status ('s') para ${tipo} (${deviceId})`);
+            // Em vez de readFromDevice (que pode falhar em HM-10), enviamos 's' (115)
+            // O retorno virá via notificação monitorada no useBLE
+            await writeByteToDevice(115, deviceId);
 
-            tipo === 'pedalchip'
-                ? setPedalchipBytesLidos(result.bytes)
-                : setPiggybackBytesLidos(result.bytes);
-
-            if (result.bytes.length > 0) {
-                let byteRecebido = result.bytes[0];
-                let mapaConvertido: number | null = null;
-                let modoConvertido: string | null = null;
-
-                if (tipo === 'pedalchip') {
-                    // G_PEDAL retorna dígitos ASCII: '0'(48) a '9'(57)
-                    if (!isValidDigitByte(byteRecebido)) {
-                        for (let i = 0; i < result.bytes.length; i++) {
-                            if (isValidDigitByte(result.bytes[i])) { byteRecebido = result.bytes[i]; break; }
-                        }
-                    }
-                    if (isValidDigitByte(byteRecebido)) {
-                        // Tenta interpretar como mapa (bytes 48-54 = '0'-'6' → mapas 0-6)
-                        const mapaResult = digitByteToMap(byteRecebido);
-                        if (mapaResult !== null) {
-                            mapaConvertido = mapaResult;
-                        } else {
-                            // Tenta interpretar como modo especial (bytes 55-57 = '7'-'9' → Valet/Eco/Block)
-                            const modoResult = digitByteToModo(byteRecebido);
-                            if (modoResult !== null) {
-                                modoConvertido = modoResult;
-                            }
-                        }
-                    }
-                } else {
-                    const isValidPiggybackByte = (b: number) => b >= 20 && b <= 26;
-                    if (isValidLetterByte(byteRecebido)) {
-                        mapaConvertido = LETTER_BYTE_TO_MAP[byteRecebido];
-                    } else if (isValidPiggybackByte(byteRecebido)) {
-                        mapaConvertido = PtoG(byteRecebido);
-                    } else {
-                        for (let i = 1; i < result.bytes.length; i++) {
-                            const b = result.bytes[i];
-                            if (isValidLetterByte(b)) { mapaConvertido = LETTER_BYTE_TO_MAP[b]; break; }
-                            if (isValidPiggybackByte(b)) { mapaConvertido = PtoG(b); break; }
-                        }
-                    }
-                }
-
-                if (tipo === 'pedalchip') {
-                    setPedalchipMapLido(mapaConvertido);
-                    setPedalchipModoLido(modoConvertido);
-                } else {
-                    setPiggybackMapLido(mapaConvertido);
-                }
-
-                return { mapa: mapaConvertido, modo: modoConvertido };
-            }
-            return null;
+            return { requested: true };
         } catch (error: any) {
-            console.error(`Erro ao ler mapa do ${tipo}:`, error?.message);
+            console.error(`Erro ao solicitar mapa do ${tipo}:`, error?.message);
             return null;
         } finally {
             tipo === 'pedalchip' ? setIsReadingPedalchip(false) : setIsReadingPiggyback(false);
         }
-    }, [encontrarDispositivoBLE, readFromDevice]);
+    }, [encontrarDispositivoBLE, writeByteToDevice]);
 
     const lerTodosMapas = useCallback(async () => {
-        await Promise.all([
-            lerMapaDoDispositivo('pedalchip'),
-            lerMapaDoDispositivo('piggyback'),
-        ]);
+        // Envia sequencialmente com pequeno delay para não sobrecarregar o barramento BLE
+        await lerMapaDoDispositivo('pedalchip');
+        await new Promise(r => setTimeout(r, 500));
+        await lerMapaDoDispositivo('piggyback');
     }, [lerMapaDoDispositivo]);
 
     const enviarComandoMapa = useCallback(async (mapNumber: number | null, tipo: "pedalchip" | "piggyback" | null) => {
@@ -489,19 +454,22 @@ export default function Home() {
             if (tipo === 'pedalchip') {
                 // G_PEDAL espera bytes 0-6 diretamente (sem conversão GtoP)
                 byteParaEnviar = mapNumber ?? 0;
+                console.log(`[DEBUG BLE] Enviando MAPA para ${tipo?.toUpperCase()} (MAC: ${deviceId}) - MapNumber: ${mapNumber} => Byte: ${byteParaEnviar}`);
+                await writeByteToDevice(byteParaEnviar, deviceId);
             } else {
                 // Piggyback espera bytes 20-26 (GtoP converte 0->20, 1->21, etc.)
                 byteParaEnviar = (mapNumber === null || mapNumber === 0) ? 20 : GtoP(mapNumber);
+                console.log(`[DEBUG BLE] Enviando MAPA para ${tipo?.toUpperCase()} (MAC: ${deviceId}) - MapNumber: ${mapNumber} => Bytes: [${byteParaEnviar}, 0]`);
+                // Para Piggyback, enviamos 2 bytes como na referência C# [byte, 0]
+                await writeBytesToDevice([byteParaEnviar, 0], deviceId);
             }
 
-            console.log(`[DEBUG BLE] Enviando MAPA para ${tipo?.toUpperCase()} (MAC: ${deviceId}) - MapNumber: ${mapNumber} => Byte: ${byteParaEnviar}`);
-            await writeByteToDevice(byteParaEnviar, deviceId);
             return true;
         } catch (error) {
             console.error(`[DEBUG BLE] Falha ao enviar MAPA para ${tipo?.toUpperCase()} (MAC: ${deviceId}):`, error);
             return false;
         }
-    }, [isConnected, writeByteToDevice, encontrarDispositivoBLE]);
+    }, [isConnected, writeByteToDevice, writeBytesToDevice, encontrarDispositivoBLE]);
 
     const carregarModosLocais = useCallback(async () => {
         try {
@@ -593,6 +561,17 @@ export default function Home() {
     useEffect(() => {
         carregarModosLocais();
     }, [carregarModosLocais]);
+
+    useEffect(() => {
+        if (isConnected) {
+            // Pequeno delay para garantir que a conexão está estável
+            const timer = setTimeout(() => {
+                console.log('🔄 Solicitando leitura inicial de mapas...');
+                lerTodosMapas();
+            }, 1000);
+            return () => clearTimeout(timer);
+        }
+    }, [isConnected, lerTodosMapas]);
 
     useEffect(() => {
         if (isWidgetLoading) return;
