@@ -4,7 +4,6 @@ import InputFoto from "@/src/components/MinhaGaragem/InputFoto";
 import { useAuth } from "@/src/context/authContext";
 import { useCarros } from "@/src/hooks/useCarros";
 import { useIdioma } from "@/src/hooks/useIdioma";
-import { useAppTheme } from "@/src/hooks/useTemaTom";
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { ScrollView, View, Text, TouchableOpacity } from "react-native";
@@ -17,7 +16,6 @@ import { useCarroSelecionado } from "@/src/context/carroSelecionadoContext";
 
 export default function Garagem() {
     const insets = useSafeAreaInsets();
-    const { theme } = useAppTheme();
     const { currentLanguage } = useIdioma();
     const { t } = useTranslation();
     const router = useRouter();

@@ -1,6 +1,5 @@
 import React, { forwardRef } from 'react';
 import { View, Text, TextInput, TextInputProps } from 'react-native';
-import { useAppTheme } from '../hooks/useTemaTom';
 
 interface InputProps extends TextInputProps {
   label: string;
@@ -9,12 +8,11 @@ interface InputProps extends TextInputProps {
 }
 
 const Input = forwardRef<TextInput, InputProps>(({ label, error, touched, className, ...rest }, ref) => {
-  const {theme = "light"} = useAppTheme();
   const hasError = touched && error;
   let inputClasses = "rounded-xl border font-medium px-4 py-3 text-base bg-white border-tork-red dark:border-tork-md-gray text-black dark:text-tork-light-gray dark:bg-tork-md-gray"
 
   return (
-    <View className="mb-4" key={theme}>
+    <View className="mb-4">
       <Text className="text-black dark:text-white font-saira-semibold text-base mb-2">
         {label}
       </Text>

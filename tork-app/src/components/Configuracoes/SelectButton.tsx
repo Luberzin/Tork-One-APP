@@ -1,7 +1,7 @@
-import React, { Children } from "react";
+import React from "react";
 import { View, Text, TouchableOpacity } from "react-native";
 import { ChevronDown, ChevronRight } from "lucide-react-native";
-import { useAppTheme } from "@/src/hooks/useTemaTom";
+import { useColorScheme } from "nativewind";
 
 
 interface SelectButtonProps {
@@ -15,8 +15,9 @@ interface SelectButtonProps {
 }
 
 export function SelectButton({ icon: Icon, className, children, variantFonte, varianteArrow, iconSize = 'default', onPress }: SelectButtonProps) {
-  const {theme = "light"} = useAppTheme();
-  
+  const { colorScheme } = useColorScheme();
+  const theme = colorScheme ?? "light";
+
   // Define o tamanho do ícone e padding baseado na variante
   const iconDisplaySize = iconSize === 'large' ? 28 : 22;
   const iconPadding = iconSize === 'large' ? 'p-2' : 'p-1';
@@ -24,6 +25,7 @@ export function SelectButton({ icon: Icon, className, children, variantFonte, va
     <TouchableOpacity
       activeOpacity={0.7}
       onPress={onPress}
+      hitSlop={{ top: 12, bottom: 12, left: 12, right: 12 }}
       // - dark:bg-neutral-800: fundo escuro no dark mode
       className={`flex-row items-center justify-between w-full bg-[#E6E6E6]  dark:bg-[#333333] border dark:border-black  border-[#E6E6E6] p-2 pr-5 rounded-full ${className}`}
     >

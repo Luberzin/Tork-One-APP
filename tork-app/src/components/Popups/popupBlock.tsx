@@ -2,8 +2,6 @@ import React from 'react';
 import { View, Text, useWindowDimensions, Platform, StatusBar } from 'react-native';
 import Modal from 'react-native-modal';
 import BotaoPadrao from '../BotaoPadrao';
-import { useColorScheme } from 'nativewind';
-import { useAppTheme } from '@/src/hooks/useTemaTom';
 
 
 interface PopUpBlockProps {
@@ -29,7 +27,6 @@ export default function PopUpBlock({
     onPress,
     onPressDois,
 }: PopUpBlockProps) {
-    const { theme = "light" } = useAppTheme();
     const { width: screenWidth, height: screenHeight } = useWindowDimensions();
     const statusBarHeight = Platform.OS === 'android' ? StatusBar.currentHeight ?? 0 : 0;
     return (
@@ -42,7 +39,6 @@ export default function PopUpBlock({
         deviceHeight={screenHeight + statusBarHeight}
         deviceWidth={screenWidth}
         coverScreen={true}
-        key={theme}
       >
         <View className="bg-white dark:bg-tork-dark-gray rounded-[10px] px-6 py-6 items-center gap-y-5 justify-center w-full max-w-[450px] self-center">
           <View className="flex flex-col justify-center items-center w-full">

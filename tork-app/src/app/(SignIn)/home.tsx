@@ -18,7 +18,6 @@ import BotaoPadrao from '@/src/components/BotaoPadrao';
 import PopUpBlock from '@/src/components/Popups/popupBlock';
 import { isSupportedDevice } from '@/utils/deviceIdentifier';
 import api from '@/services/axios';
-import { useAppTheme } from '@/src/hooks/useTemaTom';
 import { useRouter } from 'expo-router';
 import { GtoP, PtoG, MODO_STRING_TO_BYTE, BYTE_TO_MODO_STRING, LETTER_BYTE_TO_MAP, isValidLetterByte, isValidDigitByte, digitByteToMap, digitByteToModo } from '@/utils/MapConverter';
 import { getModeloById, ModeloFotoCarroId } from '@/src/constants/modelosFotoCarro';
@@ -34,7 +33,6 @@ const STORAGE_KEYS = {
 
 export default function Home() {
     const { user } = useAuth();
-    const { theme = "light" } = useAppTheme();
     const { favoritos } = useFavoritos();
     const { autoStop } = useConfiguracoes();
     const { currentWidget, isLoading: isWidgetLoading } = useWidget();
@@ -645,7 +643,7 @@ export default function Home() {
     };
 
     return (
-        <SafeAreaView key={theme} className="flex-1 bg-tork-bg-light dark:bg-tork-bg-dark">
+        <SafeAreaView className="flex-1 bg-tork-bg-light dark:bg-tork-bg-dark">
             <Header 
                 titulo={t('Painel De Controle')} 
                 botaoEsquerda="menu" 

@@ -1,7 +1,7 @@
 import BotaoPadrao from "@/src/components/BotaoPadrao";
 import Header from "@/src/components/Header";
 import { useBLEContext } from "@/src/context/BLEContext";
-import { useAppTheme } from "@/src/hooks/useTemaTom";
+import { useColorScheme } from "nativewind";
 import { useRouter } from "expo-router";
 import { useState, useEffect, useCallback } from "react";
 import { 
@@ -20,7 +20,8 @@ import { Bluetooth, Users, Wifi } from "lucide-react-native";
 import { t } from "i18next";
 
 export default function BluetoothConnection() {
-  const { theme = "light" } = useAppTheme();
+  const { colorScheme } = useColorScheme();
+  const theme = colorScheme ?? "light";
   const router = useRouter();
   const [refreshing, setRefreshing] = useState(false);
   const [connectingId, setConnectingId] = useState<string | null>(null);
@@ -246,7 +247,7 @@ export default function BluetoothConnection() {
   }, [connectedDevices, handleDisconnectSpecific, isDark]);
 
   return (
-    <SafeAreaView className={`flex-1 ${isDark ? "bg-gray-900" : "bg-gray-50"}`} key={theme}>
+    <SafeAreaView className={`flex-1 ${isDark ? "bg-gray-900" : "bg-gray-50"}`}>
       <Header titulo={t('Gerenciar dispositivos')} botaoEsquerda="back" />
 
       <ScrollView 

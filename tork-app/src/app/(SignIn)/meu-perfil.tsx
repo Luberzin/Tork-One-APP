@@ -1,5 +1,4 @@
 import { useAuth } from "@/src/context/authContext";
-import { useAppTheme } from "@/src/hooks/useTemaTom";
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useRouter } from "expo-router";
@@ -38,7 +37,6 @@ const ValidationSchemaPerfil = Yup.object().shape({
 });
 
 export default function meuPerfil() {
-  const { theme } = useAppTheme();
   const { t } = useTranslation();   
   const router = useRouter();
 
@@ -168,7 +166,7 @@ export default function meuPerfil() {
 
   return (
     <>
-      <SafeAreaView className='flex-1 bg-tork-bg-light dark:bg-tork-bg-dark' key={theme}>
+      <SafeAreaView className='flex-1 bg-tork-bg-light dark:bg-tork-bg-dark'>
         <Header titulo={t("Perfil")} botaoEsquerda="menu" onMenuPress={() => setSidebarVisible(true)} />
           <ScrollView 
             className='flex-1 bg-tork-bg-light dark:bg-tork-bg-dark px-6 mt-4'

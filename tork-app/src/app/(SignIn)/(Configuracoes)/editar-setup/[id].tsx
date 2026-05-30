@@ -1,5 +1,4 @@
 import { useIdioma } from "@/src/hooks/useIdioma";
-import { useAppTheme } from "@/src/hooks/useTemaTom";
 import Header from "@/src/components/Header";
 import { View, Text, ActivityIndicator, TouchableOpacity } from "react-native";
 import { useTranslation } from "react-i18next";
@@ -16,7 +15,6 @@ import PopUp from "@/src/components/Popups/popup";
 import { useFavoritos } from "@/src/context/favoritosContext";
 
 export default function EditarSetup() {
-    const { toggleTheme, theme } = useAppTheme();
     const { toggleLanguage, currentLanguage } = useIdioma();
     const { t } = useTranslation();
     const { user } = useAuth();

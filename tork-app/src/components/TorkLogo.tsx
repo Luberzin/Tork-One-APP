@@ -1,4 +1,4 @@
-import { useAppTheme } from "@/src/hooks/useTemaTom";
+import { useColorScheme } from "nativewind";
 import { useRouter } from "expo-router";
 import { View, Image, TouchableOpacity } from "react-native";
 import { ChevronLeft } from "lucide-react-native";
@@ -8,7 +8,8 @@ interface TorkLogoProps {
 }
 
 export default function TorkLogo({ showChevron = true }: TorkLogoProps) {
-    const { theme = "light" } = useAppTheme();
+    const { colorScheme } = useColorScheme();
+    const theme = colorScheme ?? "light";
     const router = useRouter();
     
     return (

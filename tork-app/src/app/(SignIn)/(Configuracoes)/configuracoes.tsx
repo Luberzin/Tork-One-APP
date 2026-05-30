@@ -50,7 +50,7 @@ export default function Configuracoes() {
 
     return (
         <>
-            <SafeAreaView className='flex-1 bg-tork-bg-light dark:bg-tork-bg-dark' key={theme}>
+            <SafeAreaView className='flex-1 bg-tork-bg-light dark:bg-tork-bg-dark'>
                 <Header titulo={t("Configurações")} botaoEsquerda="menu" onMenuPress={() => setSidebarVisible(true)} />
 
                 <ScrollView className='flex-1 bg-tork-bg-light dark:bg-tork-bg-dark px-6' showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow:1 }}>

@@ -1,6 +1,5 @@
 import React from 'react';
 import { View, Text, Button, ScrollView, ActivityIndicator } from 'react-native';
-import { useAppTheme } from '../../../hooks/useTemaTom';
 import { useIdioma } from '../../../hooks/useIdioma';
 import { SelectButton } from '../../../components/Configuracoes/SelectButton';
 import { Moon, Languages, Palette } from 'lucide-react-native';
@@ -17,7 +16,6 @@ import { router } from 'expo-router';
 import { useSetups } from '@/src/hooks/useSetups';
 
 export default function MeuSetup() {
-    const { toggleTheme, theme = "light" } = useAppTheme();
     const { toggleLanguage, currentLanguage } = useIdioma();
     const {t, i18n} = useTranslation();
 

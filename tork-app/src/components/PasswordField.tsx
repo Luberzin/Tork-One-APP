@@ -1,6 +1,5 @@
 import { ChevronUp } from "lucide-react-native";
 import { TouchableOpacity, View } from "react-native";
-import { useAppTheme } from "../hooks/useTemaTom";
 import { Formik } from "formik";
 import InputBar from "./InputBar";
 import { useRef } from "react";
@@ -16,7 +15,6 @@ interface PasswordFieldProps {
 }
 
 export default function PasswordField({ ValidationSchema, onSubmiting, isLoading, isFieldsVisible, onClose }: PasswordFieldProps){
-    const { theme } = useAppTheme();
     const { t } = useTranslation();
     
     const senhaAntigaRef = useRef<any>(null);

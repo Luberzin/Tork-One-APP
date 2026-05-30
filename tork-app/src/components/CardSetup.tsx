@@ -50,11 +50,11 @@ export default function CardSetup({ id, titulo, pedalChip, piggyBack, onShowPopu
             {/* Header com título e estrela */}
             <View className='flex-row justify-between items-center mb-3'>
                 <Text className='text-black dark:text-white text-xl text-base font-saira'>{titulo}</Text>
-                <TouchableOpacity 
+                <TouchableOpacity
                     onPress={handleStarPress}
                     activeOpacity={0.5}
-                    className='p-2'
-                    hitSlop={{top:25, bottom: 25, left: 25, right: 25}}
+                    className='p-3 -m-1'
+                    hitSlop={{top:28, bottom: 28, left: 28, right: 28}}
                     style={{zIndex: 99, elevation: 5}}
                     >
                     <Star 

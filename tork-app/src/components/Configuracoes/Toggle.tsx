@@ -1,4 +1,4 @@
-import { useAppTheme } from '@/src/hooks/useTemaTom';
+import { useColorScheme } from 'nativewind';
 import React, { useEffect, useRef } from 'react';
 import {  Animated, StyleSheet, TouchableOpacity } from 'react-native';
 
@@ -8,8 +8,9 @@ interface ToggleProps {
 }
 
 export function Toggle({ value, onValueChange }: ToggleProps) {
-  const { theme = "light" } = useAppTheme();
-  
+  const { colorScheme } = useColorScheme();
+  const theme = colorScheme ?? "light";
+
   // 0 = desligado, 1 = ligado
   const animatedValue = useRef(new Animated.Value(value ? 1 : 0)).current;
 

@@ -2,7 +2,6 @@ import React from 'react';
 import { View, Text, Platform, StatusBar, useWindowDimensions } from 'react-native';
 import Modal from 'react-native-modal';
 import BotaoPadrao from '../BotaoPadrao';
-import { useAppTheme } from '@/src/hooks/useTemaTom';
 
 interface PopUpProps {
     isVisible: boolean;
@@ -30,7 +29,6 @@ export default function PopUp({
 }: PopUpProps) {
 
     const { width: screenWidth, height: screenHeight } = useWindowDimensions();
-    const { theme = "light" } = useAppTheme();
     const statusBarHeight = Platform.OS === 'android' ? StatusBar.currentHeight ?? 0 : 0;
     const textoSeguro = typeof textoPrincipal === 'string' ? textoPrincipal : String(textoPrincipal ?? '');
 
@@ -41,7 +39,6 @@ export default function PopUp({
         animationIn="pulse"
         animationOut="pulse"
         backdropOpacity={0.5}
-        key={theme}
         deviceHeight={screenHeight + statusBarHeight}
         deviceWidth={screenWidth}
         coverScreen={true}

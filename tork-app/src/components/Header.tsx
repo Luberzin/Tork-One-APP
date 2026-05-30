@@ -5,7 +5,6 @@ import { router } from "expo-router";
 import { useAuth } from "../context/authContext";
 import { Info } from "lucide-react-native";
 import { useColorScheme } from "nativewind";
-import { useAppTheme } from "../hooks/useTemaTom";
 
 type botaoEsquerdaType = "back" | "menu" | "logout" | "none";
 
@@ -26,7 +25,6 @@ export default function Header({
 }: HeaderProps) {
     const { signOut } = useAuth();
     const { colorScheme } = useColorScheme();
-    const { theme = "light" } = useAppTheme();
     const iconColor = colorScheme === "dark" ? "#FFFFFF" : "#FF0000";
 
     const handlebotaoEsquerdaPress = async () => {
@@ -78,7 +76,7 @@ export default function Header({
 
     return (
         // Alterado de items-start para items-center e ajustado o padding para py-4
-        <View className="w-full bg-white dark:bg-tork-bg-dark flex-row items-center justify-between px-5 py-4" key={theme}>
+        <View className="w-full bg-white dark:bg-tork-bg-dark flex-row items-center justify-between px-5 py-4">
             {renderbotaoEsquerda()}
             
             {titulo ? (
