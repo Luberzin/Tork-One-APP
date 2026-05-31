@@ -50,7 +50,7 @@ export default function Header({
 
     const renderbotaoEsquerda = () => {
         if (botaoEsquerda === "none") {
-            return <View style={{ width: 28 }} />;
+            return <View style={{ width: 32 }} />;
         }
 
         let icon;
@@ -67,17 +67,21 @@ export default function Header({
         }
 
         return (
-            // Margem mt-2 removida daqui
-            <TouchableOpacity onPress={handlebotaoEsquerdaPress}>
+            <TouchableOpacity 
+                onPress={handlebotaoEsquerdaPress}
+                hitSlop={{ top: 25, bottom: 25, left: 25, right: 25 }}
+                activeOpacity={0.7}
+            >
                 {icon}
             </TouchableOpacity>
         );
     };
 
     return (
-        // Alterado de items-start para items-center e ajustado o padding para py-4
-        <View className="w-full bg-white dark:bg-tork-bg-dark flex-row items-center justify-between px-5 py-4">
-            {renderbotaoEsquerda()}
+        <View className="w-full bg-white dark:bg-tork-bg-dark flex-row items-center justify-between px-5 py-4" style={{ zIndex: 100 }}>
+            <View style={{ zIndex: 110, minWidth: 32 }}>
+                {renderbotaoEsquerda()}
+            </View>
             
             {titulo ? (
                 <Text 
@@ -95,14 +99,19 @@ export default function Header({
             )}
             
             {/* Botão de informação no canto direito */}
-            {showInfoButton ? (
-                // Margem mt-[1.1px] removida daqui
-                <TouchableOpacity onPress={onInfoPress}>
-                    <Info size={26} color={iconColor} />
-                </TouchableOpacity>
-            ) : (
-                <View style={{ width: 28 }} />
-            )}
+            <View style={{ zIndex: 110, minWidth: 32, alignItems: 'flex-end' }}>
+                {showInfoButton ? (
+                    <TouchableOpacity 
+                        onPress={onInfoPress}
+                        hitSlop={{ top: 25, bottom: 25, left: 25, right: 25 }}
+                        activeOpacity={0.7}
+                    >
+                        <Info size={26} color={iconColor} />
+                    </TouchableOpacity>
+                ) : (
+                    <View style={{ width: 28 }} />
+                )}
+            </View>
         </View>
     );
 }

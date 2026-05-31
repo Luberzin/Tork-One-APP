@@ -70,15 +70,18 @@ export default function RootLayout() {
   return (
     <>
       {/* View para simular o fundo do StatusBar */}
-      <View style={{ 
-        position: 'absolute',
-        top: 0,
-        left: 0,
-        right: 0,
-        height: insets.top, 
-        backgroundColor: statusBarBgColor,
-        zIndex: 9999
-      }} />
+      <View 
+        pointerEvents="none"
+        style={{ 
+          position: 'absolute',
+          top: 0,
+          left: 0,
+          right: 0,
+          height: insets.top, 
+          backgroundColor: statusBarBgColor,
+          zIndex: 9999
+        }} 
+      />
       
       {/*Os provider que precisam ser compartilhados entre telas devem estar sempre acima do GestureHandlerRootView, para evitar que sejam desmontados e percam o estado ao navegar entre telas.*/}
       <StatusBar 
