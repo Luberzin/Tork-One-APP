@@ -15,13 +15,15 @@ type Props = {
     modoSelecionado: string | null;
     onModoPress: (modoId: string) => void;
     mensagemVazia?: string;
+    disabled?: boolean;
 };
 
 export default function ModosBar({
     modos,
     modoSelecionado,
     onModoPress,
-    mensagemVazia = "Nenhum modo disponível"
+    mensagemVazia = "Nenhum modo disponível",
+    disabled = false
 }: Props) {
     const { colorScheme } = useColorScheme();
     const { width } = useWindowDimensions();
@@ -52,7 +54,8 @@ export default function ModosBar({
                 key={modo.id}
                 onPress={() => onModoPress(modo.id)}
                 activeOpacity={0.7}
-                className={`px-4 py-2 rounded-full items-center flex-1`}
+                disabled={disabled}
+                className={`px-4 py-2 rounded-full items-center flex-1 ${disabled ? 'opacity-50' : ''}`}
             >
                 <IconComponent
                     size={iconSize}
@@ -81,7 +84,8 @@ export default function ModosBar({
                             <TouchableOpacity
                                 onPress={() => onModoPress(autoStopModo.id)}
                                 activeOpacity={0.7}
-                                className={`px-3 py-2 rounded-full items-center ${isSelected ? 'text-red-500' : ''}`}
+                                disabled={disabled}
+                                className={`px-3 py-2 rounded-full items-center ${isSelected ? 'text-red-500' : ''} ${disabled ? 'opacity-50' : ''}`}
                             >
                                 <IconComponent
                                     size={iconSize}

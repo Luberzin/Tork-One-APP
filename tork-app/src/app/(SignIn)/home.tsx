@@ -1,7 +1,7 @@
 import React, { useEffect, useState, useCallback, useRef, useMemo } from 'react';
 import Header from "@/src/components/Header";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { View, Text, Image, ActivityIndicator, ScrollView, Pressable, TouchableOpacity } from 'react-native';
+import { View, Text, Image, ActivityIndicator, ScrollView, Pressable, TouchableOpacity, Alert } from 'react-native';
 import { Ionicons } from "@expo/vector-icons";
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useAuth } from "@/src/context/authContext";
@@ -744,12 +744,14 @@ export default function Home() {
                             ) : (
                                 favoritos.map((setup) => {
                                     const isSelected = setupSelecionado === setup.id;
+                                    const isAnyDeviceConnected = !!encontrarDispositivoBLE("pedalchip") || !!encontrarDispositivoBLE("piggyback");
                                     return (
                                         <TouchableOpacity
                                             key={setup.id}
                                             onPress={() => handleSetupPress(setup.id)}
                                             activeOpacity={0.7}
-                                            className={`px-4 py-2 rounded-full mx-0.5 ${isSelected ? 'bg-tork-red' : 'bg-transparent'}`}
+                                            disabled={!isAnyDeviceConnected}
+                                            className={`px-4 py-2 rounded-full mx-0.5 ${isSelected ? 'bg-tork-red' : 'bg-transparent'} ${!isAnyDeviceConnected ? 'opacity-50' : ''}`}
                                             style={{ minWidth: 70, alignItems: 'center' }}
                                         >
                                             <Text className={`text-sm font-saira-semibold ${isSelected ? 'text-white' : 'text-gray-600 dark:text-gray-300'}`} numberOfLines={1}>
@@ -769,12 +771,14 @@ export default function Home() {
                         <View className="w-full h-14 mb-5">
                             {(() => {
                                 const isOffSelected = dispositivoSelecionado === "pedalchip" ? pedalchipSelecionado === null : piggybackSelecionado === null;
+                                const isSelectedDeviceConnected = !!encontrarDispositivoBLE(dispositivoSelecionado);
                                 return (
                                     <BotaoPadrao
                                         onPress={() => {
                                             if (dispositivoSelecionado === "pedalchip") salvarPedalchipMap(null);
                                             else if (dispositivoSelecionado === "piggyback") salvarPiggybackMap(null);
                                         }}
+                                        disabled={!isSelectedDeviceConnected}
                                         varianteFonte={"saira-medium"}
                                         varianteBackgroundLight={isOffSelected ? "red" : "gray"}
                                         varianteTextColor={isOffSelected ? "white" : "black"}
@@ -792,6 +796,7 @@ export default function Home() {
                         <View className="flex-row flex-wrap justify-between gap-2">
                             {["MAP1", "MAP2", "MAP3", "MAP4", "MAP5", "MAP6"].map((map) => {
                                 const isSelected = dispositivoSelecionado === "pedalchip" ? pedalchipSelecionado === map : piggybackSelecionado === map;
+                                const isSelectedDeviceConnected = !!encontrarDispositivoBLE(dispositivoSelecionado);
                                 return (
                                     <View key={map} className="w-[48%] h-14 mb-3">
                                         <BotaoPadrao
@@ -799,6 +804,7 @@ export default function Home() {
                                                 if (dispositivoSelecionado === "pedalchip") salvarPedalchipMap(map);
                                                 else if (dispositivoSelecionado === "piggyback") salvarPiggybackMap(map);
                                             }}
+                                            disabled={!isSelectedDeviceConnected}
                                             varianteFonte={"saira-medium"}
                                             varianteBackgroundLight={isSelected ? "red" : "gray"}
                                             varianteTextColor={isSelected ? "white" : "black"}
@@ -816,7 +822,12 @@ export default function Home() {
 
                         {dispositivoSelecionado === "pedalchip" && (
                             <View className="mt-6 w-full">
-                                <ModosBar modos={modos} modoSelecionado={modoSelecionado} onModoPress={handleModoPress} />
+                                <ModosBar 
+                                    modos={modos} 
+                                    modoSelecionado={modoSelecionado} 
+                                    onModoPress={handleModoPress} 
+                                    disabled={!encontrarDispositivoBLE("pedalchip")}
+                                />
                             </View>
                         )}
                     </View>
