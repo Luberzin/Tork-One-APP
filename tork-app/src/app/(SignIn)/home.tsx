@@ -18,7 +18,8 @@ import BotaoPadrao from '@/src/components/BotaoPadrao';
 import PopUpBlock from '@/src/components/Popups/popupBlock';
 import { isSupportedDevice } from '@/utils/deviceIdentifier';
 import api from '@/services/axios';
-import { useRouter } from 'expo-router';
+import { useRouter, useFocusEffect } from 'expo-router';
+import { useIsFocused } from '@react-navigation/native';
 import { GtoP, PtoG, MODO_STRING_TO_BYTE, BYTE_TO_MODO_STRING, LETTER_BYTE_TO_MAP, isValidLetterByte, isValidDigitByte, digitByteToMap, digitByteToModo } from '@/utils/MapConverter';
 import { getModeloById, ModeloFotoCarroId } from '@/src/constants/modelosFotoCarro';
 import { useCarroSelecionado } from '@/src/context/carroSelecionadoContext';
@@ -112,40 +113,47 @@ export default function Home() {
 
     // ── Fallback: buscar dispositivos do backend quando não estão no contexto ──
     // Isso cobre o cenário de cold start onde o carro é restaurado do AsyncStorage
-    // sem o array de dispositivos.
-    useEffect(() => {
-        if (carregandoCarro) return;
-        if (!carroSelecionado?.id) return;
-        if (carroSelecionado.dispositivos && carroSelecionado.dispositivos.length > 0) return;
-        if (dispositivosFetched.current) return;
+    // sem o array de dispositivos (campo undefined).
+    // ── Sync com backend ao focar na tela ──
+    // Garante que a tela inicial sempre mostre o status atual de dispositivos
+    // caso tenha sido alterado em outra tela e não tenha sincronizado corretamente.
+    useFocusEffect(
+        useCallback(() => {
+            if (carregandoCarro || !carroSelecionado?.id) return;
 
-        dispositivosFetched.current = true;
+            let isActive = true;
 
-        const fetchDispositivos = async () => {
-            try {
-                console.log(`🔎 Home: buscando dispositivos salvos do backend para carro ${carroSelecionado.id}...`);
-                const response = await api.get(`/carro/${carroSelecionado.id}/dispositivos-salvos`);
-                const dispositivos = response?.data?.dispositivos ?? [];
+            const fetchDispositivos = async () => {
+                try {
+                    console.log(`🔎 Home: verificando dispositivos salvos no backend para carro ${carroSelecionado.id}...`);
+                    const response = await api.get(`/carro/${carroSelecionado.id}/dispositivos-salvos`);
+                    const dispositivos = response?.data?.dispositivos ?? [];
 
-                if (dispositivos.length > 0) {
-                    console.log(`✅ Home: ${dispositivos.length} dispositivo(s) encontrado(s) no backend:`,
-                        dispositivos.map((d: any) => `${d.nome ?? 'sem nome'} (${d.id})`).join(', ')
-                    );
-                    // Atualizar o contexto com os dispositivos
-                    await selecionarCarro({
-                        ...carroSelecionado,
-                        dispositivos,
-                    });
-                } else {
-                    console.log('ℹ️ Home: nenhum dispositivo vinculado a este carro no backend');
+                    if (!isActive) return;
+
+                    // Compara se mudou para evitar loop de re-render
+                    const currentIds = (carroSelecionado.dispositivos || []).map((d: any) => d.id).sort().join(',');
+                    const newIds = dispositivos.map((d: any) => d.id).sort().join(',');
+
+                    if (currentIds !== newIds) {
+                        console.log(`🔄 Home: atualizando contexto com dados do backend (Mudança detectada)`);
+                        await selecionarCarro({
+                            ...carroSelecionado,
+                            dispositivos,
+                        });
+                    }
+                } catch (error) {
+                    console.warn('⚠️ Home: falha ao buscar dispositivos do backend:', error);
                 }
-            } catch (error) {
-                console.warn('⚠️ Home: falha ao buscar dispositivos do backend:', error);
-            }
-        };
+            };
 
-        fetchDispositivos();
-    }, [carregandoCarro, carroSelecionado, selecionarCarro]);
+            fetchDispositivos();
+
+            return () => {
+                isActive = false;
+            };
+        }, [carregandoCarro, carroSelecionado?.id, selecionarCarro])
+    );
 
     // Reseta o flag de fetch quando o carro muda
     useEffect(() => {
@@ -220,8 +228,11 @@ export default function Home() {
     // Quando encontrar dispositivos salvos no scan, aguarda um tempo para
     // capturar todos os dispositivos antes de exibir o popup sequencial.
     const popupMostrado = useRef(false);
+    const isFocused = useIsFocused();
 
     useEffect(() => {
+        if (!isFocused) return; // Não exibe popup se a Home não estiver ativa (ex: na tela de gerenciar dispositivos)
+
         if (dispositivosSalvosEncontrados.length > 0 && !autoReconnectDismissed) {
             setDispositivosEncontrados(prev => {
                 const novos = dispositivosSalvosEncontrados.filter(
@@ -239,7 +250,7 @@ export default function Home() {
                 setShowAutoConnectPopup(true);
             }
         }
-    }, [dispositivosSalvosEncontrados, showAutoConnectPopup, autoReconnectDismissed]);
+    }, [dispositivosSalvosEncontrados, showAutoConnectPopup, autoReconnectDismissed, isFocused]);
 
     // Dispositivo atualmente exibido no popup
     const dispositivoAtual = dispositivosEncontrados[indiceDispositivoAtual] ?? null;

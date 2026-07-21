@@ -19,6 +19,7 @@ import { Bluetooth, Users, Wifi, Link, Unlink } from "lucide-react-native";
 import { t } from "i18next";
 import api from "@/services/axios";
 import PopUp from "@/src/components/Popups/popup";
+import { useCarroSelecionado } from "@/src/context/carroSelecionadoContext";
 import {
   identifyDeviceType,
   isSupportedDevice,
@@ -69,6 +70,8 @@ export default function SaveBluetoothConnection() {
   const [deviceToDisconnect, setDeviceToDisconnect] = useState<any>(null);
 
   const isDark = theme === "dark";
+
+  const { carroSelecionado, selecionarCarro } = useCarroSelecionado();
 
   const {
     allDevices,
@@ -176,7 +179,7 @@ export default function SaveBluetoothConnection() {
     setPopupDisconnectVisible(true);
   }, []);
 
-  const confirmDisconnect = async () => {
+  const confirmDisconnect = useCallback(async () => {
     setPopupDisconnectVisible(false);
     const device = deviceToDisconnect;
     if (!device) return;
@@ -190,7 +193,16 @@ export default function SaveBluetoothConnection() {
           await api.patch(`/carro/${carId}/desvincular-bluetooth`, {
             tipoDispositivo: deviceType,
           });
-          setDispositivosVinculados(prev => prev.filter(d => d.tipo !== deviceType));
+          const novaLista = dispositivosVinculados.filter(d => d.tipo !== deviceType);
+          setDispositivosVinculados(novaLista);
+
+          // Sincroniza o contexto global para a Home refletir a mudança
+          if (carroSelecionado && String(carroSelecionado.id) === carId) {
+            await selecionarCarro({
+              ...carroSelecionado,
+              dispositivos: novaLista,
+            });
+          }
         } catch (error) {
           console.error("Erro ao desvincular dispositivo:", error);
         }
@@ -200,7 +212,7 @@ export default function SaveBluetoothConnection() {
     await disconnectFromDevice(device.id);
     setTimeout(() => scanForDevices(), 500);
     setDeviceToDisconnect(null);
-  };
+  }, [carId, carroSelecionado, selecionarCarro, dispositivosVinculados, deviceToDisconnect, disconnectFromDevice, scanForDevices]);
 
   /**
    * Vincula o dispositivo ao carro.
@@ -235,7 +247,18 @@ export default function SaveBluetoothConnection() {
       });
 
       if (response.status === 200) {
-        setDispositivosVinculados(prev => [...prev, { id: deviceId, nome: deviceName ?? null, tipo: deviceType as DeviceType }]);
+        const novoDispositivo = { id: deviceId, nome: deviceName ?? null, tipo: deviceType as DeviceType };
+        const novaLista = [...dispositivosVinculados, novoDispositivo];
+        setDispositivosVinculados(novaLista);
+
+        // Sincroniza o contexto global para a Home refletir a mudança
+        if (carroSelecionado && String(carroSelecionado.id) === carId) {
+          await selecionarCarro({
+            ...carroSelecionado,
+            dispositivos: novaLista,
+          });
+        }
+
         showPopup(`${getDeviceTypeLabel(deviceType)} ${t('vinculado ao carro com sucesso.')}`);
       }
     } catch (error) {
@@ -244,7 +267,7 @@ export default function SaveBluetoothConnection() {
     } finally {
       setLinkingId(null);
     }
-  }, [carId]);
+  }, [carId, carroSelecionado, selecionarCarro, dispositivosVinculados]);
 
   const handleUnlinkDevice = useCallback(async (deviceType: string) => {
     if (!carId) return;
@@ -254,7 +277,17 @@ export default function SaveBluetoothConnection() {
         tipoDispositivo: deviceType,
       });
       if (response.status === 200) {
-        setDispositivosVinculados(prev => prev.filter(d => d.tipo !== deviceType));
+        const novaLista = dispositivosVinculados.filter(d => d.tipo !== deviceType);
+        setDispositivosVinculados(novaLista);
+
+        // Sincroniza o contexto global para a Home refletir a mudança
+        if (carroSelecionado && String(carroSelecionado.id) === carId) {
+          await selecionarCarro({
+            ...carroSelecionado,
+            dispositivos: novaLista,
+          });
+        }
+
         showPopup(t('Dispositivo desvinculado com sucesso.'));
       }
     } catch (error) {
@@ -263,7 +296,7 @@ export default function SaveBluetoothConnection() {
     } finally {
       setLinkingId(null);
     }
-  }, [carId]);
+  }, [carId, carroSelecionado, selecionarCarro, dispositivosVinculados]);
 
   // ── Render helpers ───────────────────────────────────────────────────────────
 
