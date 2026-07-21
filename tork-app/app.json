@@ -2,7 +2,7 @@
   "expo": {
     "name": "Tork One App",
     "slug": "tork-app",
-    "version": "1.5.1",
+    "version": "1.5.2",
     "orientation": "portrait",
     "icon": "./assets/images/logoTorkApp.png",
     "scheme": "torkone",
@@ -16,7 +16,9 @@
         "ITSAppUsesNonExemptEncryption": false,
         "CFBundleURLTypes": [
           {
-            "CFBundleURLSchemes": ["torkone"]
+            "CFBundleURLSchemes": [
+              "torkone"
+            ]
           }
         ]
       },
@@ -54,7 +56,10 @@
               "scheme": "torkone"
             }
           ],
-          "category": ["BROWSABLE", "DEFAULT"]
+          "category": [
+            "BROWSABLE",
+            "DEFAULT"
+          ]
         }
       ]
     },
