@@ -1,5 +1,5 @@
 import React from "react";
-import { View, Text, TouchableOpacity, ScrollView, useWindowDimensions } from "react-native";
+import { Animated, Easing, View, Text, TouchableOpacity, useWindowDimensions } from "react-native";
 import { useColorScheme } from "nativewind";
 import { LucideIcon } from "lucide-react-native";
 
@@ -16,14 +16,94 @@ type Props = {
     onModoPress: (modoId: string) => void;
     mensagemVazia?: string;
     disabled?: boolean;
+    transitionDuration?: number;
 };
+
+type ModoButtonProps = {
+    modo: ModoConfig;
+    isSelected: boolean;
+    onPress: () => void;
+    disabled: boolean;
+    iconSize: number;
+    textSize: string;
+    inactiveColor: string;
+    activeColor: string;
+    selectedBackgroundColor: string;
+    transitionDuration: number;
+    compact?: boolean;
+};
+
+function ModoButton({
+    modo,
+    isSelected,
+    onPress,
+    disabled,
+    iconSize,
+    textSize,
+    inactiveColor,
+    activeColor,
+    selectedBackgroundColor,
+    transitionDuration,
+    compact = false,
+}: ModoButtonProps) {
+    const selectionProgress = React.useRef(new Animated.Value(isSelected ? 1 : 0)).current;
+    const IconComponent = modo.icon;
+
+    React.useEffect(() => {
+        Animated.timing(selectionProgress, {
+            toValue: isSelected ? 1 : 0,
+            duration: transitionDuration,
+            easing: Easing.out(Easing.cubic),
+            useNativeDriver: false,
+        }).start();
+    }, [isSelected, selectionProgress, transitionDuration]);
+
+    const backgroundColor = selectionProgress.interpolate({
+        inputRange: [0, 1],
+        outputRange: ['rgba(0, 0, 0, 0)', selectedBackgroundColor],
+    });
+    const scale = selectionProgress.interpolate({
+        inputRange: [0, 1],
+        outputRange: [1, 1.035],
+    });
+
+    return (
+        <Animated.View
+            style={{
+                flex: compact ? undefined : 1,
+                borderRadius: 8,
+                backgroundColor,
+                opacity: disabled ? 0.5 : 1,
+                transform: [{ scale }],
+            }}
+        >
+            <TouchableOpacity
+                onPress={onPress}
+                activeOpacity={0.7}
+                disabled={disabled}
+                className={`${compact ? 'px-3' : 'px-4'} py-2 rounded-lg items-center`}
+            >
+                <IconComponent
+                    size={iconSize}
+                    color={isSelected ? activeColor : inactiveColor}
+                />
+                <Text
+                    className={`mt-1 ${textSize} font-saira-semibold dark:text-tork-light-gray`}
+                >
+                    {modo.titulo}
+                </Text>
+            </TouchableOpacity>
+        </Animated.View>
+    );
+}
 
 export default function ModosBar({
     modos,
     modoSelecionado,
     onModoPress,
     mensagemVazia = "Nenhum modo disponível",
-    disabled = false
+    disabled = false,
+    transitionDuration = 220,
 }: Props) {
     const { colorScheme } = useColorScheme();
     const { width } = useWindowDimensions();
@@ -34,6 +114,9 @@ export default function ModosBar({
 
     const defaultActiveColor = "#FF0000";
     const inactiveColor = colorScheme === "dark" ? "#FFFFFF" : "#000000";
+    const selectedBackgroundColor = colorScheme === "dark"
+        ? "rgba(75, 85, 99, 0.8)"
+        : "rgba(209, 213, 219, 0.8)";
 
     const getTextSize = () => {
         return isSmallScreen ? "text-[10px]" : "text-xs";
@@ -45,28 +128,23 @@ export default function ModosBar({
 
     // Componente para renderizar um modo
     const renderModo = (modo: ModoConfig) => {
-        const IconComponent = modo.icon;
         const isSelected = modoSelecionado === modo.id;
         const activeColor = modo.iconColor || defaultActiveColor;
-        
+
         return (
-            <TouchableOpacity
+            <ModoButton
                 key={modo.id}
+                modo={modo}
+                isSelected={isSelected}
                 onPress={() => onModoPress(modo.id)}
-                activeOpacity={0.7}
                 disabled={disabled}
-                className={`px-4 py-2 rounded-full items-center flex-1 ${disabled ? 'opacity-50' : ''}`}
-            >
-                <IconComponent
-                    size={iconSize}
-                    color={isSelected ? activeColor : inactiveColor}
-                />
-                <Text
-                    className={`mt-1 ${getTextSize()} font-saira-semibold dark:text-tork-light-gray`}
-                >
-                    {modo.titulo}
-                </Text>
-            </TouchableOpacity>
+                iconSize={iconSize}
+                textSize={getTextSize()}
+                inactiveColor={inactiveColor}
+                activeColor={activeColor}
+                selectedBackgroundColor={selectedBackgroundColor}
+                transitionDuration={transitionDuration}
+            />
         );
     };
 
@@ -76,27 +154,23 @@ export default function ModosBar({
             {autoStopModo && (
                 <View className="bg-gray-100 dark:bg-tork-dark-gray rounded-xl p-2 mr-2">
                     {(() => {
-                        const IconComponent = autoStopModo.icon;
                         const isSelected = modoSelecionado === autoStopModo.id;
                         const activeColor = autoStopModo.iconColor || defaultActiveColor;
-                        
+
                         return (
-                            <TouchableOpacity
+                            <ModoButton
+                                modo={autoStopModo}
+                                isSelected={isSelected}
                                 onPress={() => onModoPress(autoStopModo.id)}
-                                activeOpacity={0.7}
                                 disabled={disabled}
-                                className={`px-3 py-2 rounded-full items-center ${isSelected ? 'text-red-500' : ''} ${disabled ? 'opacity-50' : ''}`}
-                            >
-                                <IconComponent
-                                    size={iconSize}
-                                    color={isSelected ? activeColor : inactiveColor}
-                                />
-                                <Text
-                                    className={`mt-1 ${getTextSize()} font-saira-semibold dark:text-tork-light-gray`}
-                                >
-                                    {autoStopModo.titulo}
-                                </Text>
-                            </TouchableOpacity>
+                                iconSize={iconSize}
+                                textSize={getTextSize()}
+                                inactiveColor={inactiveColor}
+                                activeColor={activeColor}
+                                selectedBackgroundColor={selectedBackgroundColor}
+                                transitionDuration={transitionDuration}
+                                compact
+                            />
                         );
                     })()}
                 </View>

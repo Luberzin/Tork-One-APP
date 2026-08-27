@@ -16,7 +16,7 @@ import ModosBar, { ModoConfig } from '@/src/components/ModosBar';
 import { useTranslation } from 'react-i18next';
 import BotaoPadrao from '@/src/components/BotaoPadrao';
 import PopUpBlock from '@/src/components/Popups/popupBlock';
-import { isSupportedDevice } from '@/utils/deviceIdentifier';
+import { identifyDeviceType } from '@/utils/deviceIdentifier';
 import api from '@/services/axios';
 import { useRouter, useFocusEffect } from 'expo-router';
 import { useIsFocused } from '@react-navigation/native';
@@ -57,7 +57,7 @@ export default function Home() {
     const [pedalchipSelecionado, setPedalchipSelecionado] = useState<string | null>(null);
     const [piggybackSelecionado, setPiggybackSelecionado] = useState<string | null>(null);
     const [modosCarregados, setModosCarregados] = useState(false);
-    const [modoSelecionado, setModoSelecionado] = useState<string | null>("eco");
+    const [modoSelecionado, setModoSelecionado] = useState<string | null>(null);
 
     const [debugData, setDebugData] = useState<{ base64: string; text: string; bytes: number[]; timestamp: Date } | null>(null);
     const [isReading, setIsReading] = useState(false);
@@ -320,25 +320,25 @@ export default function Home() {
     // ─────────────────────────────────────────────────────────────────────────
 
     const encontrarDispositivoBLE = useCallback((tipo: "pedalchip" | "piggyback" | null) => {
-        if (!connectedDevices || connectedDevices.length === 0) return null;
+        if (!tipo || !connectedDevices || connectedDevices.length === 0) return null;
 
-        const nomesPedalchip = ['G PEDAL', 'PEDALCHIP'];
-        const nomesPiggyback = ['P TORK', 'PIGGYBACK'];
-        const nomesParaBuscar = tipo === 'pedalchip' ? nomesPedalchip : nomesPiggyback;
+        const tipoEsperado = tipo === 'pedalchip' ? 'G_PEDAL' : 'P_CHIP';
 
-        const dispositivo = connectedDevices.find(d => {
-            const nome = d.device.name?.toUpperCase() || '';
-            return nomesParaBuscar.some(prefixo => nome.includes(prefixo));
-        });
+        // O vínculo salvo no carro é a fonte mais confiável, inclusive para nomes
+        // indisponíveis ou alterados pelo sistema operacional.
+        const dispositivoSalvo = carroSelecionado?.dispositivos?.find(
+            salvo => salvo.tipo === tipoEsperado && isDeviceConnected(salvo.id)
+        );
+        if (dispositivoSalvo) return dispositivoSalvo.id;
 
-        if (dispositivo) return dispositivo.device.id;
-        
-        // Se houver apenas um dispositivo conectado, assume que é o que buscamos
-        // mas apenas se o tipo for solicitado. Isso ajuda com dispositivos renomeados.
-        if (connectedDevices.length === 1) return connectedDevices[0].device.id;
-        
-        return null;
-    }, [connectedDevices]);
+        // Fallback para conexões feitas fora do fluxo do carro selecionado.
+        // Não usamos UUID de serviço porque os dois modelos compartilham o FFE0.
+        const dispositivoIdentificado = connectedDevices.find(({ device }) =>
+            identifyDeviceType({ id: device.id, name: device.name }) === tipoEsperado
+        );
+
+        return dispositivoIdentificado?.device.id ?? null;
+    }, [connectedDevices, carroSelecionado?.dispositivos, isDeviceConnected]);
 
     // Oculta e atualiza visualmente quando o mapa for trocado pelo botão físico do chip
     useEffect(() => {
@@ -488,9 +488,20 @@ export default function Home() {
                 AsyncStorage.getItem(STORAGE_KEYS.MODO_SELECIONADO),
                 AsyncStorage.getItem(STORAGE_KEYS.SETUP_SELECIONADO),
             ]);
-            if (pedalchipMap !== null) setPedalchipSelecionado(pedalchipMap === 'null' ? null : pedalchipMap);
+            const modoCarregado = modo !== null && modo !== 'null' ? modo : null;
+
+            // Dados persistidos por versões anteriores podem conter um mapa comum
+            // e um modo especial ao mesmo tempo. O modo especial tem precedência.
+            if (modoCarregado) {
+                setPedalchipSelecionado(null);
+                if (pedalchipMap !== null && pedalchipMap !== 'null') {
+                    await AsyncStorage.setItem(STORAGE_KEYS.PEDALCHIP_MAP, 'null');
+                }
+            } else if (pedalchipMap !== null) {
+                setPedalchipSelecionado(pedalchipMap === 'null' ? null : pedalchipMap);
+            }
             if (piggybackMap !== null) setPiggybackSelecionado(piggybackMap === 'null' ? null : piggybackMap);
-            if (modo !== null) setModoSelecionado(modo === 'null' ? null : modo);
+            setModoSelecionado(modoCarregado);
             if (setup !== null) setSetupSelecionado(setup === 'null' ? null : parseInt(setup));
         } catch (error) {
             console.error('Erro ao carregar modos locais:', error);
@@ -500,6 +511,8 @@ export default function Home() {
     }, []);
 
     const salvarPedalchipMap = async (map: string | null) => {
+        if (!encontrarDispositivoBLE('pedalchip')) return;
+
         try {
             await AsyncStorage.setItem(STORAGE_KEYS.PEDALCHIP_MAP, map ?? 'null');
             setPedalchipSelecionado(map);
@@ -516,6 +529,8 @@ export default function Home() {
     };
 
     const salvarPiggybackMap = async (map: string | null) => {
+        if (!encontrarDispositivoBLE('piggyback')) return;
+
         try {
             await AsyncStorage.setItem(STORAGE_KEYS.PIGGYBACK_MAP, map ?? 'null');
             setPiggybackSelecionado(map);
@@ -528,10 +543,15 @@ export default function Home() {
     };
 
     const salvarModoSelecionado = async (modo: string | null) => {
+        if (!encontrarDispositivoBLE('pedalchip')) return;
+
         try {
             await AsyncStorage.setItem(STORAGE_KEYS.MODO_SELECIONADO, modo ?? 'null');
             setModoSelecionado(modo);
-            if (modo && isConnected) {
+            if (modo) {
+                await AsyncStorage.setItem(STORAGE_KEYS.PEDALCHIP_MAP, 'null');
+                setPedalchipSelecionado(null);
+
                 const deviceId = encontrarDispositivoBLE('pedalchip');
                 if (deviceId) {
                     const byteModo = MODO_STRING_TO_BYTE[modo];
@@ -542,6 +562,8 @@ export default function Home() {
                 } else {
                     console.log(`[DEBUG BLE] Tentativa de enviar MODO para PEDALCHIP falhou. Dispositivo não encontrado entre os conectados.`);
                 }
+            } else {
+                await enviarComandoMapa(null, 'pedalchip');
             }
         } catch (error) {
             console.error('[DEBUG BLE] Erro ao salvar modo selecionado:', error);
@@ -619,18 +641,22 @@ export default function Home() {
                 favorito.pedalChip === 7 ? 'eco' :
                 favorito.pedalChip === 8 ? 'Valet' : null;
                 
-            await salvarPedalchipMap(mapPedalchip);
-            
-            // Pausa de 300ms para evitar sobrecarga no buffer BLE
-            await new Promise(r => setTimeout(r, 300));
+            if (encontrarDispositivoBLE('pedalchip')) {
+                await salvarPedalchipMap(mapPedalchip);
 
-            if (modoEspecialPedalchip) {
-                await salvarModoSelecionado(modoEspecialPedalchip);
-                // Pausa adicional se disparou outro comando
+                // Pausa de 300ms para evitar sobrecarga no buffer BLE
                 await new Promise(r => setTimeout(r, 300));
+
+                if (modoEspecialPedalchip) {
+                    await salvarModoSelecionado(modoEspecialPedalchip);
+                    // Pausa adicional se disparou outro comando
+                    await new Promise(r => setTimeout(r, 300));
+                }
             }
-            
-            await salvarPiggybackMap(mapPiggyback);
+
+            if (encontrarDispositivoBLE('piggyback')) {
+                await salvarPiggybackMap(mapPiggyback);
+            }
         }
     };
 
@@ -781,7 +807,11 @@ export default function Home() {
                     <View className="w-[95%] max-w-[400px]">
                         <View className="w-full h-14 mb-5">
                             {(() => {
-                                const isOffSelected = dispositivoSelecionado === "pedalchip" ? pedalchipSelecionado === null : piggybackSelecionado === null;
+                                const isOffSelected = dispositivoSelecionado === "pedalchip"
+                                    ? pedalchipSelecionado === null && modoSelecionado === null
+                                    : dispositivoSelecionado === "piggyback"
+                                        ? piggybackSelecionado === null
+                                        : false;
                                 const isSelectedDeviceConnected = !!encontrarDispositivoBLE(dispositivoSelecionado);
                                 return (
                                     <BotaoPadrao
@@ -838,6 +868,7 @@ export default function Home() {
                                     modoSelecionado={modoSelecionado} 
                                     onModoPress={handleModoPress} 
                                     disabled={!encontrarDispositivoBLE("pedalchip")}
+                                    transitionDuration={220}
                                 />
                             </View>
                         )}
