@@ -40,6 +40,26 @@ export const DEVICE_INFO_SERVICE = '0000180a-0000-1000-8000-00805f9b34fb';
  */
 export const MAIN_DATA_CHAR = '0000ffe1-0000-1000-8000-00805f9b34fb';
 
+/**
+ * Característica de Notificação da antena VG6328A
+ * UUID: 0000ffe2
+ * Na VG6328A o app escreve na FFE1, mas a placa responde (Notify) pela FFE2.
+ * No HM-10 não existe: escrita e notificação são as duas na FFE1.
+ */
+export const VG6328A_NOTIFY_CHAR = '0000ffe2-0000-1000-8000-00805f9b34fb';
+
+/**
+ * Escolhe a característica de notificação do serviço FFE0:
+ * FFE2 se existir com Notify (VG6328A), senão FFE1 (HM-10).
+ */
+export function escolherCharNotificacao(
+  servicos: { uuid: string; characteristics: { uuid: string; isNotifiable: boolean }[] }[]
+): string {
+  const principal = servicos.find(s => s.uuid.toLowerCase() === MAIN_SERVICE_UUID);
+  const ffe2 = principal?.characteristics.find(c => c.uuid.toLowerCase() === VG6328A_NOTIFY_CHAR);
+  return ffe2?.isNotifiable ? VG6328A_NOTIFY_CHAR : MAIN_DATA_CHAR;
+}
+
 // ============================================
 // CARACTERÍSTICAS DE INFORMAÇÃO DO DISPOSITIVO
 // ============================================

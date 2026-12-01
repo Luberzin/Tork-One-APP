@@ -3,7 +3,7 @@ import { PermissionsAndroid, Platform, Alert, AppState } from "react-native";
 import { BleManager, Device, State, Subscription } from "react-native-ble-plx";
 import * as ExpoDevice from "expo-device";
 import { Buffer } from "buffer";
-import { MAIN_SERVICE_UUID, MAIN_DATA_CHAR, shouldShowDevice } from "@/constants/PTorkUUIDs"; 
+import { MAIN_SERVICE_UUID, MAIN_DATA_CHAR, shouldShowDevice, escolherCharNotificacao } from "@/constants/PTorkUUIDs";
 
 // ==========================================
 // INTERFACES
@@ -357,9 +357,12 @@ export default function useBLE() {
       const mappedServices = await mapDeviceServices(deviceConnection);
 
       // (Bug #5) Ativa as notificações (StartUpdatesAsync eq.) para que as respostas possam ser recebidas
+      // HM-10 notifica na FFE1; a antena VG6328A notifica na FFE2 (escrita segue na FFE1)
+      const notifyChar = escolherCharNotificacao(mappedServices);
+      console.log(`🔔 Notificação na ${notifyChar.slice(4, 8).toUpperCase()}`);
       deviceConnection.monitorCharacteristicForService(
         MAIN_SERVICE_UUID,
-        MAIN_DATA_CHAR,
+        notifyChar,
         (error, characteristic) => {
           if (error) {
             console.log("⚠️ Erro no monitoramento (Notificação)", error);
